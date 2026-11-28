@@ -1,5 +1,7 @@
 'use strict'
 
+const path = require('node:path').posix
+
 function isLegacy(version) {
   return [...(version.origins || [])].some(origin => origin.descriptor?.name === 'tapik')
 }
@@ -30,6 +32,27 @@ function register() {
       }
     }
   })
+
+  this.once('beforePublish', ({ contentCatalog }) => {
+    for (const file of contentCatalog.getPages()) {
+      if (!file.out?.path?.startsWith('docs/') || !file.out.path.endsWith('.html')) continue
+      if (!Buffer.isBuffer(file.contents)) continue
+      const html = file.contents.toString()
+      const rewritten = makeDocumentationLinksRelative(html, file.out.path)
+      if (rewritten !== html) file.contents = Buffer.from(rewritten)
+    }
+  })
 }
 
-module.exports = { register, apiReferenceUrl, repairLegacyLinks }
+function makeDocumentationLinksRelative(html, pagePath) {
+  return html.replace(/(href=["'])\/docs\/([^"']*)(["'])/g, (match, prefix, target, suffix) => {
+    const [targetPath, ...urlSuffix] = target.split(/(?=[?#])/)
+    const destination = targetPath === '' || targetPath.endsWith('/')
+      ? path.join('docs', targetPath, 'index.html')
+      : path.join('docs', targetPath)
+    const relative = path.relative(path.dirname(pagePath), destination) || path.basename(destination)
+    return `${prefix}${relative}${urlSuffix.join('')}${suffix}`
+  })
+}
+
+module.exports = { register, apiReferenceUrl, repairLegacyLinks, makeDocumentationLinksRelative }

@@ -5,6 +5,34 @@ tapik keeps each endpoint's path, query parameters, headers, request body, and r
 from its DSL. Adding one of these details changes the inferred type. Each endpoint remains the Kotlin value you defined;
 tapik does not make a second copy of its definition.
 
+== See the type change
+
+Path values and query parameters are part of the endpoint signature too:
+
+[source,kotlin]
+----
+include::example$dsl/TypeSafetyExamples.kt[tag=uri-endpoint-types]
+----
+
+`Paths1<UUID>` means the URI has one UUID path value. `Queries1<QueryParameter<Int, Required>>` means it has one required
+integer query parameter. tapik uses typed tuples for paths, queries, headers, body alternatives, and response
+alternatives. Each tuple keeps its items' types and declaration order. Adding an item extends that tuple, so the
+inferred endpoint type carries the full structure without a separate definition.
+
+The next example refines an endpoint step by step. Its signature records a request header, request body, and response
+body in separate type arguments:
+
+[source,kotlin]
+----
+include::example$dsl/TypeSafetyExamples.kt[tag=inferred-endpoint-types]
+----
+
+The comments show the inferred type of each value. `.header(...)` changes `Headers0` to `Headers1<...>` and records the
+header's value and required presence. `.input(...)` replaces `NoInput` with a typed request body. `.output(...)`
+replaces `DefaultOutput` with the declared response. Kotlin infers these types; you usually do not write them yourself.
+Optional, defaulted, and fixed values carry their presence in the type too. See the xref:endpoints/uris.adoc[URI guide]
+for more path and query examples.
+
 == Where checks happen
 
 [cols="1,3,3", options="header"]

@@ -2,6 +2,9 @@
   <nav class="navbar" aria-label="Primary navigation">
     <div class="navbar-brand">
       <a class="navbar-item tapik-wordmark" href="{{{siteRootPath}}}/">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
       <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
         <span></span>
         <span></span>
@@ -19,16 +22,22 @@
       <div class="navbar-end">
         {{#if page.componentVersion}}
         {{#if page.componentVersion.activeVersionSegment}}
-        <a class="navbar-item" href="{{{siteRootPath}}}/{{{page.component.name}}}/{{{page.componentVersion.activeVersionSegment}}}/">Documentation</a>
+        <a class="navbar-item" href="/{{{page.component.name}}}/{{{page.componentVersion.activeVersionSegment}}}/index.html">Documentation</a>
         {{else}}
-        <a class="navbar-item" href="{{{siteRootPath}}}/{{{page.component.name}}}/">Documentation</a>
+        <a class="navbar-item" href="/{{{page.component.name}}}/index.html">Documentation</a>
         {{/if}}
-        <a class="navbar-item" href="{{{page.attributes.api-reference-url}}}">API reference</a>
+        <a class="navbar-item" href="{{{page.attributes.api-reference-url}}}index.html">API reference</a>
         {{else}}
-        <a class="navbar-item" href="{{{siteRootPath}}}/docs/">Documentation</a>
-        <a class="navbar-item" href="{{{siteRootPath}}}/docs/api/">API reference</a>
+        <a class="navbar-item" href="{{{siteRootPath}}}/docs/index.html">Documentation</a>
+        <a class="navbar-item" href="{{{siteRootPath}}}/docs/api/index.html">API reference</a>
         {{/if}}
         <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
       </div>
     </div>
   </nav>

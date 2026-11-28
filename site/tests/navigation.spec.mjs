@@ -17,21 +17,22 @@ test.afterEach(async ({ page }) => {
   expect(page.documentationErrors).toEqual([])
 })
 
-test('landing, quickstart, and API reference form a working round trip', async ({ page }, testInfo) => {
+test('landing, documentation index, and API reference form a working round trip', async ({ page }, testInfo) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await noOverflow(page)
   await page.getByRole('link', { name: 'Get started', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Quickstart', exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/\/docs\/index\.html$/)
+  await expect(page.getByRole('heading', { name: 'Type-safe APIs in Kotlin', exact: true })).toBeVisible()
   await noOverflow(page)
-  await page.screenshot({ path: testInfo.outputPath('quickstart.png') })
+  await page.screenshot({ path: testInfo.outputPath('documentation-index.png') })
   await openMainMenu(page)
   await page.locator('.header').getByRole('link', { name: 'API reference', exact: true }).click()
-  await expect(page).toHaveURL(/\/docs\/api\/$/)
+  await expect(page).toHaveURL(/\/docs\/api\/index\.html$/)
   await expect(page.getByRole('link', { name: 'User guide', exact: true })).toBeVisible()
   await noOverflow(page)
   await page.getByRole('link', { name: 'User guide', exact: true }).click()
-  await expect(page).toHaveURL(/\/docs\/$/)
+  await expect(page).toHaveURL(/\/docs\/index\.html$/)
 })
 
 test('historical and current versions share one selector', async ({ page }) => {

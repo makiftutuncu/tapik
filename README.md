@@ -14,9 +14,8 @@
                     |__/
 ```
 
-Define HTTP endpoints as ordinary Kotlin values with tapik. Generate documentation, clients, and server interfaces from
-those endpoints. Their structure stays in the Kotlin types, and generation reports when an integration does not support
-an endpoint feature.
+tapik lets you define type-safe HTTP endpoints as Kotlin values and generate API documentation, clients, and server
+interfaces from them.
 
 ## Start here
 

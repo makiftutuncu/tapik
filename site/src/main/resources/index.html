@@ -3,32 +3,49 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Define HTTP endpoints in Kotlin and generate documentation, clients, and servers with tapik.">
-    <title>tapik — Type-safe APIs in Kotlin</title>
+    <meta name="description" content="tapik lets you define type-safe HTTP endpoints as Kotlin values and generate API documentation, clients, and server interfaces from them.">
+    <meta name="theme-color" content="#f7f6f1">
+    <title>tapik - Type-safe APIs in Kotlin</title>
+    <script>
+        (() => {
+            try {
+                const saved = localStorage.getItem('tapik-theme');
+                const theme = saved === 'light' || saved === 'dark'
+                    ? saved
+                    : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.dataset.theme = theme;
+            } catch {
+                document.documentElement.dataset.theme = 'light';
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="navigation">
     <a class="wordmark" href="/">tapik</a>
     <nav aria-label="Primary navigation">
-        <a href="docs/">Documentation</a>
-        <a href="docs/api/">API reference</a>
+        <a href="docs/index.html">Documentation</a>
+        <a href="docs/api/index.html">API reference</a>
         <a href="https://github.com/makiftutuncu/tapik">GitHub</a>
     </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+        <span data-theme-toggle-label>Dark</span>
+    </button>
 </header>
 
 <main>
     <section class="hero">
-        <p class="eyebrow">Type-safe APIs in Kotlin</p>
-        <h1>Define endpoints once.<br>Let the build check the rest.</h1>
+        <h1>Type-safe APIs in Kotlin</h1>
         <p class="introduction">
-            Define HTTP endpoints as Kotlin values. Use the same definitions to generate API documentation, clients,
-            and server interfaces. Their inferred types retain the details each output needs. Generation reports when a
-            selected integration cannot support an endpoint feature.
+            tapik lets you define type-safe HTTP endpoints as Kotlin values and generate API documentation, clients, and
+            server interfaces from them. Their inferred types retain the details each output needs. Generation reports
+            when an integration cannot support an endpoint feature.
         </p>
         <div class="actions">
-            <a class="primary" href="docs/getting-started.html">Get started</a>
-            <a class="secondary" href="docs/api/">Browse the API</a>
+            <a class="primary" href="docs/index.html">Get started</a>
+            <a class="secondary" href="docs/api/index.html">Browse the API</a>
         </div>
     </section>
 
@@ -63,12 +80,12 @@
             </p>
             <a href="https://github.com/makiftutuncu/tapik/tree/main/example-application">Open the runnable example →</a>
         </div>
-        <pre><code>object Books : Api() {
-    val list by
-        get(root / "books")
+        <pre><code class="language-kotlin"><span class="hljs-keyword">object</span> <span class="hljs-title class_">Books</span> : <span class="hljs-title class_">Api</span>() {
+    <span class="hljs-keyword">val</span> list by
+        <span class="hljs-title">get</span>(root / <span class="hljs-string">"books"</span>)
             .output(
-                Status.Ok with
-                    jsonBody&lt;List&lt;Book&gt;&gt;()
+                <span class="hljs-title class_">Status</span>.<span class="hljs-title">Ok</span> with
+                    <span class="hljs-title">jsonBody</span>&lt;<span class="hljs-title class_">List</span>&lt;<span class="hljs-title class_">Book</span>&gt;&gt;()
             )
 }</code></pre>
     </section>
@@ -78,5 +95,6 @@
     <span>tapik · MIT licensed</span>
     <a href="https://github.com/makiftutuncu/tapik">Source and releases</a>
 </footer>
+<script src="theme.js"></script>
 </body>
 </html>

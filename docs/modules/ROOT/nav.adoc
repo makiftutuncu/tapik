@@ -6,6 +6,8 @@
 ** xref:runnable-example.adoc[Runnable example]
 ** xref:compatibility.adoc[Versioning and compatibility]
 ** xref:migration.adoc[Migrate to 0.6]
+* Understand tapik
+** xref:concepts/type-safety.adoc[Type safety]
 * Define endpoints
 ** xref:endpoints/index.adoc[Endpoint DSL]
 ** xref:endpoints/apis-and-endpoints.adoc[APIs and endpoints]
@@ -35,9 +37,7 @@
 ** xref:reference/gradle.adoc[Gradle reference]
 ** xref:reference/generation-options.adoc[Targets and generated output]
 ** xref:reference/troubleshooting.adoc[Troubleshooting]
-* Understand tapik
-** xref:concepts/type-safety.adoc[Type safety]
 * Contribute
 ** xref:development.adoc[Development guide]
 ** xref:releasing.adoc[Release procedure]
-* link:{page-api-reference-url}[Kotlin API reference]
+* link:{page-api-reference-url}index.html[Kotlin API reference]

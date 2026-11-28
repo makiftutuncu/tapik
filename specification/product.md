@@ -2,9 +2,9 @@
 
 ## Purpose
 
-tapik lets people who build, use, or document HTTP APIs define them once in Kotlin. Definitions should feel natural in
-Kotlin, remain easy to combine, and make incorrect, incomplete, or conflicting endpoints difficult or impossible to
-express.
+tapik lets you define type-safe HTTP endpoints as Kotlin values and generate API documentation, clients, and server
+interfaces from them. Definitions should feel natural in Kotlin, remain easy to combine, and make incorrect, incomplete,
+or conflicting endpoints difficult or impossible to express.
 
 Kotlin definitions are the sole source of truth. OpenAPI is an output and will not be consumed as an input language.
 

@@ -16,23 +16,32 @@ test('links every Dokka page back to its narrative documentation version', async
     await writeFile(path.join(nested, 'index.html'), dokkaPage('../../../index.html'))
     const stylesheet = path.join(workspace, 'tapik.css')
     await writeFile(stylesheet, '.tapik-user-guide-link { color: white; }\n')
+    const themeScript = path.join(workspace, 'tapik-theme.js')
+    await writeFile(themeScript, '/* shared theme preference */\n')
 
-    await integrateDokkaReference(api, stylesheet)
-    await integrateDokkaReference(api, stylesheet)
+    await integrateDokkaReference(api, stylesheet, themeScript)
+    await integrateDokkaReference(api, stylesheet, themeScript)
 
     const root = await readFile(path.join(api, 'index.html'), 'utf8')
     assert.equal(matches(root, 'class="tapik-user-guide-link"'), 1)
-    assert.match(root, /href="\.\.\/"[^>]*>User guide<\/a>/)
+    assert.match(root, /href="\.\.\/index\.html"[^>]*>User guide<\/a>/)
     assert.match(root, /href="styles\/tapik-integration\.css"/)
+    assert.match(root, /data-tapik-theme-bootstrap/)
+    assert.match(root, /src="styles\/tapik-theme\.js"/)
 
     const declaration = await readFile(path.join(nested, 'index.html'), 'utf8')
     assert.equal(matches(declaration, 'class="tapik-user-guide-link"'), 1)
-    assert.match(declaration, /href="\.\.\/\.\.\/\.\.\/\.\.\/"[^>]*>User guide<\/a>/)
+    assert.match(declaration, /href="\.\.\/\.\.\/\.\.\/\.\.\/index\.html"[^>]*>User guide<\/a>/)
     assert.match(declaration, /href="\.\.\/\.\.\/\.\.\/styles\/tapik-integration\.css"/)
+    assert.match(declaration, /src="\.\.\/\.\.\/\.\.\/styles\/tapik-theme\.js"/)
 
     assert.equal(
       await readFile(path.join(api, 'styles', 'tapik-integration.css'), 'utf8'),
       '.tapik-user-guide-link { color: white; }\n'
+    )
+    assert.equal(
+      await readFile(path.join(api, 'styles', 'tapik-theme.js'), 'utf8'),
+      '/* shared theme preference */\n'
     )
   } finally {
     await rm(workspace, { recursive: true, force: true })

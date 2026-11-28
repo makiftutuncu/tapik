@@ -1,8 +1,8 @@
 = Type-safe APIs in Kotlin
-:description: Define HTTP endpoints in Kotlin and generate documentation, clients, and servers from them.
+:description: tapik lets you define type-safe HTTP endpoints as Kotlin values and generate API documentation, clients, and server interfaces from them.
 
-tapik lets you define HTTP endpoints as ordinary Kotlin values, then generate API documentation, clients, and server
-interfaces from those endpoints.
+tapik lets you define type-safe HTTP endpoints as Kotlin values and generate API documentation, clients, and server
+interfaces from them.
 
 Kotlin definitions remain the source of truth. Kotlin keeps each endpoint's request and response details in its type.
 Kotlin and tapik catch invalid combinations early, and each integration checks that it can handle the endpoint features
@@ -37,4 +37,4 @@ application starts.
 Keep one definition:: Define endpoints as Kotlin values and reuse them for documentation, clients, and servers.
 Compose APIs:: Name, share, and combine endpoints using ordinary Kotlin values.
 
-Continue with xref:choose-a-goal.adoc[] or inspect the link:{page-api-reference-url}[Kotlin API reference].
+Continue with xref:choose-a-goal.adoc[] or inspect the link:{page-api-reference-url}index.html[Kotlin API reference].

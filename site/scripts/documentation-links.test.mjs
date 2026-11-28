@@ -14,3 +14,22 @@ test('repairs only known legacy link spellings without rewriting the release tag
     'link:{page-api-reference-url}[API] xref:code-generation/index.adoc#_extending_tapik[Extend]'
   )
 })
+
+test('rewrites site-absolute documentation links relative to each generated page', () => {
+  assert.equal(
+    links.makeDocumentationLinksRelative('<a href="/docs/api/index.html">API</a>', 'docs/index.html'),
+    '<a href="api/index.html">API</a>'
+  )
+  assert.equal(
+    links.makeDocumentationLinksRelative('<a href="/docs/api/index.html">API</a>', 'docs/generation/custom-targets.html'),
+    '<a href="../api/index.html">API</a>'
+  )
+  assert.equal(
+    links.makeDocumentationLinksRelative('<a href="/docs/v0.6.0/api/index.html">API</a>', 'docs/v0.6.0/index.html'),
+    '<a href="api/index.html">API</a>'
+  )
+  assert.equal(
+    links.makeDocumentationLinksRelative('<a href="/docs/api/index.html">API</a>', 'docs/v0.5.0/index.html'),
+    '<a href="../../api/index.html">API</a>'
+  )
+})

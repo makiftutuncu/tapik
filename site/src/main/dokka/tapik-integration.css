@@ -1,23 +1,307 @@
+:root {
+    color-scheme: light;
+    --tapik-background: #f7f6f1;
+    --tapik-surface: #ffffff;
+    --tapik-line: #dedfd8;
+    --tapik-text: #24333a;
+    --tapik-muted: #627179;
+    --tapik-accent: #08766f;
+    --tapik-code: #edf1f2;
+    --tapik-code-text: #26343a;
+    --tapik-code-muted: #74818a;
+    --tapik-code-keyword: #8652a0;
+    --tapik-code-string: #9a5a16;
+    --tapik-code-number: #177765;
+    --tapik-code-type: #136d87;
+    --tapik-code-title: #276a45;
+    --dark-mode-and-search-icon-color: #08766f;
+    --color-key-blue: #08766f;
+    --color-key-blue-hover: #075f5a;
+    --color-background-nav: #f7f6f1;
+    --color-background-nav-dt: #202d35;
+    --color-background-page: #f7f6f1;
+    --color-background-page-dt: #182229;
+    --color-background-footer: #eeeee8;
+    --color-background-footer-dt: #202d35;
+    --color-text: #24333a;
+    --color-text-dt: #e5eeec;
+    --color-text-light: #53636b;
+    --color-text-light-dt: #a9bbb9;
+    --color-background-code-block: #edf1f2;
+    --color-cd-keyword: #8652a0;
+    --color-cd-keyword-alternative: #9a5a16;
+    --color-cd-builtin: #136d87;
+    --color-cd-function: #276a45;
+    --color-cd-number: #177765;
+    --color-generic: #08766f;
+    --color-jvm: #328358;
+    --ring-content-background-components: 247, 246, 241;
+    --ring-sidebar-background-components: 247, 246, 241;
+    --ring-navigation-background-components: 247, 246, 241;
+    --ring-selected-background-components: 224, 241, 237;
+    --ring-hover-background-components: 238, 238, 232;
+    --dokka-logo-width: 0px;
+    --dokka-logo-height: 0px;
+}
+
+html.theme-dark,
+body.theme-dark {
+    color-scheme: dark;
+    --tapik-background: #182229;
+    --tapik-surface: #202d35;
+    --tapik-line: #35464f;
+    --tapik-text: #e5eeec;
+    --tapik-muted: #a9bbb9;
+    --tapik-accent: #83d5c5;
+    --tapik-code: #131c23;
+    --tapik-code-text: #e1e9e7;
+    --tapik-code-muted: #91a19e;
+    --tapik-code-keyword: #d5a5f1;
+    --tapik-code-string: #efbd81;
+    --tapik-code-number: #85d7c1;
+    --tapik-code-type: #8bcde2;
+    --tapik-code-title: #a6d69b;
+    --dark-mode-and-search-icon-color: #83d5c5;
+    --color-key-blue: #315f58;
+    --color-key-blue-hover: #3d7168;
+    --color-background-nav: #182229;
+    --color-background-nav-dt: #202d35;
+    --color-background-page: #182229;
+    --color-background-page-dt: #182229;
+    --color-background-footer: #202d35;
+    --color-background-footer-dt: #202d35;
+    --color-text: #e5eeec;
+    --color-text-dt: #e5eeec;
+    --color-text-light: #a9bbb9;
+    --color-text-light-dt: #a9bbb9;
+    --color-background-code-block: #131c23;
+    --color-cd-keyword: #d5a5f1;
+    --color-cd-keyword-alternative: #efbd81;
+    --color-cd-builtin: #8bcde2;
+    --color-cd-function: #a6d69b;
+    --color-cd-number: #85d7c1;
+    --color-generic: #83d5c5;
+    --color-jvm: #80c995;
+    --ring-content-background-components: 24, 34, 41;
+    --ring-sidebar-background-components: 24, 34, 41;
+    --ring-navigation-background-components: 24, 34, 41;
+    --ring-selected-background-components: 41, 73, 64;
+    --ring-hover-background-components: 42, 57, 66;
+}
+
+html,
+body,
+.root {
+    background: var(--tapik-background);
+    color: var(--tapik-text);
+}
+
+body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+a,
 .tapik-user-guide-link {
-    color: rgba(255, 255, 255, 0.8);
-    font: 500 14px/20px Inter, system-ui, sans-serif;
+    color: var(--tapik-accent);
+}
+
+a:hover,
+.tapik-user-guide-link:hover {
+    color: var(--tapik-accent);
+}
+
+.navigation,
+.navigation.theme-dark,
+.navigation-controls,
+.navigation-controls--btn,
+.navigation-controls--btn_theme {
+    background: var(--tapik-background);
+    color: var(--tapik-text);
+    border-color: var(--tapik-line);
+}
+
+.navigation {
+    border-bottom: 1px solid var(--tapik-line);
+}
+
+.navigation-controls--btn:hover,
+.navigation-controls--btn_theme:hover {
+    background: var(--tapik-surface);
+    color: var(--tapik-accent);
+}
+
+/* Dokka's search icon uses a fixed white SVG fill in its generated HTML. */
+#pages-search svg,
+#pages-search svg path {
+    fill: currentColor !important;
+}
+
+#pages-search {
+    color: var(--tapik-accent);
+}
+
+#pages-search:hover,
+#pages-search:focus-visible {
+    color: var(--tapik-accent);
+}
+
+/* This Dokka filter arrow is also a fixed white SVG asset. */
+.filter-section--dropdown-toggle::after {
+    background-color: var(--tapik-muted) !important;
+    background-image: none !important;
+    -webkit-mask-image: url("../images/arrow-down.svg");
+    mask-image: url("../images/arrow-down.svg");
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.filter-section--dropdown-toggle:hover::after,
+.filter-section--dropdown-toggle:focus-visible::after {
+    background-color: var(--tapik-accent) !important;
+}
+
+.library-name--link {
+    color: var(--tapik-accent);
+}
+
+.library-name--link::before {
+    display: none !important;
+}
+
+.content,
+.main-content,
+.table-row,
+.cover,
+.platform-hinted,
+.symbol,
+.symbol-link,
+.tabs li,
+.tabbed-content,
+.table {
+    background-color: var(--tapik-background);
+    color: var(--tapik-text);
+}
+
+.content h1,
+.content h2,
+.content h3,
+.content h4,
+.content h5,
+.content h6,
+.cover h1,
+.cover h2 {
+    color: var(--tapik-text);
+}
+
+.table-row,
+.table,
+.tabs,
+.tabs li,
+.symbol,
+.symbol-link,
+.content > .breadcrumbs,
+.content > .platform-hinted {
+    border-color: var(--tapik-line);
+}
+
+pre,
+pre code,
+.sample-container,
+.sample-container pre {
+    background: var(--tapik-code) !important;
+    color: var(--tapik-code-text) !important;
+    border-color: var(--tapik-line) !important;
+}
+
+pre {
+    border-radius: 0.6rem;
+}
+
+/* Dokka uses Prism token classes in its API examples. */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: var(--tapik-code-muted);
+    font-style: italic;
+}
+
+.token.keyword,
+.token.important,
+.token.atrule {
+    color: var(--tapik-code-keyword);
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.variable {
+    color: var(--tapik-code-string);
+}
+
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol {
+    color: var(--tapik-code-number);
+}
+
+.token.class-name,
+.token.builtin,
+.token.namespace {
+    color: var(--tapik-code-type);
+}
+
+.token.function,
+.token.function-variable {
+    color: var(--tapik-code-title);
+}
+
+.token.operator,
+.token.punctuation {
+    color: var(--tapik-code-muted);
+}
+
+.tapik-user-guide-link {
+    font: 600 0.86rem/1.2 Inter, ui-sans-serif, system-ui, sans-serif;
     margin-left: 16px;
-    padding: 8px;
+    padding: 8px 10px;
     text-decoration: none;
     white-space: nowrap;
 }
 
-.tapik-user-guide-link:hover {
-    color: #b7e65a;
+.tapik-user-guide-link:focus-visible,
+#theme-toggle-button:focus-visible {
+    outline: 3px solid var(--tapik-accent);
+    outline-offset: 3px;
 }
 
-.tapik-user-guide-link:focus-visible {
-    outline: var(--focus-outline);
+#theme-toggle-button {
+    width: auto !important;
+    min-width: 104px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    border: 1px solid var(--tapik-line);
+    border-radius: 999px;
+    background: var(--tapik-surface);
+    color: var(--tapik-text);
+    font: 600 0.82rem/1.1 Inter, ui-sans-serif, system-ui, sans-serif;
+    white-space: nowrap;
 }
 
-@media (max-width: 439px) {
+footer.footer {
+    background: var(--tapik-surface) !important;
+    color: var(--tapik-muted) !important;
+}
+
+@media (max-width: 700px) {
     .tapik-user-guide-link {
         margin-left: 4px;
-        padding: 4px;
+        padding: 6px;
     }
 }
