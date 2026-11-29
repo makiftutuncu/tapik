@@ -5,13 +5,22 @@ internal enum class OpenApiOutputFormat(
     val defaultOutput: String
 ) {
     YAML("application/yaml", "{api}.openapi.yml") {
-        override fun render(document: OpenApiDocument, pretty: Boolean): String = document.toYaml()
+        override fun render(
+            document: OpenApiDocument,
+            pretty: Boolean
+        ): String = document.toYaml()
     },
     JSON("application/json", "{api}.openapi.json") {
-        override fun render(document: OpenApiDocument, pretty: Boolean): String = document.toJson(pretty)
+        override fun render(
+            document: OpenApiDocument,
+            pretty: Boolean
+        ): String = document.toJson(pretty)
     };
 
-    abstract fun render(document: OpenApiDocument, pretty: Boolean): String
+    abstract fun render(
+        document: OpenApiDocument,
+        pretty: Boolean
+    ): String
 
     companion object {
         fun from(value: String?): OpenApiOutputFormat =

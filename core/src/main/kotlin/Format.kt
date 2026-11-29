@@ -121,7 +121,10 @@ val format: Format.Companion
  *
  * @return a format for ordered lists of values and representations.
  */
-fun <Value : Any, Representation : Any> Format<Value, Representation>.repeated(): Format<List<Value>, List<Representation>> =
+fun <
+    Value : Any,
+    Representation : Any
+> Format<Value, Representation>.repeated(): Format<List<Value>, List<Representation>> =
     Format(
         codec =
             Codec(

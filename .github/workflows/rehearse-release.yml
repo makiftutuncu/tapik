@@ -9,29 +9,33 @@ permissions:
 jobs:
   rehearse:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
+    env:
+      GRADLE_USER_HOME: ${{ runner.temp }}/gradle-user-home
     steps:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Set up Java 25
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
           cache: maven
+          cache-dependency-path: |
+            pom.xml
+            **/pom.xml
       - name: Set up Gradle 9.8
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.8.0'
-          cache-disabled: true
       - name: Package and consume the unsigned release
         run: >-
           ./mvnw --batch-mode --no-transfer-progress -Prelease
           -Dgpg.skip=true -Dcentral.skipPublishing=true
           -Dtapik.release.rehearsal=true clean install
       - name: Retain Maven rehearsal diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
         with:
           name: maven-release-rehearsal
           path: |
@@ -45,8 +49,8 @@ jobs:
         env:
           GRADLE: gradle
       - name: Retain Gradle rehearsal diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
         with:
           name: gradle-release-rehearsal
           path: |

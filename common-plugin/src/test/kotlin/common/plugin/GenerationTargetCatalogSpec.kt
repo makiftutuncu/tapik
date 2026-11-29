@@ -4,37 +4,38 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 
-class GenerationTargetCatalogSpec : FunSpec({
-    test("collect registered targets in deterministic order") {
-        val catalog =
-            GenerationTargetCatalog.from(
-                listOf(
-                    registryOf(target("spring-restclient")),
-                    registryOf(target("openapi"))
+class GenerationTargetCatalogSpec :
+    FunSpec({
+        test("collect registered targets in deterministic order") {
+            val catalog =
+                GenerationTargetCatalog.from(
+                    listOf(
+                        registryOf(target("spring-restclient")),
+                        registryOf(target("openapi"))
+                    )
                 )
-            )
 
-        catalog.targets.map(GenerationTarget::id) shouldContainExactly
-            listOf("openapi", "spring-restclient")
-    }
-
-    test("reject duplicate target IDs across registries") {
-        shouldThrow<IllegalArgumentException> {
-            GenerationTargetCatalog.from(
-                listOf(
-                    registryOf(target("openapi")),
-                    registryOf(target("openapi"))
-                )
-            )
+            catalog.targets.map(GenerationTarget::id) shouldContainExactly
+                listOf("openapi", "spring-restclient")
         }
-    }
 
-    test("load target registries through the shared service") {
-        val catalog = GenerationTargetCatalog.load(GenerationTargetCatalogSpec::class.java.classLoader)
+        test("reject duplicate target IDs across registries") {
+            shouldThrow<IllegalArgumentException> {
+                GenerationTargetCatalog.from(
+                    listOf(
+                        registryOf(target("openapi")),
+                        registryOf(target("openapi"))
+                    )
+                )
+            }
+        }
 
-        catalog.targets.map(GenerationTarget::id) shouldContainExactly listOf("service")
-    }
-})
+        test("load target registries through the shared service") {
+            val catalog = GenerationTargetCatalog.load(GenerationTargetCatalogSpec::class.java.classLoader)
+
+            catalog.targets.map(GenerationTarget::id) shouldContainExactly listOf("service")
+        }
+    })
 
 private fun registryOf(vararg targets: GenerationTarget): GenerationTargetRegistry =
     object : GenerationTargetRegistry {

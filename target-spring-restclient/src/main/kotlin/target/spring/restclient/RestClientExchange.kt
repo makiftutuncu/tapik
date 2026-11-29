@@ -44,7 +44,8 @@ class RestClientRequestBody(
     override fun hashCode(): Int = 31 * mediaType.hashCode() + byteSnapshot.contentHashCode()
 
     /** Returns a string representation of this value. */
-    override fun toString(): String = "RestClientRequestBody(mediaType=$mediaType, bytes=${byteSnapshot.contentToString()})"
+    override fun toString(): String =
+        "RestClientRequestBody(mediaType=$mediaType, bytes=${byteSnapshot.contentToString()})"
 }
 
 /**
@@ -116,6 +117,7 @@ class RestClientResponse(
 }
 
 private fun Map<String, List<String>>.snapshotHeaders(): Map<String, List<String>> =
-    entries.associateTo(LinkedHashMap()) { (name, values) ->
-        name to Collections.unmodifiableList(values.toList())
-    }.let(Collections::unmodifiableMap)
+    entries
+        .associateTo(LinkedHashMap()) { (name, values) ->
+            name to Collections.unmodifiableList(values.toList())
+        }.let(Collections::unmodifiableMap)

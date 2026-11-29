@@ -23,7 +23,13 @@ internal class WebMvcGenerator(
                 appendLine("import dev.akif.tapik.common.spring.selectResponseMediaType")
                 appendLine("import dev.akif.tapik.target.spring.webmvc.webMvcNotAcceptable")
             }
-            if (model.endpoints.any { endpoint -> endpoint.paths.isNotEmpty() || endpoint.queries.isNotEmpty() || endpoint.headers.isNotEmpty() || endpoint.body != null }) {
+            if (model.endpoints.any { endpoint ->
+                    endpoint.paths.isNotEmpty() ||
+                        endpoint.queries.isNotEmpty() ||
+                        endpoint.headers.isNotEmpty() ||
+                        endpoint.body != null
+                }
+            ) {
                 appendLine("import dev.akif.tapik.target.spring.webmvc.decodeRequest")
             }
             if (model.endpoints.any { endpoint -> endpoint.body != null }) {
@@ -197,7 +203,12 @@ private fun WebMvcEndpointModel.mappingParameters(): List<MappingParameter> =
 
 private fun WebMvcEndpointModel.mappingAnnotation(): String {
     val attributes = mutableListOf("path = [${pathTemplate.kotlinString()}]")
-    val consumes = body?.alternatives?.map(WebMvcBodyAlternative::mediaType).orEmpty().distinct()
+    val consumes =
+        body
+            ?.alternatives
+            ?.map(WebMvcBodyAlternative::mediaType)
+            .orEmpty()
+            .distinct()
     if (consumes.isNotEmpty() && body?.optional == false) {
         attributes += "consumes = ${consumes.stringArray()}"
     }
@@ -251,8 +262,10 @@ private fun StringBuilder.appendDecodedParameter(
     }
 }
 
-private fun WebMvcWireParameter.decodeExpression(rawExpression: String, location: String): String =
-    "decodeRequest($definitionAccess.format, $rawExpression, $location)"
+private fun WebMvcWireParameter.decodeExpression(
+    rawExpression: String,
+    location: String
+): String = "decodeRequest($definitionAccess.format, $rawExpression, $location)"
 
 private fun StringBuilder.appendDecodedBody(
     endpoint: WebMvcEndpointModel,
@@ -303,7 +316,9 @@ private fun StringBuilder.appendEncodedOutput(
         appendLine("                }")
     }
     if (output.headers.isEmpty()) {
-        appendLine("                val headers = kotlin.collections.emptyMap<kotlin.String, kotlin.collections.List<kotlin.String>>()")
+        appendLine(
+            "                val headers = kotlin.collections.emptyMap<kotlin.String, kotlin.collections.List<kotlin.String>>()"
+        )
     } else {
         appendLine("                val headers = buildMap {")
         output.headers.forEach { header ->
@@ -337,7 +352,10 @@ private fun StringBuilder.appendEncodedBody(
     output: WebMvcOutput
 ) {
     when {
-        output.bodies.isEmpty() -> appendLine("                val encodedBody: kotlin.Pair<dev.akif.tapik.MediaType, kotlin.ByteArray>? = null")
+        output.bodies.isEmpty() ->
+            appendLine(
+                "                val encodedBody: kotlin.Pair<dev.akif.tapik.MediaType, kotlin.ByteArray>? = null"
+            )
         output.allowsNoBody -> {
             appendLine("                val encodedBody =")
             appendLine("                    response.body?.let { body ->")

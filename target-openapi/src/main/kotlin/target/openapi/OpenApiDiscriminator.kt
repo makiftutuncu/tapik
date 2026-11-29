@@ -36,10 +36,12 @@ class OpenApiDiscriminator(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiDiscriminator &&
-                propertyName == other.propertyName &&
-                mapping == other.mapping &&
-                defaultMapping == other.defaultMapping)
+            (
+                other is OpenApiDiscriminator &&
+                    propertyName == other.propertyName &&
+                    mapping == other.mapping &&
+                    defaultMapping == other.defaultMapping
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {

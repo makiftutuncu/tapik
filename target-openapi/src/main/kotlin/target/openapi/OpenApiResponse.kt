@@ -38,10 +38,12 @@ class OpenApiResponse(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiResponse &&
-                description == other.description &&
-                headers == other.headers &&
-                content == other.content)
+            (
+                other is OpenApiResponse &&
+                    description == other.description &&
+                    headers == other.headers &&
+                    content == other.content
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {
@@ -52,6 +54,5 @@ class OpenApiResponse(
     }
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "OpenApiResponse(description=$description, headers=$headers, content=$content)"
+    override fun toString(): String = "OpenApiResponse(description=$description, headers=$headers, content=$content)"
 }

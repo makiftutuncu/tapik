@@ -18,7 +18,10 @@ fun matchesRequestMediaType(
     expected: MediaType
 ): Boolean =
     try {
-        actual != null && org.springframework.http.MediaType.parseMediaType(actual).isCompatibleWith(expected.toSpringMediaType())
+        actual != null &&
+            org.springframework.http.MediaType
+                .parseMediaType(actual)
+                .isCompatibleWith(expected.toSpringMediaType())
     } catch (_: InvalidMediaTypeException) {
         false
     }

@@ -41,43 +41,58 @@ internal fun requireSupportedJacksonSerialization(
     if (description.findJsonValueAccessor() != null) unsupportedJacksonShape(location, "@JsonValue")
 
     try {
-        mapper.acceptJsonFormatVisitor(type, object : JsonFormatVisitorWrapper.Base() {
-            override fun setContext(context: SerializationContext) {
-                super.setContext(context)
-                val serializer = context.findRootValueSerializer(type)
-                requireSupportedSerializer(serializer, type, location)
-                if (serializer is BeanSerializerBase) {
-                    serializer.properties().forEach { property ->
-                        val propertyLocation = "$location.${property.name}"
-                        val writer = property as? BeanPropertyWriter
-                            ?: unsupportedJacksonShape(propertyLocation, "custom property writer")
-                        if (writer.type.hasRegisteredSchema(registry)) return@forEach
-                        writer.member?.let { requireSupportedAnnotations(configuration, it, propertyLocation) }
-                        if (writer.typeSerializer != null) unsupportedJacksonShape(propertyLocation, "polymorphic serialization")
-                        requireSupportedSerializer(
-                            writer.serializer ?: context.findPrimaryPropertySerializer(writer.type, writer),
-                            writer.type,
-                            propertyLocation
-                        )
+        mapper.acceptJsonFormatVisitor(
+            type,
+            object : JsonFormatVisitorWrapper.Base() {
+                override fun setContext(context: SerializationContext) {
+                    super.setContext(context)
+                    val serializer = context.findRootValueSerializer(type)
+                    requireSupportedSerializer(serializer, type, location)
+                    if (serializer is BeanSerializerBase) {
+                        serializer.properties().forEach { property ->
+                            val propertyLocation = "$location.${property.name}"
+                            val writer =
+                                property as? BeanPropertyWriter
+                                    ?: unsupportedJacksonShape(propertyLocation, "custom property writer")
+                            if (writer.type.hasRegisteredSchema(registry)) return@forEach
+                            writer.member?.let { requireSupportedAnnotations(configuration, it, propertyLocation) }
+                            if (writer.typeSerializer !=
+                                null
+                            ) {
+                                unsupportedJacksonShape(propertyLocation, "polymorphic serialization")
+                            }
+                            requireSupportedSerializer(
+                                writer.serializer ?: context.findPrimaryPropertySerializer(writer.type, writer),
+                                writer.type,
+                                propertyLocation
+                            )
+                        }
                     }
                 }
             }
-        })
+        )
     } catch (failure: JacksonException) {
         unsupportedJacksonShape(location, failure.message ?: "serializer resolution failed")
     }
 }
 
-private fun requireSupportedAnnotations(configuration: SerializationConfig, annotated: Annotated, location: String) {
+private fun requireSupportedAnnotations(
+    configuration: SerializationConfig,
+    annotated: Annotated,
+    location: String
+) {
     val introspector = configuration.annotationIntrospector
     val converter = introspector.findSerializationConverter(configuration, annotated)
     val nullSerializer = introspector.findNullSerializer(configuration, annotated)
     if (introspector.findSerializer(configuration, annotated) != null ||
         introspector.findContentSerializer(configuration, annotated) != null ||
         introspector.findKeySerializer(configuration, annotated) != null ||
-        nullSerializer != null && !nullSerializer.isKotlinValueClassSerializer() ||
-        converter != null && converter.javaClass.name !in KOTLIN_VALUE_CLASS_CONVERTERS ||
-        annotated is AnnotatedMember && introspector.findSerializationContentConverter(configuration, annotated) != null
+        nullSerializer != null &&
+        !nullSerializer.isKotlinValueClassSerializer() ||
+        converter != null &&
+        converter.javaClass.name !in KOTLIN_VALUE_CLASS_CONVERTERS ||
+        annotated is AnnotatedMember &&
+        introspector.findSerializationContentConverter(configuration, annotated) != null
     ) {
         unsupportedJacksonShape(location, "custom serializer or converter")
     }
@@ -125,23 +140,26 @@ private fun supportedSerializers(type: JavaType): Set<Class<*>> =
         Instant::class -> setOf(InstantSerializer::class.java)
         Duration::class -> setOf(DurationSerializer::class.java)
         Period::class -> setOf(ToStringSerializer::class.java)
-        else -> when {
-            type.isMapLikeType -> setOf(MapSerializer::class.java)
-            type.isCollectionLikeType -> STANDARD_COLLECTION_SERIALIZERS
-            type.isArrayType -> setOf(ObjectArraySerializer::class.java, StringArraySerializer::class.java)
-            else -> setOf(BeanSerializer::class.java, UnrolledBeanSerializer::class.java)
-        }
+        else ->
+            when {
+                type.isMapLikeType -> setOf(MapSerializer::class.java)
+                type.isCollectionLikeType -> STANDARD_COLLECTION_SERIALIZERS
+                type.isArrayType -> setOf(ObjectArraySerializer::class.java, StringArraySerializer::class.java)
+                else -> setOf(BeanSerializer::class.java, UnrolledBeanSerializer::class.java)
+            }
     }
 
-private fun unsupportedJacksonShape(location: String, behavior: String): Nothing =
+private fun unsupportedJacksonShape(
+    location: String,
+    behavior: String
+): Nothing =
     throw SchemaDerivationException(
         "Unsupported Jackson $behavior at '$location'; provide an explicit schema for the root value or register " +
             "the type in " +
             "JacksonSchemaRegistry"
     )
 
-private fun JavaType.hasRegisteredSchema(registry: JacksonSchemaRegistry): Boolean =
-    registry.contains(this)
+private fun JavaType.hasRegisteredSchema(registry: JacksonSchemaRegistry): Boolean = registry.contains(this)
 
 private val STANDARD_COLLECTION_SERIALIZERS: Set<Class<*>> =
     setOf(

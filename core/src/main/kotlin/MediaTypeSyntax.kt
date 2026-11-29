@@ -5,27 +5,30 @@ internal data class ParsedMediaType(
     val subtype: String,
     val parameters: Map<String, String>
 ) {
-    fun render(): String = buildString {
-        append(type).append('/').append(subtype)
-        parameters.forEach { (name, value) ->
-            append(';').append(name).append('=')
-            if (value.isNotEmpty() && value.all(Char::isMediaTypeToken)) {
-                append(value)
-            } else {
-                append('"')
-                value.forEach { character ->
-                    if (character == '"' || character == '\\') append('\\')
-                    append(character)
+    fun render(): String =
+        buildString {
+            append(type).append('/').append(subtype)
+            parameters.forEach { (name, value) ->
+                append(';').append(name).append('=')
+                if (value.isNotEmpty() && value.all(Char::isMediaTypeToken)) {
+                    append(value)
+                } else {
+                    append('"')
+                    value.forEach { character ->
+                        if (character == '"' || character == '\\') append('\\')
+                        append(character)
+                    }
+                    append('"')
                 }
-                append('"')
             }
         }
-    }
 }
 
 internal fun parseMediaType(value: String): ParsedMediaType = MediaTypeParser(value).parse()
 
-private class MediaTypeParser(private val source: String) {
+private class MediaTypeParser(
+    private val source: String
+) {
     private var position = 0
 
     fun parse(): ParsedMediaType {
@@ -45,13 +48,21 @@ private class MediaTypeParser(private val source: String) {
             val name = token("parameter name").lowercase()
             check(name !in parameters, "duplicate parameter '$name'")
             requireCharacter('=', "expected '=' immediately after parameter name")
-            val value = if (position < source.length && source[position] == '"') quotedValue() else token("parameter value")
-            parameters[name] = if (name == "charset") {
-                check(value.isNotEmpty() && value.all(Char::isMediaTypeToken), "charset must be a non-empty token")
-                value.lowercase()
-            } else {
-                value
-            }
+            val value =
+                if (position < source.length &&
+                    source[position] == '"'
+                ) {
+                    quotedValue()
+                } else {
+                    token("parameter value")
+                }
+            parameters[name] =
+                if (name == "charset") {
+                    check(value.isNotEmpty() && value.all(Char::isMediaTypeToken), "charset must be a non-empty token")
+                    value.lowercase()
+                } else {
+                    value
+                }
         }
         return ParsedMediaType(type, subtype, parameters.snapshotMap())
     }
@@ -63,37 +74,44 @@ private class MediaTypeParser(private val source: String) {
         return source.substring(start, position)
     }
 
-    private fun quotedValue(): String = buildString {
-        position++
-        while (position < source.length) {
-            val character = source[position++]
-            when (character) {
-                '"' -> return@buildString
-                '\\' -> {
-                    check(position < source.length, "unterminated quoted escape")
-                    val escaped = source[position++]
-                    check(escaped.isQuotedOctet(), "invalid escaped character")
-                    append(escaped)
-                }
-                else -> {
-                    check(character.isQuotedOctet(), "invalid quoted character")
-                    append(character)
+    private fun quotedValue(): String =
+        buildString {
+            position++
+            while (position < source.length) {
+                val character = source[position++]
+                when (character) {
+                    '"' -> return@buildString
+                    '\\' -> {
+                        check(position < source.length, "unterminated quoted escape")
+                        val escaped = source[position++]
+                        check(escaped.isQuotedOctet(), "invalid escaped character")
+                        append(escaped)
+                    }
+                    else -> {
+                        check(character.isQuotedOctet(), "invalid quoted character")
+                        append(character)
+                    }
                 }
             }
+            invalid("unterminated quoted value")
         }
-        invalid("unterminated quoted value")
-    }
 
     private fun skipWhitespace() {
         while (position < source.length && (source[position] == ' ' || source[position] == '\t')) position++
     }
 
-    private fun requireCharacter(expected: Char, reason: String) {
+    private fun requireCharacter(
+        expected: Char,
+        reason: String
+    ) {
         check(position < source.length && source[position] == expected, reason)
         position++
     }
 
-    private fun check(valid: Boolean, reason: String) {
+    private fun check(
+        valid: Boolean,
+        reason: String
+    ) {
         if (!valid) invalid(reason)
     }
 

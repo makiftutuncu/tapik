@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { stageReleaseApiReference, validateReleaseVersion } from './stage-release-documentation.mjs'
+import { mavenReleaseArtifacts, stageReleaseApiReference, validateReleaseVersion } from './stage-release-documentation.mjs'
 
 test('validates one release version across Maven, Antora, and Git', async () => {
   const repository = await releaseWorkspace('0.6.0', 'v0.6.0')
@@ -20,6 +20,41 @@ test('rejects inconsistent or unsafe release versions', async () => {
   try {
     await assert.rejects(validateReleaseVersion(repository, 'v0.6.0'), /docs\/antora.yml declares v0.6.1/)
     await assert.rejects(validateReleaseVersion(repository, '../v0.6.0'), /stable release tag/)
+  } finally {
+    await rm(repository, { recursive: true, force: true })
+  }
+})
+
+test('checks every reactor module version and returns only published artifacts', async () => {
+  const repository = await releaseWorkspace('0.6.0', 'v0.6.0')
+  try {
+    await mkdir(path.join(repository, 'core'))
+    await mkdir(path.join(repository, 'example-contract'))
+    await writeFile(
+      path.join(repository, 'pom.xml'),
+      `<project><groupId>dev.akif</groupId><artifactId>tapik-parent</artifactId><version>0.6.0</version>` +
+        `<modules><module>core</module><module>example-contract</module></modules></project>`
+    )
+    await writeFile(
+      path.join(repository, 'core', 'pom.xml'),
+      '<project><parent><artifactId>tapik-parent</artifactId><version>0.6.0</version></parent>' +
+        '<artifactId>tapik-core</artifactId></project>'
+    )
+    await writeFile(
+      path.join(repository, 'example-contract', 'pom.xml'),
+      '<project><parent><artifactId>tapik-parent</artifactId><version>0.6.0</version></parent>' +
+        '<artifactId>tapik-example-contract</artifactId><properties><maven.deploy.skip>true</maven.deploy.skip></properties></project>'
+    )
+
+    assert.deepEqual(await mavenReleaseArtifacts(repository, '0.6.0'), ['tapik-parent', 'tapik-core'])
+    assert.equal(await validateReleaseVersion(repository, 'v0.6.0'), 'v0.6.0')
+
+    await writeFile(
+      path.join(repository, 'core', 'pom.xml'),
+      '<project><parent><artifactId>tapik-parent</artifactId><version>0.5.0</version></parent>' +
+        '<artifactId>tapik-core</artifactId></project>'
+    )
+    await assert.rejects(validateReleaseVersion(repository, 'v0.6.0'), /inherits tapik-parent 0.5.0/)
   } finally {
     await rm(repository, { recursive: true, force: true })
   }
@@ -81,7 +116,8 @@ async function releaseWorkspace(mavenVersion, documentationVersion) {
   await mkdir(path.join(repository, 'docs'), { recursive: true })
   await writeFile(
     path.join(repository, 'pom.xml'),
-    `<project><groupId>dev.akif</groupId><artifactId>tapik-parent</artifactId><version>${mavenVersion}</version></project>`
+    `<project><groupId>dev.akif</groupId><artifactId>tapik-parent</artifactId><version>${mavenVersion}</version>` +
+      '<modules></modules></project>'
   )
   await writeFile(path.join(repository, 'docs', 'antora.yml'), `name: docs\nversion: ${documentationVersion}\n`)
   return repository

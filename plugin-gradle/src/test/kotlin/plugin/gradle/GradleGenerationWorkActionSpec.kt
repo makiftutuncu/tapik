@@ -31,129 +31,138 @@ import javax.inject.Inject
 import kotlin.io.path.name
 import kotlin.io.path.readText
 
-class GradleGenerationWorkActionSpec : FunSpec({
-    test("run generation through a classloader-isolated Gradle worker") {
-        val project = Files.createTempDirectory("tapik-gradle-worker-")
-        val descriptorRoot = project.resolve("worker-plugin")
-        val descriptor =
-            descriptorRoot.resolve(
-                "META-INF/gradle-plugins/dev.akif.tapik.worker-harness.properties"
+class GradleGenerationWorkActionSpec :
+    FunSpec({
+        test("run generation through a classloader-isolated Gradle worker") {
+            val project = Files.createTempDirectory("tapik-gradle-worker-")
+            val descriptorRoot = project.resolve("worker-plugin")
+            val descriptor =
+                descriptorRoot.resolve(
+                    "META-INF/gradle-plugins/dev.akif.tapik.worker-harness.properties"
+                )
+            Files.createDirectories(descriptor.parent)
+            Files.writeString(
+                descriptor,
+                "implementation-class=dev.akif.tapik.plugin.gradle.GenerationWorkerHarnessPlugin\n"
             )
-        Files.createDirectories(descriptor.parent)
-        Files.writeString(
-            descriptor,
-            "implementation-class=dev.akif.tapik.plugin.gradle.GenerationWorkerHarnessPlugin\n"
-        )
-        Files.writeString(project.resolve("settings.gradle"), "rootProject.name = 'worker-test'\n")
-        Files.writeString(
-            project.resolve("build.gradle"),
-            """
-            plugins {
-                id 'dev.akif.tapik.worker-harness'
-            }
-
-            tasks.named('generationWorker') {
-                apiDependencyClasspath.from(files(${workerApiDependencyClasspath.groovyFiles()}))
-                targetClasspath.from(files(${workerTargetClasspath.groovyFiles()}))
-                resultFile.set(layout.buildDirectory.file('worker/result.bin'))
-            }
-            """.trimIndent()
-        )
-
-        fun build() =
-            GradleRunner
-                .create()
-                .withProjectDir(project.toFile())
-                .withArguments("generationWorker", "--configuration-cache", "--stacktrace")
-                .withPluginClasspath(workerPluginClasspath() + descriptorRoot.toFile())
-                .build()
-
-        val (result, reused) = repeatWithConfigurationCache(::build)
-
-        result.task(":generationWorker")?.outcome shouldBe TaskOutcome.SUCCESS
-        reused.task(":generationWorker")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        GradleGenerationResultCodec
-            .read(project.resolve("build/worker/result.bin"))
-            .artifacts
-            .shouldNotBeEmpty()
-    }
-
-    test("invoke delayed target executions in declaration order without overlap") {
-        val eventDirectory = Files.createTempDirectory("tapik-gradle-worker-order-")
-        val descriptorRoot = Files.createTempDirectory("tapik-gradle-worker-target-")
-        val descriptor =
-            descriptorRoot.resolve("META-INF/services/dev.akif.tapik.common.plugin.GenerationTargetRegistry")
-        Files.createDirectories(descriptor.parent)
-        Files.writeString(descriptor, InvocationOrderTargetRegistry::class.qualifiedName + "\n")
-        val testClasses = Path.of(InvocationOrderTargetRegistry::class.java.protectionDomain.codeSource.location.toURI())
-        val project = generationProject()
-        project.writeBuild(
-            tapikBlock =
-                listOf(
-                    invocationOrderExecution("first", 750, eventDirectory),
-                    invocationOrderExecution("second", 250, eventDirectory),
-                    invocationOrderExecution("third", 0, eventDirectory)
-                ).joinToString("\n"),
-            additionalDependencies =
-                "tapikTarget files('${descriptorRoot.gradleGroovyPath()}', '${testClasses.gradleGroovyPath()}')"
-        )
-
-        val result = project.run("tapikGenerate")
-
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        val events =
-            listOf("first", "second", "third")
-                .flatMap { name ->
-                    listOf("start", "finish").map { phase ->
-                        val time = Files.readString(eventDirectory.resolve("$name.$phase")).toLong()
-                        time to "$name:$phase"
-                    }
-                }
-                .sortedBy(Pair<Long, String>::first)
-                .map(Pair<Long, String>::second)
-        events shouldContainExactly
-            listOf(
-                "first:start",
-                "first:finish",
-                "second:start",
-                "second:finish",
-                "third:start",
-                "third:finish"
-            )
-    }
-
-    test("reuse one target catalog and API dependency classloader for every execution") {
-        val descriptorRoot = Files.createTempDirectory("tapik-gradle-worker-reuse-")
-        val descriptor =
-            descriptorRoot.resolve("META-INF/services/dev.akif.tapik.common.plugin.GenerationTargetRegistry")
-        Files.createDirectories(descriptor.parent)
-        Files.writeString(descriptor, ReuseTrackingTargetRegistry::class.qualifiedName + "\n")
-        val testClasses = Path.of(ReuseTrackingTargetRegistry::class.java.protectionDomain.codeSource.location.toURI())
-        val project = generationProject()
-        project.writeBuild(
-            tapikBlock =
+            Files.writeString(project.resolve("settings.gradle"), "rootProject.name = 'worker-test'\n")
+            Files.writeString(
+                project.resolve("build.gradle"),
                 """
-                target('first', 'reuse-tracking') {
-                    value('output', 'first.txt')
+                plugins {
+                    id 'dev.akif.tapik.worker-harness'
                 }
-                target('second', 'reuse-tracking') {
-                    value('output', 'second.txt')
+
+                tasks.named('generationWorker') {
+                    apiDependencyClasspath.from(files(${workerApiDependencyClasspath.groovyFiles()}))
+                    targetClasspath.from(files(${workerTargetClasspath.groovyFiles()}))
+                    resultFile.set(layout.buildDirectory.file('worker/result.bin'))
                 }
-                """.trimIndent(),
-            additionalDependencies =
-                "tapikTarget files('${descriptorRoot.gradleGroovyPath()}', '${testClasses.gradleGroovyPath()}')"
-        )
+                """.trimIndent()
+            )
 
-        val result = project.run("tapikGenerate")
+            fun build() =
+                GradleRunner
+                    .create()
+                    .withProjectDir(project.toFile())
+                    .withArguments("generationWorker", "--configuration-cache", "--stacktrace")
+                    .withPluginClasspath(workerPluginClasspath() + descriptorRoot.toFile())
+                    .build()
 
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        val fingerprints =
-            project.generatedFiles()
-                .filter { path -> path.name == "first.txt" || path.name == "second.txt" }
-                .map(Path::readText)
-        fingerprints.distinct().size shouldBe 1
-    }
-})
+            val (result, reused) = repeatWithConfigurationCache(::build)
+
+            result.task(":generationWorker")?.outcome shouldBe TaskOutcome.SUCCESS
+            reused.task(":generationWorker")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            GradleGenerationResultCodec
+                .read(project.resolve("build/worker/result.bin"))
+                .artifacts
+                .shouldNotBeEmpty()
+        }
+
+        test("invoke delayed target executions in declaration order without overlap") {
+            val eventDirectory = Files.createTempDirectory("tapik-gradle-worker-order-")
+            val descriptorRoot = Files.createTempDirectory("tapik-gradle-worker-target-")
+            val descriptor =
+                descriptorRoot.resolve("META-INF/services/dev.akif.tapik.common.plugin.GenerationTargetRegistry")
+            Files.createDirectories(descriptor.parent)
+            Files.writeString(descriptor, InvocationOrderTargetRegistry::class.qualifiedName + "\n")
+            val testClasses =
+                Path.of(
+                    InvocationOrderTargetRegistry::class.java.protectionDomain.codeSource.location
+                        .toURI()
+                )
+            val project = generationProject()
+            project.writeBuild(
+                tapikBlock =
+                    listOf(
+                        invocationOrderExecution("first", 750, eventDirectory),
+                        invocationOrderExecution("second", 250, eventDirectory),
+                        invocationOrderExecution("third", 0, eventDirectory)
+                    ).joinToString("\n"),
+                additionalDependencies =
+                    "tapikTarget files('${descriptorRoot.gradleGroovyPath()}', '${testClasses.gradleGroovyPath()}')"
+            )
+
+            val result = project.run("tapikGenerate")
+
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            val events =
+                listOf("first", "second", "third")
+                    .flatMap { name ->
+                        listOf("start", "finish").map { phase ->
+                            val time = Files.readString(eventDirectory.resolve("$name.$phase")).toLong()
+                            time to "$name:$phase"
+                        }
+                    }.sortedBy(Pair<Long, String>::first)
+                    .map(Pair<Long, String>::second)
+            events shouldContainExactly
+                listOf(
+                    "first:start",
+                    "first:finish",
+                    "second:start",
+                    "second:finish",
+                    "third:start",
+                    "third:finish"
+                )
+        }
+
+        test("reuse one target catalog and API dependency classloader for every execution") {
+            val descriptorRoot = Files.createTempDirectory("tapik-gradle-worker-reuse-")
+            val descriptor =
+                descriptorRoot.resolve("META-INF/services/dev.akif.tapik.common.plugin.GenerationTargetRegistry")
+            Files.createDirectories(descriptor.parent)
+            Files.writeString(descriptor, ReuseTrackingTargetRegistry::class.qualifiedName + "\n")
+            val testClasses =
+                Path.of(
+                    ReuseTrackingTargetRegistry::class.java.protectionDomain.codeSource.location
+                        .toURI()
+                )
+            val project = generationProject()
+            project.writeBuild(
+                tapikBlock =
+                    """
+                    target('first', 'reuse-tracking') {
+                        value('output', 'first.txt')
+                    }
+                    target('second', 'reuse-tracking') {
+                        value('output', 'second.txt')
+                    }
+                    """.trimIndent(),
+                additionalDependencies =
+                    "tapikTarget files('${descriptorRoot.gradleGroovyPath()}', '${testClasses.gradleGroovyPath()}')"
+            )
+
+            val result = project.run("tapikGenerate")
+
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            val fingerprints =
+                project
+                    .generatedFiles()
+                    .filter { path -> path.name == "first.txt" || path.name == "second.txt" }
+                    .map(Path::readText)
+            fingerprints.distinct().size shouldBe 1
+        }
+    })
 
 internal class GenerationWorkerHarnessPlugin : Plugin<Project> {
     override fun apply(project: Project) {
@@ -161,43 +170,45 @@ internal class GenerationWorkerHarnessPlugin : Plugin<Project> {
     }
 }
 
-internal abstract class GenerationWorkerHarness @Inject constructor(
-    private val workerExecutor: WorkerExecutor
-) : DefaultTask() {
-    @get:Classpath
-    abstract val apiDependencyClasspath: ConfigurableFileCollection
+internal abstract class GenerationWorkerHarness
+    @Inject
+    constructor(
+        private val workerExecutor: WorkerExecutor
+    ) : DefaultTask() {
+        @get:Classpath
+        abstract val apiDependencyClasspath: ConfigurableFileCollection
 
-    @get:Classpath
-    abstract val targetClasspath: ConfigurableFileCollection
+        @get:Classpath
+        abstract val targetClasspath: ConfigurableFileCollection
 
-    @get:OutputFile
-    abstract val resultFile: RegularFileProperty
+        @get:OutputFile
+        abstract val resultFile: RegularFileProperty
 
-    @TaskAction
-    fun runWorker() {
-        val queue =
-            workerExecutor.classLoaderIsolation { isolation ->
-                isolation.classpath.from(targetClasspath)
-            }
-        queue.submit(GradleGenerationWorkAction::class.java) { parameters ->
-            parameters.apiDependencyClasspath.from(apiDependencyClasspath)
-            parameters.mode.set(Mode.COMPILED_API_DEPENDENCY)
-            parameters.executions.set(
-                listOf(
-                    GradleGenerationWorkExecution(
-                        executionName = "docs",
-                        targetId = "openapi",
-                        configuration = mapOf("version" to ScalarGradleConfigurationValue("1.0.0")),
-                        includeApis = emptySet(),
-                        excludeApis = emptySet(),
-                        resultFileName = resultFile.get().asFile.name
+        @TaskAction
+        fun runWorker() {
+            val queue =
+                workerExecutor.classLoaderIsolation { isolation ->
+                    isolation.classpath.from(targetClasspath)
+                }
+            queue.submit(GradleGenerationWorkAction::class.java) { parameters ->
+                parameters.apiDependencyClasspath.from(apiDependencyClasspath)
+                parameters.mode.set(Mode.COMPILED_API_DEPENDENCY)
+                parameters.executions.set(
+                    listOf(
+                        GradleGenerationWorkExecution(
+                            executionName = "docs",
+                            targetId = "openapi",
+                            configuration = mapOf("version" to ScalarGradleConfigurationValue("1.0.0")),
+                            includeApis = emptySet(),
+                            excludeApis = emptySet(),
+                            resultFileName = resultFile.get().asFile.name
+                        )
                     )
                 )
-            )
-            parameters.resultDirectory.fileValue(resultFile.get().asFile.parentFile)
+                parameters.resultDirectory.fileValue(resultFile.get().asFile.parentFile)
+            }
         }
     }
-}
 
 class InvocationOrderTargetRegistry : GenerationTargetRegistry {
     override val targets: List<GenerationTarget> = listOf(InvocationOrderTarget)
@@ -215,7 +226,10 @@ private class ReuseTrackingTarget(
     override val id: String = "reuse-tracking"
 
     override fun generate(request: GenerationRequest): GenerationResult {
-        val apiClassLoader = request.apis.first().javaClass.classLoader
+        val apiClassLoader =
+            request.apis
+                .first()
+                .javaClass.classLoader
         return GenerationResult(
             listOf(
                 GeneratedArtifact(
@@ -278,14 +292,18 @@ private fun workerPluginClasspath(): List<File> {
         requireNotNull(properties.getProperty("implementation-classpath"))
             .split(File.pathSeparator)
             .map(::File)
-    val testClasses = File(GenerationWorkerHarnessPlugin::class.java.protectionDomain.codeSource.location.toURI())
+    val testClasses =
+        File(
+            GenerationWorkerHarnessPlugin::class.java.protectionDomain.codeSource.location
+                .toURI()
+        )
     return implementationClasspath + testClasses
 }
 
-private fun List<Path>.groovyFiles(): String =
-    joinToString { path -> "'${path.toString().replace("'", "\\'")}'" }
+private fun List<Path>.groovyFiles(): String = joinToString { path -> "'${path.toString().replace("'", "\\'")}'" }
 
-private val workerApiDependencyClasspath: List<Path> = workerClasspathProperty("tapik.generation-worker.api-dependency-classpath")
+private val workerApiDependencyClasspath: List<Path> =
+    workerClasspathProperty("tapik.generation-worker.api-dependency-classpath")
 private val workerTargetClasspath: List<Path> = workerClasspathProperty("tapik.generation-worker.target-classpath")
 
 private fun workerClasspathProperty(name: String): List<Path> =

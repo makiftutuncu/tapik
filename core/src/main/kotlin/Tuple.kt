@@ -232,13 +232,11 @@ internal infix fun <T, T1 : T> Tuple0.and(_1: T1): Tuple1<T, T1> = Tuple1(_1)
 internal infix fun <T, T1 : T, T2 : T> Tuple1<*, T1>.and(_2: T2): Tuple2<T, T1, T2> = Tuple2(_1, _2)
 
 /** Appends [_3] while retaining the existing elements' concrete types. */
-internal infix fun <T, T1 : T, T2 : T, T3 : T> Tuple2<*, T1, T2>.and(_3: T3): Tuple3<T, T1, T2, T3> =
-    Tuple3(_1, _2, _3)
+internal infix fun <T, T1 : T, T2 : T, T3 : T> Tuple2<*, T1, T2>.and(_3: T3): Tuple3<T, T1, T2, T3> = Tuple3(_1, _2, _3)
 
 /** Appends [_4] while retaining the existing elements' concrete types. */
-internal infix fun <T, T1 : T, T2 : T, T3 : T, T4 : T> Tuple3<*, T1, T2, T3>.and(
-    _4: T4
-): Tuple4<T, T1, T2, T3, T4> = Tuple4(_1, _2, _3, _4)
+internal infix fun <T, T1 : T, T2 : T, T3 : T, T4 : T> Tuple3<*, T1, T2, T3>.and(_4: T4): Tuple4<T, T1, T2, T3, T4> =
+    Tuple4(_1, _2, _3, _4)
 
 /** Appends [_5] while retaining the existing elements' concrete types. */
 internal infix fun <T, T1 : T, T2 : T, T3 : T, T4 : T, T5 : T> Tuple4<*, T1, T2, T3, T4>.and(
@@ -251,11 +249,21 @@ internal infix fun <T, T1 : T, T2 : T, T3 : T, T4 : T, T5 : T, T6 : T> Tuple5<*,
 ): Tuple6<T, T1, T2, T3, T4, T5, T6> = Tuple6(_1, _2, _3, _4, _5, _6)
 
 /** Appends [_7] while retaining the existing elements' concrete types. */
-internal infix fun <T, T1 : T, T2 : T, T3 : T, T4 : T, T5 : T, T6 : T, T7 : T>
-    Tuple6<*, T1, T2, T3, T4, T5, T6>.and(_7: T7): Tuple7<T, T1, T2, T3, T4, T5, T6, T7> =
-        Tuple7(_1, _2, _3, _4, _5, _6, _7)
+internal infix fun <T, T1 : T, T2 : T, T3 : T, T4 : T, T5 : T, T6 : T, T7 : T> Tuple6<*, T1, T2, T3, T4, T5, T6>.and(
+    _7: T7
+): Tuple7<T, T1, T2, T3, T4, T5, T6, T7> = Tuple7(_1, _2, _3, _4, _5, _6, _7)
 
 /** Appends [_8] while retaining the existing elements' concrete types. */
-internal infix fun <T, T1 : T, T2 : T, T3 : T, T4 : T, T5 : T, T6 : T, T7 : T, T8 : T>
-    Tuple7<*, T1, T2, T3, T4, T5, T6, T7>.and(_8: T8): Tuple8<T, T1, T2, T3, T4, T5, T6, T7, T8> =
-        Tuple8(_1, _2, _3, _4, _5, _6, _7, _8)
+internal infix fun <
+    T,
+    T1 : T,
+    T2 : T,
+    T3 : T,
+    T4 : T,
+    T5 : T,
+    T6 : T,
+    T7 : T,
+    T8 : T
+> Tuple7<*, T1, T2, T3, T4, T5, T6, T7>.and(
+    _8: T8
+): Tuple8<T, T1, T2, T3, T4, T5, T6, T7, T8> = Tuple8(_1, _2, _3, _4, _5, _6, _7, _8)

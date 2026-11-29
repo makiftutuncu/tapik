@@ -107,15 +107,17 @@ class Endpoint<
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is Endpoint<*, *, *, *, *, *> &&
-                method == other.method &&
-                uri == other.uri &&
-                headers == other.headers &&
-                input == other.input &&
-                outputs == other.outputs &&
-                documentation == other.documentation &&
-                tags == other.tags &&
-                state == other.state)
+            (
+                other is Endpoint<*, *, *, *, *, *> &&
+                    method == other.method &&
+                    uri == other.uri &&
+                    headers == other.headers &&
+                    input == other.input &&
+                    outputs == other.outputs &&
+                    documentation == other.documentation &&
+                    tags == other.tags &&
+                    state == other.state
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {
@@ -137,7 +139,7 @@ class Endpoint<
 
 /** Qualified API and property identifier of this ready endpoint. */
 val <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, O, Ready>.id: String
+Endpoint<P, Q, H, I, O, Ready>.id: String
     get() = state.id
 
 /**
@@ -145,22 +147,27 @@ val <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
  *
  * @return a delegate that always returns the same ready endpoint value.
  */
-operator fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, O, Draft>.provideDelegate(
-        thisRef: Api,
-        property: KProperty<*>
-    ): ReadOnlyProperty<Api, Endpoint<P, Q, H, I, O, Ready>> {
-        val ready =
-            Endpoint(
-                method = method,
-                uri = uri,
-                headers = headers,
-                input = input,
-                outputs = outputs,
-                documentation = documentation,
-                tags = tags,
-                state = Ready("${thisRef.apiId}.${property.name}")
-            )
-        thisRef.register(ready)
-        return ReadOnlyProperty { _, _ -> ready }
-    }
+operator fun <
+    P : Paths,
+    Q : Queries,
+    H : Headers,
+    I : Input,
+    O : Outputs
+> Endpoint<P, Q, H, I, O, Draft>.provideDelegate(
+    thisRef: Api,
+    property: KProperty<*>
+): ReadOnlyProperty<Api, Endpoint<P, Q, H, I, O, Ready>> {
+    val ready =
+        Endpoint(
+            method = method,
+            uri = uri,
+            headers = headers,
+            input = input,
+            outputs = outputs,
+            documentation = documentation,
+            tags = tags,
+            state = Ready("${thisRef.apiId}.${property.name}")
+        )
+    thisRef.register(ready)
+    return ReadOnlyProperty { _, _ -> ready }
+}

@@ -13,20 +13,22 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.net.URI
 
-class JacksonFormatExamplesSpec : FunSpec({
-    test("configure recursive Jackson schemas") {
-        val mapper = jacksonObjectMapper()
+class JacksonFormatExamplesSpec :
+    FunSpec({
+        test("configure recursive Jackson schemas") {
+            val mapper = jacksonObjectMapper()
 
-        // tag::jackson-schema-registry[]
-        val registry = JacksonSchemaRegistry.Default
-            .withSchema<BookId>(ScalarSchema(SchemaType.STRING, name = "BookId"))
-            .withSchema(URI::class.java, ScalarSchema(SchemaType.STRING, format = "uri"))
+            // tag::jackson-schema-registry[]
+            val registry =
+                JacksonSchemaRegistry.Default
+                    .withSchema<BookId>(ScalarSchema(SchemaType.STRING, name = "BookId"))
+                    .withSchema(URI::class.java, ScalarSchema(SchemaType.STRING, format = "uri"))
 
-        val bookBody = jsonBody<Book>(format = mapper, registry = registry)
-        // end::jackson-schema-registry[]
+            val bookBody = jsonBody<Book>(format = mapper, registry = registry)
+            // end::jackson-schema-registry[]
 
-        val schema = bookBody.format.schema.shouldBeInstanceOf<ObjectSchema>()
-        schema.properties.getValue("id").schema shouldBe
-            ScalarSchema(SchemaType.STRING, name = "BookId")
-    }
-})
+            val schema = bookBody.format.schema.shouldBeInstanceOf<ObjectSchema>()
+            schema.properties.getValue("id").schema shouldBe
+                ScalarSchema(SchemaType.STRING, name = "BookId")
+        }
+    })

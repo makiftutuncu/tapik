@@ -19,8 +19,7 @@ object Books : Api() {
                     query("authorId", authorIdFormat).repeated().optional(),
             summary = "List books",
             tags = setOf("books")
-        )
-            .header(requestId)
+        ).header(requestId)
             .output(Status.Ok with jsonBody<List<Book>>(format = Json.Default))
 
     /** Gets one book by its typed identifier. */
@@ -29,8 +28,7 @@ object Books : Api() {
             uri = books / path("bookId", bookIdFormat),
             summary = "Get a book",
             tags = setOf("books")
-        )
-            .header(requestId)
+        ).header(requestId)
             .output(Status.Ok with jsonBody<Book>(format = Json.Default))
             .output(Status.NotFound with noBody)
 
@@ -40,13 +38,11 @@ object Books : Api() {
             uri = books,
             summary = "Create a book",
             tags = setOf("books")
-        )
-            .header(requestId)
+        ).header(requestId)
             .input(jsonBody<CreateBook>(format = Json.Default))
             .output(
                 Status.Created with
                     jsonBody<Book>(format = Json.Default) with
                     headersOf(location)
-            )
-            .output(Status.BadRequest with noBody)
+            ).output(Status.BadRequest with noBody)
 }

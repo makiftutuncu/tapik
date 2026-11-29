@@ -21,10 +21,11 @@ class WeakFormatCache<Configuration : Any, Type : Any, Value : Any>(
 
     /** Number of entries whose keys and values are still reachable. Stale entries are removed before counting. */
     val size: Int
-        get() = synchronized(lock) {
-            removeStaleEntries()
-            entries.size
-        }
+        get() =
+            synchronized(lock) {
+                removeStaleEntries()
+                entries.size
+            }
 
     /**
      * Returns a live cached value or atomically creates and caches one.
@@ -41,12 +42,13 @@ class WeakFormatCache<Configuration : Any, Type : Any, Value : Any>(
         configuration: Configuration,
         type: Type,
         create: () -> Value
-    ): Value = synchronized(lock) {
-        removeStaleEntries()
-        val key = WeakFormatCacheKey(configuration, type, typeKeyEquality)
-        entries[key]?.get()?.let { return@synchronized it }
-        create().also { value -> entries[key] = WeakReference(value) }
-    }
+    ): Value =
+        synchronized(lock) {
+            removeStaleEntries()
+            val key = WeakFormatCacheKey(configuration, type, typeKeyEquality)
+            entries[key]?.get()?.let { return@synchronized it }
+            create().also { value -> entries[key] = WeakReference(value) }
+        }
 
     private fun removeStaleEntries() {
         entries.entries.removeIf { (key, value) -> key.isStale || value.get() == null }

@@ -140,5 +140,4 @@ private fun OpenApiDiscriminator.json(): JsonObject =
 
 private fun jsonObject(values: Map<String, JsonElement>): JsonObject = JsonObject(values)
 
-private fun stringArray(values: List<String>): JsonArray =
-    buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }
+private fun stringArray(values: List<String>): JsonArray = buildJsonArray { values.forEach { add(JsonPrimitive(it)) } }

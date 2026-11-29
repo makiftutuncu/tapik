@@ -38,13 +38,14 @@ object ArtifactWriter {
     ): List<Path> {
         require(owner.isNotBlank()) { "Generated artifact owner must not be blank" }
         val root = outputDirectory.toAbsolutePath().normalize()
-        val paths = result.artifacts.map { artifact ->
-            val path = root.resolve(artifact.relativePath).normalize()
-            require(path.startsWith(root)) {
-                "Generated artifact path must remain beneath the output directory: '${artifact.relativePath}'"
+        val paths =
+            result.artifacts.map { artifact ->
+                val path = root.resolve(artifact.relativePath).normalize()
+                require(path.startsWith(root)) {
+                    "Generated artifact path must remain beneath the output directory: '${artifact.relativePath}'"
+                }
+                path
             }
-            path
-        }
         val ownership = ArtifactOwnership(root)
         val previousPaths = ownership.claimedPaths(owner, result.artifacts)
         val currentPaths = result.artifacts.mapTo(linkedSetOf(), GeneratedArtifact::relativePath)
@@ -72,7 +73,10 @@ object ArtifactWriter {
     }
 }
 
-private fun moveReplacing(source: Path, target: Path) {
+private fun moveReplacing(
+    source: Path,
+    target: Path
+) {
     try {
         Files.move(source, target, REPLACE_EXISTING, ATOMIC_MOVE)
     } catch (_: AtomicMoveNotSupportedException) {
@@ -80,7 +84,10 @@ private fun moveReplacing(source: Path, target: Path) {
     }
 }
 
-private fun deleteEmptyParents(path: Path?, root: Path) {
+private fun deleteEmptyParents(
+    path: Path?,
+    root: Path
+) {
     var current = path
     while (current != null && current != root && current.isDirectory() && isEmpty(current)) {
         Files.delete(current)

@@ -41,7 +41,9 @@ class WeakScopedFormatCache<Scope : Any, Configuration : Any, Type : Any, Value 
         }
 }
 
-private class WeakScopeKey<Scope : Any>(scope: Scope) {
+private class WeakScopeKey<Scope : Any>(
+    scope: Scope
+) {
     private val reference: WeakReference<Scope> = WeakReference(scope)
     private val cachedHashCode: Int = System.identityHashCode(scope)
 

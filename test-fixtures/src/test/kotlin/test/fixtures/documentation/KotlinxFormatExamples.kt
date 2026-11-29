@@ -15,20 +15,24 @@ import kotlinx.serialization.json.Json
 
 // tag::serializable-model[]
 @Serializable
-internal data class BookMessage(val text: String)
+internal data class BookMessage(
+    val text: String
+)
 // end::serializable-model[]
 
-class KotlinxFormatExamplesSpec : FunSpec({
-    test("configure recursive Kotlin serialization schemas") {
-        // tag::kotlinx-schema-registry[]
-        val registry = KotlinxSchemaRegistry.Default
-            .withSchema<BookId>(ScalarSchema(SchemaType.STRING, name = "BookId"))
+class KotlinxFormatExamplesSpec :
+    FunSpec({
+        test("configure recursive Kotlin serialization schemas") {
+            // tag::kotlinx-schema-registry[]
+            val registry =
+                KotlinxSchemaRegistry.Default
+                    .withSchema<BookId>(ScalarSchema(SchemaType.STRING, name = "BookId"))
 
-        val bookBody = jsonBody<Book>(format = Json.Default, registry = registry)
-        // end::kotlinx-schema-registry[]
+            val bookBody = jsonBody<Book>(format = Json.Default, registry = registry)
+            // end::kotlinx-schema-registry[]
 
-        val schema = bookBody.format.schema.shouldBeInstanceOf<ObjectSchema>()
-        schema.properties.getValue("id").schema shouldBe
-            ScalarSchema(SchemaType.STRING, name = "BookId")
-    }
-})
+            val schema = bookBody.format.schema.shouldBeInstanceOf<ObjectSchema>()
+            schema.properties.getValue("id").schema shouldBe
+                ScalarSchema(SchemaType.STRING, name = "BookId")
+        }
+    })

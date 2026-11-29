@@ -68,14 +68,16 @@ class OpenApiOperation(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiOperation &&
-                operationId == other.operationId &&
-                tags == other.tags &&
-                summary == other.summary &&
-                description == other.description &&
-                parameters == other.parameters &&
-                requestBody == other.requestBody &&
-                responses == other.responses)
+            (
+                other is OpenApiOperation &&
+                    operationId == other.operationId &&
+                    tags == other.tags &&
+                    summary == other.summary &&
+                    description == other.description &&
+                    parameters == other.parameters &&
+                    requestBody == other.requestBody &&
+                    responses == other.responses
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {

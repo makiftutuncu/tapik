@@ -113,25 +113,43 @@ data class QueryParameter<Value : Any, out P : Presence<Value>>(
             invoke(name, format.enumValue())
 
         override fun boolean(name: String): QueryParameter<Boolean, Required> = invoke(name, format.boolean)
+
         override fun byte(name: String): QueryParameter<Byte, Required> = invoke(name, format.byte)
+
         override fun short(name: String): QueryParameter<Short, Required> = invoke(name, format.short)
+
         override fun int(name: String): QueryParameter<Int, Required> = invoke(name, format.int)
+
         override fun long(name: String): QueryParameter<Long, Required> = invoke(name, format.long)
+
         override fun float(name: String): QueryParameter<Float, Required> = invoke(name, format.float)
+
         override fun double(name: String): QueryParameter<Double, Required> = invoke(name, format.double)
+
         override fun bigInteger(name: String): QueryParameter<BigInteger, Required> = invoke(name, format.bigInteger)
+
         override fun bigDecimal(name: String): QueryParameter<BigDecimal, Required> = invoke(name, format.bigDecimal)
+
         override fun string(name: String): QueryParameter<String, Required> = invoke(name, format.string)
+
         override fun uuid(name: String): QueryParameter<UUID, Required> = invoke(name, format.uuid)
+
         override fun localDate(name: String): QueryParameter<LocalDate, Required> = invoke(name, format.localDate)
+
         override fun localTime(name: String): QueryParameter<LocalTime, Required> = invoke(name, format.localTime)
+
         override fun localDateTime(name: String): QueryParameter<LocalDateTime, Required> =
             invoke(name, format.localDateTime)
+
         override fun offsetTime(name: String): QueryParameter<OffsetTime, Required> = invoke(name, format.offsetTime)
+
         override fun offsetDateTime(name: String): QueryParameter<OffsetDateTime, Required> =
             invoke(name, format.offsetDateTime)
+
         override fun instant(name: String): QueryParameter<Instant, Required> = invoke(name, format.instant)
+
         override fun duration(name: String): QueryParameter<Duration, Required> = invoke(name, format.duration)
+
         override fun period(name: String): QueryParameter<Period, Required> = invoke(name, format.period)
     }
 }
@@ -256,9 +274,8 @@ private fun <P : Paths, Q : Queries> Uri<P, *>.append(
 
 /** Appends the first query [parameter]. */
 @JvmName("uriWithNoQueriesPlusQueryParameter")
-operator fun <P : Paths, QueryType : Query> Uri<P, Queries0>.plus(
-    parameter: QueryType
-): Uri<P, Queries1<QueryType>> = append(parameter, Queries1(parameter))
+operator fun <P : Paths, QueryType : Query> Uri<P, Queries0>.plus(parameter: QueryType): Uri<P, Queries1<QueryType>> =
+    append(parameter, Queries1(parameter))
 
 /** Appends a second query [parameter]. */
 @JvmName("uriWithOneQueryPlusQueryParameter")
@@ -274,19 +291,30 @@ operator fun <P : Paths, Query1 : Query, Query2 : Query, QueryType : Query> Uri<
 
 /** Appends a fourth query [parameter]. */
 @JvmName("uriWithThreeQueriesPlusQueryParameter")
-operator fun <P : Paths, Query1 : Query, Query2 : Query, Query3 : Query, QueryType : Query>
-    Uri<P, Queries3<Query1, Query2, Query3>>.plus(
-        parameter: QueryType
-    ): Uri<P, Queries4<Query1, Query2, Query3, QueryType>> =
-        append(parameter, Queries4(queries._1, queries._2, queries._3, parameter))
+operator fun <
+    P : Paths,
+    Query1 : Query,
+    Query2 : Query,
+    Query3 : Query,
+    QueryType : Query
+> Uri<P, Queries3<Query1, Query2, Query3>>.plus(
+    parameter: QueryType
+): Uri<P, Queries4<Query1, Query2, Query3, QueryType>> =
+    append(parameter, Queries4(queries._1, queries._2, queries._3, parameter))
 
 /** Appends a fifth query [parameter]. */
 @JvmName("uriWithFourQueriesPlusQueryParameter")
-operator fun <P : Paths, Query1 : Query, Query2 : Query, Query3 : Query, Query4 : Query, QueryType : Query>
-    Uri<P, Queries4<Query1, Query2, Query3, Query4>>.plus(
-        parameter: QueryType
-    ): Uri<P, Queries5<Query1, Query2, Query3, Query4, QueryType>> =
-        append(parameter, Queries5(queries._1, queries._2, queries._3, queries._4, parameter))
+operator fun <
+    P : Paths,
+    Query1 : Query,
+    Query2 : Query,
+    Query3 : Query,
+    Query4 : Query,
+    QueryType : Query
+> Uri<P, Queries4<Query1, Query2, Query3, Query4>>.plus(
+    parameter: QueryType
+): Uri<P, Queries5<Query1, Query2, Query3, Query4, QueryType>> =
+    append(parameter, Queries5(queries._1, queries._2, queries._3, queries._4, parameter))
 
 /** Appends a sixth query [parameter]. */
 @JvmName("uriWithFiveQueriesPlusQueryParameter")

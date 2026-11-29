@@ -67,7 +67,10 @@ data class ResponseDocumentation(
     }
 }
 
-private fun requireNonBlankDocumentation(value: String?, name: String) {
+private fun requireNonBlankDocumentation(
+    value: String?,
+    name: String
+) {
     require(value == null || value.isNotBlank()) { "$name must not be blank" }
 }
 
@@ -77,10 +80,9 @@ private fun requireNonBlankDocumentation(value: String?, name: String) {
  * @return this endpoint with the updated summary.
  * @throws IllegalArgumentException when [summary] is blank.
  */
-fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, O, Draft>.summary(
-        summary: String
-    ): Endpoint<P, Q, H, I, O, Draft> = document(summary = summary)
+fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, H, I, O, Draft>.summary(
+    summary: String
+): Endpoint<P, Q, H, I, O, Draft> = document(summary = summary)
 
 /** Replaces this draft endpoint's description while retaining its summary.
  *
@@ -88,10 +90,9 @@ fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
  * @return this endpoint with the updated description.
  * @throws IllegalArgumentException when [description] is blank.
  */
-fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, O, Draft>.description(
-        description: String
-    ): Endpoint<P, Q, H, I, O, Draft> = document(description = description)
+fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, H, I, O, Draft>.description(
+    description: String
+): Endpoint<P, Q, H, I, O, Draft> = document(description = description)
 
 /** Replaces the supplied documentation values while retaining omitted values.
  *
@@ -102,8 +103,7 @@ fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
  * @return this endpoint with the updated documentation.
  * @throws IllegalArgumentException when either supplied value is blank.
  */
-fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, O, Draft>.document(
-        summary: String? = documentation.summary,
-        description: String? = documentation.description
-    ): Endpoint<P, Q, H, I, O, Draft> = copy(documentation = EndpointDocumentation(summary, description))
+fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, H, I, O, Draft>.document(
+    summary: String? = documentation.summary,
+    description: String? = documentation.description
+): Endpoint<P, Q, H, I, O, Draft> = copy(documentation = EndpointDocumentation(summary, description))

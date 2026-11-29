@@ -15,8 +15,13 @@ internal fun generationProject(): GenerationProject {
     return GenerationProject(root)
 }
 
-internal class GenerationProject(private val root: Path) {
-    fun includeTapikProject(module: String, version: String) {
+internal class GenerationProject(
+    private val root: Path
+) {
+    fun includeTapikProject(
+        module: String,
+        version: String
+    ) {
         Files.writeString(
             root.resolve("settings.gradle"),
             "rootProject.name = 'consumer'\ninclude '$module'\n"
@@ -36,7 +41,10 @@ internal class GenerationProject(private val root: Path) {
         )
     }
 
-    fun includeSubstitutedTapikBuild(module: String, version: String) {
+    fun includeSubstitutedTapikBuild(
+        module: String,
+        version: String
+    ) {
         val directoryName = "included-$module"
         Files.writeString(
             root.resolve("settings.gradle"),
@@ -101,7 +109,10 @@ internal class GenerationProject(private val root: Path) {
         )
     }
 
-    fun publishTapikModule(module: String, version: String) {
+    fun publishTapikModule(
+        module: String,
+        version: String
+    ) {
         val directory = root.resolve("repository/dev/akif/$module/$version")
         Files.createDirectories(directory)
         Files.writeString(
@@ -126,7 +137,8 @@ internal class GenerationProject(private val root: Path) {
         val generated = root.resolve("build/generated/tapik")
         if (!generated.exists()) return emptyList()
         return Files.walk(generated).use { paths ->
-            paths.filter(Path::isRegularFile)
+            paths
+                .filter(Path::isRegularFile)
                 .filter { path -> path.name != ".tapik-ownership" }
                 .sorted()
                 .toList()
@@ -137,7 +149,8 @@ internal class GenerationProject(private val root: Path) {
         generatedFiles().map { path -> root.relativize(path).toString() to path.readText() }
 
     private fun runner(task: String): GradleRunner =
-        GradleRunner.create()
+        GradleRunner
+            .create()
             .withProjectDir(root.toFile())
             .withArguments(task, "--configuration-cache", "--stacktrace")
             .withPluginClasspath()

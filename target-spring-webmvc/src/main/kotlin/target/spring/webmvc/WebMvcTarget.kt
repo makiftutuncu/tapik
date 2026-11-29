@@ -22,7 +22,9 @@ object WebMvcTarget : GenerationTarget {
                     "Spring WebMVC generation requires a valid API type name, but was '$apiTypeName'"
                 }
                 val packageName = generatedApiPackage(configuration.packageName, api.javaClass.name)
-                require(usedPackages.add(packageName)) { "Spring WebMVC request repeats API class '${api.javaClass.name}'" }
+                require(
+                    usedPackages.add(packageName)
+                ) { "Spring WebMVC request repeats API class '${api.javaClass.name}'" }
                 val serverName = apiTypeName + configuration.serverSuffix
                 val controllerName = apiTypeName + configuration.controllerSuffix
                 val serverType = "$packageName.$serverName"

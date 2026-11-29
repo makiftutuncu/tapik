@@ -1,0 +1,208 @@
+name: Publish release artifacts
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Stable Git tag already pushed to main, for example v0.6.0
+        required: true
+        type: string
+      stage:
+        description: Publish Maven artifacts first, then the Gradle plugin after Central is available
+        required: true
+        type: choice
+        options:
+          - maven-central
+          - gradle-plugin
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name != 'release' || github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.candidate.outputs.version }}
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Validate release candidate
+        id: candidate
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Run this workflow from main. The candidate tag must already be on main."
+            exit 1
+          fi
+
+          git fetch --no-tags origin main
+          tag_commit="$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")"
+          if ! git merge-base --is-ancestor "$tag_commit" FETCH_HEAD; then
+            echo "Release tag ${RELEASE_TAG} does not point to a commit on main."
+            exit 1
+          fi
+
+          node site/scripts/validate-release-candidate.mjs "$RELEASE_TAG"
+          version="${RELEASE_TAG#v}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+          if [[ "$GITHUB_EVENT_NAME" == "release" || "${{ inputs.stage }}" == "maven-central" ]]; then
+            node site/scripts/check-maven-central.mjs --assert-absent "$version"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "release" || "${{ inputs.stage }}" == "maven-central" || "${{ inputs.stage }}" == "gradle-plugin" ]]; then
+            node site/scripts/check-maven-central.mjs --assert-gradle-plugin-absent "$version"
+          fi
+
+  publish-maven-central:
+    if: github.event_name == 'release' || inputs.stage == 'maven-central'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GRADLE_USER_HOME: ${{ runner.temp }}/gradle-user-home
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+      RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_CENTRAL_SIGNING_PASSWORD }}
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Set up Java 25 and Maven Central signing
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: |
+            pom.xml
+            **/pom.xml
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_CENTRAL_SIGNING_KEY }}
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+
+      - name: Set up Gradle 9.8
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.8.0'
+
+      - name: Rehearse Maven and Gradle consumers
+        run: |
+          ./mvnw --batch-mode --no-transfer-progress -Prelease \
+            -Dgpg.skip=true -Dcentral.skipPublishing=true \
+            -Dtapik.release.rehearsal=true clean install
+          GRADLE=gradle ./scripts/verify-gradle.sh
+
+      - name: Publish signed Maven artifacts to Central
+        run: ./mvnw --batch-mode --no-transfer-progress -Prelease clean deploy
+
+      - name: Retain Maven publication diagnostics
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: maven-release-${{ env.RELEASE_TAG }}
+          path: |
+            example-application/target/release-*.txt
+            example-application/target/release-consumer.log
+            target/gradle-verification/external-consumer.log
+            target/gradle-verification/external-consumer.txt
+            **/target/surefire-reports/*.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish-gradle-plugin:
+    if: >-
+      !cancelled() && needs.validate.result == 'success' &&
+      ((github.event_name == 'release' && needs.publish-maven-central.result == 'success') ||
+      (github.event_name == 'workflow_dispatch' && inputs.stage == 'gradle-plugin'))
+    needs:
+      - validate
+      - publish-maven-central
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GRADLE_USER_HOME: ${{ runner.temp }}/gradle-user-home
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+      RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Wait for Maven Central artifacts to become available
+        run: node site/scripts/check-maven-central.mjs --wait "${RELEASE_VERSION}"
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle 9.8
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.8.0'
+
+      - name: Verify the release plugin with an isolated consumer
+        run: ./scripts/verify-gradle.sh
+        env:
+          GRADLE: gradle
+
+      - name: Publish Gradle plugin and marker to Maven Central
+        run: >-
+          ./plugin-gradle/gradlew --no-daemon -p plugin-gradle publishAndReleaseToMavenCentral
+          -PtapikRepository="${GITHUB_WORKSPACE}/target/gradle-verification/repository"
+          -PtapikVersion="${RELEASE_VERSION}"
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_CENTRAL_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_CENTRAL_SIGNING_PASSWORD }}
+
+      - name: Retain Gradle publication diagnostics
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: gradle-plugin-release-${{ env.RELEASE_TAG }}
+          path: |
+            target/gradle-verification/external-consumer.log
+            target/gradle-verification/external-consumer.txt
+            target/gradle-verification/repository/dev/akif/tapik-plugin-gradle
+            plugin-gradle/build/reports
+            plugin-gradle/build/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release-notes:
+    needs: publish-gradle-plugin
+    uses: ./.github/workflows/release-notes.yml
+    with:
+      end_ref: ${{ github.event.release.tag_name || inputs.release_tag }}

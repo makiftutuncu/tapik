@@ -11,48 +11,49 @@ import io.kotest.matchers.string.shouldContain
 import java.net.URLClassLoader
 import java.nio.file.Files
 
-class MavenTargetLoadingSpec : FunSpec({
-    test("diagnose a target provider present only on the project classpath") {
-        val projectDependency = targetProviderDirectory(ProjectOnlyTargetRegistry::class.java.name)
+class MavenTargetLoadingSpec :
+    FunSpec({
+        test("diagnose a target provider present only on the project classpath") {
+            val projectDependency = targetProviderDirectory(ProjectOnlyTargetRegistry::class.java.name)
 
-        val error =
-            shouldThrow<IllegalArgumentException> {
-                generateWith(targetId = "project-only", classpath = listOf(projectDependency))
-            }
-
-        error.message shouldContain "Generation target 'project-only' was found on the project classpath"
-        error.message shouldContain "plugin dependencies"
-    }
-
-    test("list plugin-visible targets when a target is unknown") {
-        val error =
-            shouldThrow<IllegalArgumentException> {
-                generateWith(targetId = "missing")
-            }
-
-        error.message shouldContain "Unknown generation target 'missing'"
-        error.message shouldContain "Available targets: openapi, spring-restclient, spring-webmvc"
-        error.message shouldContain "plugin dependencies"
-    }
-
-    test("diagnose broken target providers in the Maven plugin realm") {
-        val brokenProvider = targetProviderDirectory("example.MissingTargetRegistry")
-        val previous = Thread.currentThread().contextClassLoader
-        URLClassLoader(
-            arrayOf(brokenProvider.toUri().toURL()),
-            MavenTargetLoadingSpec::class.java.classLoader
-        ).use { pluginClassLoader ->
             val error =
-                shouldThrow<IllegalStateException> {
-                    generateWith(targetId = "missing", parentClassLoader = pluginClassLoader)
+                shouldThrow<IllegalArgumentException> {
+                    generateWith(targetId = "project-only", classpath = listOf(projectDependency))
                 }
 
-            error.message shouldContain "Failed to load generation targets from the Maven plugin classpath"
-            error.message shouldContain "compatible tapik versions"
+            error.message shouldContain "Generation target 'project-only' was found on the project classpath"
+            error.message shouldContain "plugin dependencies"
         }
-        Thread.currentThread().contextClassLoader shouldBe previous
-    }
-})
+
+        test("list plugin-visible targets when a target is unknown") {
+            val error =
+                shouldThrow<IllegalArgumentException> {
+                    generateWith(targetId = "missing")
+                }
+
+            error.message shouldContain "Unknown generation target 'missing'"
+            error.message shouldContain "Available targets: openapi, spring-restclient, spring-webmvc"
+            error.message shouldContain "plugin dependencies"
+        }
+
+        test("diagnose broken target providers in the Maven plugin realm") {
+            val brokenProvider = targetProviderDirectory("example.MissingTargetRegistry")
+            val previous = Thread.currentThread().contextClassLoader
+            URLClassLoader(
+                arrayOf(brokenProvider.toUri().toURL()),
+                MavenTargetLoadingSpec::class.java.classLoader
+            ).use { pluginClassLoader ->
+                val error =
+                    shouldThrow<IllegalStateException> {
+                        generateWith(targetId = "missing", parentClassLoader = pluginClassLoader)
+                    }
+
+                error.message shouldContain "Failed to load generation targets from the Maven plugin classpath"
+                error.message shouldContain "compatible tapik versions"
+            }
+            Thread.currentThread().contextClassLoader shouldBe previous
+        }
+    })
 
 private fun generateWith(
     targetId: String,
@@ -89,8 +90,7 @@ class ProjectOnlyTargetRegistry : GenerationTargetRegistry {
             object : GenerationTarget {
                 override val id: String = "project-only"
 
-                override fun generate(request: GenerationRequest): GenerationResult =
-                    GenerationResult(emptyList())
+                override fun generate(request: GenerationRequest): GenerationResult = GenerationResult(emptyList())
             }
         )
 }

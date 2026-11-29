@@ -44,8 +44,9 @@ private fun deriveSchema(
         )
     }
 
-    val classifier = type.classifier as? KClass<*>
-        ?: throw SchemaDerivationException("Unsupported Jackson Kotlin type '$type'")
+    val classifier =
+        type.classifier as? KClass<*>
+            ?: throw SchemaDerivationException("Unsupported Jackson Kotlin type '$type'")
     val name = classifier.qualifiedName ?: classifier.java.name
     val jacksonType = format.typeFactory.constructType(type.javaType)
     registry.schema(classifier.java, jacksonType)?.let { return it }
@@ -53,8 +54,9 @@ private fun deriveSchema(
     builtInSchema(classifier.java)?.let { return it }
 
     if (classifier.isValue) {
-        val parameter = classifier.primaryConstructor?.parameters?.singleOrNull()
-            ?: throw SchemaDerivationException("Value class '$name' must have exactly one constructor parameter")
+        val parameter =
+            classifier.primaryConstructor?.parameters?.singleOrNull()
+                ?: throw SchemaDerivationException("Value class '$name' must have exactly one constructor parameter")
         return deriveSchema(format, parameter.type, registry, activeObjects, includeNullability = true).named(name)
     }
     if (classifier.isSealed) {
@@ -98,8 +100,9 @@ private fun deriveTypeArgument(
     registry: JacksonSchemaRegistry,
     activeObjects: Set<String>
 ): Schema {
-    val argument = type.arguments.getOrNull(index)?.type
-        ?: throw SchemaDerivationException("Jackson type '$type' requires type argument ${index + 1}")
+    val argument =
+        type.arguments.getOrNull(index)?.type
+            ?: throw SchemaDerivationException("Jackson type '$type' requires type argument ${index + 1}")
     return deriveSchema(format, argument, registry, activeObjects, includeNullability = true)
 }
 
@@ -119,7 +122,11 @@ private fun deriveObjectSchema(
     val ignored = description.ignoredPropertyNames
     val definitions = description.findProperties()
     val properties = classifier.memberProperties.associateBy(KProperty1<*, *>::name)
-    val parameters = classifier.primaryConstructor?.parameters.orEmpty().associateBy(KParameter::name)
+    val parameters =
+        classifier.primaryConstructor
+            ?.parameters
+            .orEmpty()
+            .associateBy(KParameter::name)
     val schemaProperties = linkedMapOf<String, SchemaProperty>()
     val nestedActiveObjects = activeObjects + name
 

@@ -115,7 +115,8 @@ private class Interpreter(
                 )
             }
 
-            endpoint.uri.queries.values.forEach { query -> add(query.parameter(endpoint.id)) }
+            endpoint.uri.queries.values
+                .forEach { query -> add(query.parameter(endpoint.id)) }
             endpoint.headers.values.forEach { header -> add(header.parameter(endpoint.id)) }
         }
 
@@ -133,7 +134,8 @@ private class Interpreter(
             required = presence.required,
             deprecated = documentation.deprecated,
             schema =
-                schemas.schema(format.schema, "$endpointId query parameter '$name'")
+                schemas
+                    .schema(format.schema, "$endpointId query parameter '$name'")
                     .withPresence(presence, format),
             style = null,
             explode = null
@@ -147,7 +149,8 @@ private class Interpreter(
             required = presence.required,
             deprecated = documentation.deprecated,
             schema =
-                schemas.schema(format.schema, "$endpointId repeated query parameter '$name'")
+                schemas
+                    .schema(format.schema, "$endpointId repeated query parameter '$name'")
                     .withPresence(presence, format),
             style = "form",
             explode = true
@@ -161,7 +164,8 @@ private class Interpreter(
             required = presence.required,
             deprecated = documentation.deprecated,
             schema =
-                schemas.schema(format.schema, "$endpointId request header '$name'")
+                schemas
+                    .schema(format.schema, "$endpointId request header '$name'")
                     .withPresence(presence, format),
             style = null,
             explode = null
@@ -194,10 +198,11 @@ private class Interpreter(
     ): Map<String, OpenApiResponse> =
         buildMap {
             outputs.values.forEach { alternative ->
-                val output = alternative as? Output<*, *, *>
-                    ?: throw OpenApiGenerationException(
-                        "Unsupported endpoint output '${alternative::class.qualifiedName}'"
-                    )
+                val output =
+                    alternative as? Output<*, *, *>
+                        ?: throw OpenApiGenerationException(
+                            "Unsupported endpoint output '${alternative::class.qualifiedName}'"
+                        )
                 output.matcher.openApiStatuses(endpointId).forEach { status ->
                     put(
                         status.key,

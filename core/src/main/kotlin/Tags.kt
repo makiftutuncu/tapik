@@ -15,10 +15,9 @@ internal fun validatedTags(tags: Set<String>): Set<String> {
  * @return this endpoint with [tag] included.
  * @throws IllegalArgumentException when [tag] is blank.
  */
-fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, O, Draft>.tag(
-        tag: String
-    ): Endpoint<P, Q, H, I, O, Draft> = tags(tags + tag)
+fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, H, I, O, Draft>.tag(
+    tag: String
+): Endpoint<P, Q, H, I, O, Draft> = tags(tags + tag)
 
 /**
  * Replaces this draft endpoint's tags with [tags], using set semantics.
@@ -27,7 +26,6 @@ fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
  * @return this endpoint with the supplied tags.
  * @throws IllegalArgumentException when a tag is blank.
  */
-fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, O, Draft>.tags(
-        tags: Set<String>
-    ): Endpoint<P, Q, H, I, O, Draft> = copy(tags = validatedTags(tags))
+fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, H, I, O, Draft>.tags(
+    tags: Set<String>
+): Endpoint<P, Q, H, I, O, Draft> = copy(tags = validatedTags(tags))

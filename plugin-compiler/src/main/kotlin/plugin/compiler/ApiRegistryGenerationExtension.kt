@@ -101,7 +101,10 @@ internal class ApiRegistryGenerationExtension(
                     .forEach { property ->
                         val owner = declaringType.fqNameWhenAvailable?.asString() ?: declaringType.name.asString()
                         when {
-                            property.getter?.returnType?.classOrNull?.owner == endpointClass -> {
+                            property.getter
+                                ?.returnType
+                                ?.classOrNull
+                                ?.owner == endpointClass -> {
                                 if (property.visibility != DescriptorVisibilities.PUBLIC) {
                                     messages.report(
                                         ERROR,

@@ -12,8 +12,7 @@ import dev.akif.tapik.StatusSet
 import dev.akif.tapik.Uri
 
 /** Returns this URI's path template without its query parameters. */
-fun Uri<*, *>.pathTemplate(): String =
-    segments.renderPathTemplate()
+fun Uri<*, *>.pathTemplate(): String = segments.renderPathTemplate()
 
 /** Returns this URI's ordinary path template before its terminal remaining path. */
 fun Uri<*, *>.pathTemplateBeforeRemaining(): String =

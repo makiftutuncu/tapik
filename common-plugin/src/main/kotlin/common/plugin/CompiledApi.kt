@@ -33,9 +33,11 @@ class CompiledApi(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is CompiledApi &&
-                value == other.value &&
-                endpoints == other.endpoints)
+            (
+                other is CompiledApi &&
+                    value == other.value &&
+                    endpoints == other.endpoints
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {
@@ -45,8 +47,7 @@ class CompiledApi(
     }
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "CompiledApi(value=$value, endpoints=$endpoints)"
+    override fun toString(): String = "CompiledApi(value=$value, endpoints=$endpoints)"
 }
 
 /**
@@ -64,9 +65,10 @@ class CompiledEndpoint internal constructor(
     sourcePropertyPath: List<String>
 ) {
     /** Unmodifiable snapshot of delegated property names leading from the selected root API to [value]. */
-    val propertyPath: List<String> = sourcePropertyPath.snapshotList().also { path ->
-        require(path.isNotEmpty()) { "Compiled endpoint property path must not be empty" }
-    }
+    val propertyPath: List<String> =
+        sourcePropertyPath.snapshotList().also { path ->
+            require(path.isNotEmpty()) { "Compiled endpoint property path must not be empty" }
+        }
 
     /** Returns [value] for destructuring. */
     operator fun component1(): Endpoint<*, *, *, *, *, Ready> = value
@@ -84,10 +86,12 @@ class CompiledEndpoint internal constructor(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is CompiledEndpoint &&
-                value == other.value &&
-                type == other.type &&
-                propertyPath == other.propertyPath)
+            (
+                other is CompiledEndpoint &&
+                    value == other.value &&
+                    type == other.type &&
+                    propertyPath == other.propertyPath
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {
@@ -98,8 +102,7 @@ class CompiledEndpoint internal constructor(
     }
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "CompiledEndpoint(value=$value, type=$type, sourcePropertyPath=$propertyPath)"
+    override fun toString(): String = "CompiledEndpoint(value=$value, type=$type, sourcePropertyPath=$propertyPath)"
 }
 
 /** Returns a statically typed Kotlin access from [rootExpression] through this endpoint's property path. */

@@ -8,6 +8,7 @@ import dev.akif.tapik.common.plugin.GenerationTarget
 import dev.akif.tapik.common.plugin.GenerationTargetRegistry
 
 // tag::custom-target[]
+
 /** Registers a target that lists the selected API IDs. */
 class ApiListTargetRegistry : GenerationTargetRegistry {
     /** Target contributed to tapik's host. */

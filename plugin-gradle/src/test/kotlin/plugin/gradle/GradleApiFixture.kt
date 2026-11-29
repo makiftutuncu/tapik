@@ -34,7 +34,14 @@ internal class GradleApiFixture private constructor(
     fun registryArtifacts(): RegistryArtifacts =
         JarFile(jar.toFile()).use { archive ->
             val service = archive.getJarEntry(API_REGISTRY_SERVICE_PATH)
-            val provider = service?.let { entry -> archive.getInputStream(entry).bufferedReader().readText().trim() }
+            val provider =
+                service?.let { entry ->
+                    archive
+                        .getInputStream(entry)
+                        .bufferedReader()
+                        .readText()
+                        .trim()
+                }
             val classes =
                 archive
                     .entries()

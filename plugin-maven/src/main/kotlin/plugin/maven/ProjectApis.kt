@@ -13,17 +13,17 @@ internal object ProjectApis {
         classpath: List<Path>,
         parentClassLoader: ClassLoader,
         block: (List<Api>, ClassLoader) -> Result
-    ): Result {
-        return ServiceProviderSession.open(
-            classpath = classpath,
-            parent = parentClassLoader,
-            serviceTypes = setOf(ApiRegistry::class.java, GenerationTargetRegistry::class.java)
-        ).use { session ->
-            session.run { classLoader ->
-                block(load(classLoader), classLoader)
+    ): Result =
+        ServiceProviderSession
+            .open(
+                classpath = classpath,
+                parent = parentClassLoader,
+                serviceTypes = setOf(ApiRegistry::class.java, GenerationTargetRegistry::class.java)
+            ).use { session ->
+                session.run { classLoader ->
+                    block(load(classLoader), classLoader)
+                }
             }
-        }
-    }
 
     private fun load(classLoader: ClassLoader): List<Api> =
         try {

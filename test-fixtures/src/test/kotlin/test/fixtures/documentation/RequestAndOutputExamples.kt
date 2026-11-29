@@ -40,8 +40,7 @@ class BookResponses : Api() {
             .output(
                 (Status.Created with jsonBody<Book>() with headersOf(location))
                     .description("The created book.")
-            )
-            .output(statusesIn(400..499) with noBody)
+            ).output(statusesIn(400..499) with noBody)
             .output(
                 statusMatching("server error") { status -> status.code in 500..599 } with noBody
             )

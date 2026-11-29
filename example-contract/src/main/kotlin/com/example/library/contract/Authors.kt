@@ -27,8 +27,7 @@ class Authors : Api() {
             root / "authors" +
                 query.string("name").repeated().optional() +
                 query.int("page").optional(default = 1)
-        )
-            .header(requestId)
+        ).header(requestId)
             .header(client)
             .output(Status.Ok with jsonBody<List<Author>>() with headersOf(apiVersion))
             .output(Status.NotFound with xmlError)

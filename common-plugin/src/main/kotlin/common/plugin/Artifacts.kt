@@ -79,8 +79,7 @@ class GenerationResult(
     operator fun component1(): List<GeneratedArtifact> = artifacts
 
     /** Returns a copy, snapshotting [artifacts]. */
-    fun copy(artifacts: List<GeneratedArtifact> = this.artifacts): GenerationResult =
-        GenerationResult(artifacts)
+    fun copy(artifacts: List<GeneratedArtifact> = this.artifacts): GenerationResult = GenerationResult(artifacts)
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =

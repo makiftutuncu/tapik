@@ -14,7 +14,10 @@ internal class ArtifactOwnership(
 ) {
     private val manifest: Path = root.resolve(MANIFEST_NAME)
 
-    fun claimedPaths(owner: String, artifacts: List<GeneratedArtifact>): Set<String> {
+    fun claimedPaths(
+        owner: String,
+        artifacts: List<GeneratedArtifact>
+    ): Set<String> {
         val paths = artifacts.map(GeneratedArtifact::relativePath)
         require(paths.none { path -> path == MANIFEST_NAME || path.startsWith("$MANIFEST_NAME/") }) {
             "Generated artifact path '$MANIFEST_NAME' is reserved by tapik"
@@ -40,8 +43,19 @@ internal class ArtifactOwnership(
             )
         }
         val claimed = ownership[owner].orEmpty().mapTo(linkedSetOf(), OwnershipClaim::path)
-        val ownedByOthers = ownership.filterKeys { candidate -> candidate != owner }.values.flatten().mapTo(hashSetOf(), OwnershipClaim::path)
-        val unowned = paths.filter { path -> path !in claimed && path !in ownedByOthers && Files.exists(root.resolve(path), NOFOLLOW_LINKS) }
+        val ownedByOthers =
+            ownership
+                .filterKeys { candidate ->
+                    candidate != owner
+                }.values
+                .flatten()
+                .mapTo(hashSetOf(), OwnershipClaim::path)
+        val unowned =
+            paths.filter { path ->
+                path !in claimed &&
+                    path !in ownedByOthers &&
+                    Files.exists(root.resolve(path), NOFOLLOW_LINKS)
+            }
         check(unowned.isEmpty()) {
             unowned.joinToString(
                 prefix = "Generated artifact paths already exist without tapik ownership for execution '$owner': ",
@@ -51,7 +65,10 @@ internal class ArtifactOwnership(
         return claimed
     }
 
-    fun pathsNotClaimedByOthers(owner: String, paths: Set<String>): Set<String> {
+    fun pathsNotClaimedByOthers(
+        owner: String,
+        paths: Set<String>
+    ): Set<String> {
         val claimedByOthers =
             read()
                 .filterKeys { candidate -> candidate != owner }
@@ -61,9 +78,15 @@ internal class ArtifactOwnership(
         return paths - claimedByOthers
     }
 
-    fun update(owner: String, artifacts: List<GeneratedArtifact>) {
+    fun update(
+        owner: String,
+        artifacts: List<GeneratedArtifact>
+    ) {
         val ownership = read().toMutableMap()
-        val claims = artifacts.mapTo(linkedSetOf()) { artifact -> OwnershipClaim(artifact.relativePath, artifact.sharingKey) }
+        val claims =
+            artifacts.mapTo(
+                linkedSetOf()
+            ) { artifact -> OwnershipClaim(artifact.relativePath, artifact.sharingKey) }
         if (claims.isEmpty()) ownership.remove(owner) else ownership[owner] = claims
         if (ownership.isEmpty()) {
             Files.deleteIfExists(manifest)
@@ -113,7 +136,10 @@ private fun String.encoded(): String = ENCODER.encodeToString(toByteArray(UTF_8)
 
 private fun String.decoded(): String = String(DECODER.decode(this), UTF_8)
 
-private fun moveManifest(source: Path, target: Path) {
+private fun moveManifest(
+    source: Path,
+    target: Path
+) {
     try {
         Files.move(source, target, REPLACE_EXISTING, ATOMIC_MOVE)
     } catch (_: AtomicMoveNotSupportedException) {

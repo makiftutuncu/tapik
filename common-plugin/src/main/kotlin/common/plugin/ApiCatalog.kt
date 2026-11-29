@@ -36,8 +36,7 @@ class ApiCatalog private constructor(
          * @return a deterministic API catalog.
          * @throws IllegalArgumentException when two APIs have the same ID.
          */
-        fun load(classLoader: ClassLoader): ApiCatalog =
-            from(ServiceLoader.load(ApiRegistry::class.java, classLoader))
+        fun load(classLoader: ClassLoader): ApiCatalog = from(ServiceLoader.load(ApiRegistry::class.java, classLoader))
     }
 }
 

@@ -4,8 +4,9 @@ import dev.akif.tapik.StringFormat
 import dev.akif.tapik.format
 import kotlinx.serialization.Serializable
 
-/** A book identifier serialized as [value]. */
 // tag::book-id-type[]
+
+/** A book identifier serialized as [value]. */
 @JvmInline
 @Serializable
 value class BookId(
@@ -27,8 +28,9 @@ value class RentalId(
     val value: String
 )
 
-/** String representation of [BookId] used by URI parameters. */
 // tag::book-id-format[]
+
+/** String representation of [BookId] used by URI parameters. */
 val bookIdFormat: StringFormat<BookId> =
     format.string
         .transform(decode = ::BookId, encode = BookId::value)

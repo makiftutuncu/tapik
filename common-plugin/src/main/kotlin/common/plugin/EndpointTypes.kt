@@ -20,6 +20,7 @@ class EndpointTypeNames(
 ) {
     /** Unmodifiable snapshot of request-body variant names in representation order. */
     val requestBodyVariants: List<String> = requestBodyVariants.snapshotList()
+
     /** Unmodifiable snapshot of response variant names in output order. */
     val responseVariants: List<String> = responseVariants.snapshotList()
 }
@@ -94,9 +95,10 @@ private fun StringBuilder.appendRequestBodyType(
     val valueType = endpoint.requestBodyValueType()
     appendSealedInterface(
         name = requestBodyName,
-        variants = names.requestBodyVariants.map { name ->
-            KotlinSealedVariant(name, listOf(KotlinDataField("body", valueType)))
-        }
+        variants =
+            names.requestBodyVariants.map { name ->
+                KotlinSealedVariant(name, listOf(KotlinDataField("body", valueType)))
+            }
     )
 }
 
@@ -109,10 +111,11 @@ private fun StringBuilder.appendResponseType(
         name = names.response,
         variants =
             endpoint.value.outputs.values.mapIndexed { index, alternative ->
-                val output = alternative as? Output<*, *, *>
-                    ?: throw IllegalArgumentException(
-                        "${endpoint.value.id} has unsupported output '${alternative::class.simpleName}'"
-                    )
+                val output =
+                    alternative as? Output<*, *, *>
+                        ?: throw IllegalArgumentException(
+                            "${endpoint.value.id} has unsupported output '${alternative::class.simpleName}'"
+                        )
                 KotlinSealedVariant(
                     name = names.responseVariants[index],
                     fields = responseFields(endpoint, index, output, outputTypes.getOrNull(index))
@@ -146,7 +149,13 @@ private fun responseFields(
         }
         encodedBodies.firstOrNull()?.let { bodyType ->
             val allowsNoBody = output.bodies.values.any { body -> body is NoBody }
-            add(KotlinDataField("body", if (allowsNoBody) bodyType.asNullable() else bodyType, if (allowsNoBody) "null" else null))
+            add(
+                KotlinDataField(
+                    "body",
+                    if (allowsNoBody) bodyType.asNullable() else bodyType,
+                    if (allowsNoBody) "null" else null
+                )
+            )
         }
 
         val headerTypes =
@@ -179,13 +188,25 @@ private fun CompiledEndpoint.requestBodyVariantNames(): List<String> {
     val usedNames = mutableSetOf<String>()
     return input.bodies.values.mapNotNull { alternative ->
         val body = alternative as? Body<*> ?: return@mapNotNull null
-        uniqueKotlinName(body.mediaType.value.substringBefore(';').substringAfter('/').upperCamel(), usedNames)
+        uniqueKotlinName(
+            body.mediaType.value
+                .substringBefore(';')
+                .substringAfter('/')
+                .upperCamel(),
+            usedNames
+        )
     }
 }
 
 private fun CompiledEndpoint.requestBodyValueType(): KotlinSourceType {
     val input = value.input as BodyInput<*>
-    val bodyTypes = type.argument(3, value.id).argument(0, "${value.id} input").tupleElements("${value.id} input bodies")
+    val bodyTypes =
+        type
+            .argument(
+                3,
+                value.id
+            ).argument(0, "${value.id} input")
+            .tupleElements("${value.id} input bodies")
     require(bodyTypes.size == input.bodies.values.size) {
         "${value.id} compiled input body types do not match its runtime bodies"
     }
@@ -205,8 +226,11 @@ private fun CompiledEndpoint.requestBodyValueType(): KotlinSourceType {
 private fun CompiledEndpoint.responseVariantNames(): List<String> {
     val usedNames = mutableSetOf<String>()
     return value.outputs.values.map { alternative ->
-        val output = alternative as? Output<*, *, *>
-            ?: throw IllegalArgumentException("${value.id} has unsupported output '${alternative::class.simpleName}'")
+        val output =
+            alternative as? Output<*, *, *>
+                ?: throw IllegalArgumentException(
+                    "${value.id} has unsupported output '${alternative::class.simpleName}'"
+                )
         uniqueKotlinName(output.matcher.kotlinVariantName(), usedNames)
     }
 }

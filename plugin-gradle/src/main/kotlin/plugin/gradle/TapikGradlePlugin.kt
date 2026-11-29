@@ -1,8 +1,8 @@
 package dev.akif.tapik.plugin.gradle
 
 import org.gradle.api.Project
-import org.gradle.api.attributes.Usage
 import org.gradle.api.artifacts.Configuration
+import org.gradle.api.attributes.Usage
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Delete
 import org.jetbrains.kotlin.gradle.plugin.FilesSubpluginOption
@@ -52,13 +52,14 @@ class TapikGradlePlugin : KotlinCompilerPluginSupportPlugin {
                     targetClasspath.tapikDependencyVersions("tapikTargetClasspath")
                 )
                 task.tapikDependencyVersions.putAll(
-                    extension.mode.flatMap { selected ->
-                        if (selected == Mode.COMPILED_API_DEPENDENCY) {
-                            apiDependencyClasspath.tapikDependencyVersions("tapikApiDependencyClasspath")
-                        } else {
-                            target.providers.provider { emptyMap() }
-                        }
-                    }.orElse(target.providers.provider { emptyMap() })
+                    extension.mode
+                        .flatMap { selected ->
+                            if (selected == Mode.COMPILED_API_DEPENDENCY) {
+                                apiDependencyClasspath.tapikDependencyVersions("tapikApiDependencyClasspath")
+                            } else {
+                                target.providers.provider { emptyMap() }
+                            }
+                        }.orElse(target.providers.provider { emptyMap() })
                 )
                 task.executions.set(extension.orderedExecutions)
                 task.apiDependencyClasspath.from(
@@ -78,9 +79,7 @@ class TapikGradlePlugin : KotlinCompilerPluginSupportPlugin {
         kotlinCompilation.platformType == KotlinPlatformType.jvm
 
     /** Attaches tapik and its host-managed registry synchronization to [kotlinCompilation]. */
-    override fun applyToCompilation(
-        kotlinCompilation: KotlinCompilation<*>
-    ): Provider<List<SubpluginOption>> {
+    override fun applyToCompilation(kotlinCompilation: KotlinCompilation<*>): Provider<List<SubpluginOption>> {
         val project = kotlinCompilation.target.project
         val registryIndex =
             project.layout.projectDirectory.file(
@@ -150,7 +149,10 @@ private fun Project.declarableConfiguration(name: String): Configuration =
         configuration.description = "Dependencies declared for tapik ${name.removePrefix("tapik").lowercase()}"
     }
 
-private fun Project.runtimeClasspathConfiguration(name: String, dependencies: Configuration): Configuration =
+private fun Project.runtimeClasspathConfiguration(
+    name: String,
+    dependencies: Configuration
+): Configuration =
     configurations.create(name) { configuration ->
         configuration.isCanBeDeclared = false
         configuration.isCanBeResolved = true

@@ -20,125 +20,137 @@ import java.nio.file.Path
 import kotlin.io.path.name
 import kotlin.io.path.readText
 
-class TapikGenerateFunctionalSpec : FunSpec({
-    test("generate several selected targets then remove stale output without risking the last successful tree") {
-        val project = generationProject()
-        project.writeBuild(allTargetsBuild())
+class TapikGenerateFunctionalSpec :
+    FunSpec({
+        test("generate several selected targets then remove stale output without risking the last successful tree") {
+            val project = generationProject()
+            project.writeBuild(allTargetsBuild())
 
-        val (first, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
+            val (first, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
 
-        first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        first.output shouldContain "Generated build/generated/tapik/documentation/Catalog.openapi.json"
-        project.generatedFiles().map(Path::name) shouldContain "Catalog.openapi.json"
-        project.generatedFiles().map(Path::name).count { name -> name == "BooksEndpoints.kt" } shouldBe 1
-        project.generatedFiles().map(Path::name).any { name -> name.endsWith("Client.kt") } shouldBe true
-        project.generatedFiles().map(Path::name).any { name -> name.endsWith("GeneratedController.properties") } shouldBe true
-        project.generatedFiles().map(Path::name).any { name -> name == "Authors.openapi.json" } shouldBe false
+            first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            first.output shouldContain "Generated build/generated/tapik/documentation/Catalog.openapi.json"
+            project.generatedFiles().map(Path::name) shouldContain "Catalog.openapi.json"
+            project.generatedFiles().map(Path::name).count { name -> name == "BooksEndpoints.kt" } shouldBe 1
+            project.generatedFiles().map(Path::name).any { name -> name.endsWith("Client.kt") } shouldBe true
+            project.generatedFiles().map(Path::name).any { name ->
+                name.endsWith("GeneratedController.properties")
+            } shouldBe
+                true
+            project.generatedFiles().map(Path::name).any { name -> name == "Authors.openapi.json" } shouldBe false
 
-        project.writeBuild(restClientBuild())
-        val second = project.run("tapikGenerate")
+            project.writeBuild(restClientBuild())
+            val second = project.run("tapikGenerate")
 
-        second.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.generatedFiles().map(Path::name).any { name -> name.endsWith("Client.kt") } shouldBe true
-        project.generatedFiles().map(Path::name).any { name -> name.endsWith("GeneratedController.properties") } shouldBe false
-        project.generatedFiles().map(Path::name).any { name -> name.endsWith("openapi.json") } shouldBe false
+            second.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.generatedFiles().map(Path::name).any { name -> name.endsWith("Client.kt") } shouldBe true
+            project.generatedFiles().map(Path::name).any { name ->
+                name.endsWith("GeneratedController.properties")
+            } shouldBe
+                false
+            project.generatedFiles().map(Path::name).any { name -> name.endsWith("openapi.json") } shouldBe false
 
-        val successfulFiles = project.generatedFileContents()
-        project.writeBuild(invalidBuild())
-        val failed = project.runAndFail("tapikGenerate")
+            val successfulFiles = project.generatedFileContents()
+            project.writeBuild(invalidBuild())
+            val failed = project.runAndFail("tapikGenerate")
 
-        failed.output shouldContain "tapik execution 'invalid' for target 'openapi' requires a nonblank version"
-        project.generatedFileContents() shouldBe successfulFiles
+            failed.output shouldContain "tapik execution 'invalid' for target 'openapi' requires a nonblank version"
+            project.generatedFileContents() shouldBe successfulFiles
 
-        project.writeBuild(restClientBuild())
-        val recovered = project.run("tapikGenerate")
-        recovered.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        val unchanged = project.run("tapikGenerate")
-        unchanged.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-    }
+            project.writeBuild(restClientBuild())
+            val recovered = project.run("tapikGenerate")
+            recovered.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            val unchanged = project.run("tapikGenerate")
+            unchanged.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+        }
 
-    test("pass nested configuration to a custom isolated target") {
-        val descriptorRoot = Files.createTempDirectory("tapik-gradle-custom-target-")
-        val descriptor =
-            descriptorRoot.resolve("META-INF/services/dev.akif.tapik.common.plugin.GenerationTargetRegistry")
-        Files.createDirectories(descriptor.parent)
-        Files.writeString(descriptor, NestedConfigurationTargetRegistry::class.qualifiedName + "\n")
-        val testClasses =
-            Path.of(NestedConfigurationTargetRegistry::class.java.protectionDomain.codeSource.location.toURI())
-        val project = generationProject()
-        project.writeBuild(
-            tapikBlock =
-                """
-                target('nested-docs', 'nested-configuration') {
-                    includeApis('Catalog')
-                    list('formats', 'json', 'yaml')
-                    objectValue('metadata') { metadata ->
-                        metadata.value('owner', 'platform')
-                        metadata.objectValue('release') { release ->
-                            release.value('stable', true)
+        test("pass nested configuration to a custom isolated target") {
+            val descriptorRoot = Files.createTempDirectory("tapik-gradle-custom-target-")
+            val descriptor =
+                descriptorRoot.resolve("META-INF/services/dev.akif.tapik.common.plugin.GenerationTargetRegistry")
+            Files.createDirectories(descriptor.parent)
+            Files.writeString(descriptor, NestedConfigurationTargetRegistry::class.qualifiedName + "\n")
+            val testClasses =
+                Path.of(
+                    NestedConfigurationTargetRegistry::class.java.protectionDomain.codeSource.location
+                        .toURI()
+                )
+            val project = generationProject()
+            project.writeBuild(
+                tapikBlock =
+                    """
+                    target('nested-docs', 'nested-configuration') {
+                        includeApis('Catalog')
+                        list('formats', 'json', 'yaml')
+                        objectValue('metadata') { metadata ->
+                            metadata.value('owner', 'platform')
+                            metadata.objectValue('release') { release ->
+                                release.value('stable', true)
+                            }
                         }
                     }
-                }
-                """.trimIndent(),
-            additionalDependencies =
-                "tapikTarget files('${descriptorRoot.gradleGroovyPath()}', '${testClasses.gradleGroovyPath()}')"
-        )
+                    """.trimIndent(),
+                additionalDependencies =
+                    "tapikTarget files('${descriptorRoot.gradleGroovyPath()}', '${testClasses.gradleGroovyPath()}')"
+            )
 
-        val (result, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
+            val (result, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
 
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        project.generatedFiles().single { path -> path.name == "nested.txt" }.readText() shouldBe
-            "Catalog|json,yaml|platform|true"
-    }
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            project.generatedFiles().single { path -> path.name == "nested.txt" }.readText() shouldBe
+                "Catalog|json,yaml|platform|true"
+        }
 
-    test("apply exclusions after inclusions") {
-        val project = generationProject()
-        project.writeBuild(
-            """
-            openApi('docs') {
-                includeApis('Authors', 'Catalog')
-                excludeApis('Authors')
-                version('1.0.0')
-                format(OpenApiFormat.JSON)
-            }
-            """.trimIndent()
-        )
-
-        val result = project.run("tapikGenerate")
-
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.generatedFiles().map(Path::name) shouldContain "Catalog.openapi.json"
-        project.generatedFiles().map(Path::name).any { name -> name == "Authors.openapi.json" } shouldBe false
-    }
-
-    test("report successful output on a different filesystem root")
-        .config(enabled = crossRootOutput != null) {
-            val output = requireNotNull(crossRootOutput)
+        test("apply exclusions after inclusions") {
             val project = generationProject()
             project.writeBuild(
                 """
-                outputRoot.set(file('${output.gradleGroovyPath()}'))
                 openApi('docs') {
-                    includeApis('Authors')
+                    includeApis('Authors', 'Catalog')
+                    excludeApis('Authors')
                     version('1.0.0')
+                    format(OpenApiFormat.JSON)
                 }
                 """.trimIndent()
             )
 
             val result = project.run("tapikGenerate")
-            val generated = output.resolve("documentation/Authors.openapi.yml").toAbsolutePath().normalize()
-            val displayed = generated.toString().replace(generated.fileSystem.separator, "/")
 
             result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-            Files.isRegularFile(generated) shouldBe true
-            result.output shouldContain "Generated $displayed"
+            project.generatedFiles().map(Path::name) shouldContain "Catalog.openapi.json"
+            project.generatedFiles().map(Path::name).any { name -> name == "Authors.openapi.json" } shouldBe false
         }
-})
+
+        test("report successful output on a different filesystem root")
+            .config(enabled = crossRootOutput != null) {
+                val output = requireNotNull(crossRootOutput)
+                val project = generationProject()
+                project.writeBuild(
+                    """
+                    outputRoot.set(file('${output.gradleGroovyPath()}'))
+                    openApi('docs') {
+                        includeApis('Authors')
+                        version('1.0.0')
+                    }
+                    """.trimIndent()
+                )
+
+                val result = project.run("tapikGenerate")
+                val generated = output.resolve("documentation/Authors.openapi.yml").toAbsolutePath().normalize()
+                val displayed = generated.toString().replace(generated.fileSystem.separator, "/")
+
+                result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+                Files.isRegularFile(generated) shouldBe true
+                result.output shouldContain "Generated $displayed"
+            }
+    })
 
 private val crossRootOutput: Path? =
-    FileSystems.getDefault().rootDirectories
+    FileSystems
+        .getDefault()
+        .rootDirectories
         .filter { root -> root != Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath().root }
         .firstNotNullOfOrNull { root ->
             runCatching { Files.createTempDirectory(root, "tapik-gradle-cross-root-") }.getOrNull()

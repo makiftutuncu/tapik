@@ -12,21 +12,24 @@ import javax.inject.Inject
  *
  * @param name unique execution name in the Gradle project.
  */
-abstract class SpringRestClientExecution @Inject constructor(name: String) :
-    TapikExecution(name, "spring-restclient") {
-    /** Package prefix for generated client declarations. */
-    @get:Input
-    @get:Optional
-    abstract val packageName: Property<String>
+abstract class SpringRestClientExecution
+    @Inject
+    constructor(
+        name: String
+    ) : TapikExecution(name, "spring-restclient") {
+        /** Package prefix for generated client declarations. */
+        @get:Input
+        @get:Optional
+        abstract val packageName: Property<String>
 
-    /** Suffix for generated client interface names. */
-    @get:Input
-    @get:Optional
-    abstract val clientSuffix: Property<String>
+        /** Suffix for generated client interface names. */
+        @get:Input
+        @get:Optional
+        abstract val clientSuffix: Property<String>
 
-    /** Sets the generated [packageName]. */
-    fun packageName(packageName: String) = this.packageName.set(packageName)
+        /** Sets the generated [packageName]. */
+        fun packageName(packageName: String) = this.packageName.set(packageName)
 
-    /** Sets the generated [clientSuffix]. */
-    fun clientSuffix(clientSuffix: String) = this.clientSuffix.set(clientSuffix)
-}
+        /** Sets the generated [clientSuffix]. */
+        fun clientSuffix(clientSuffix: String) = this.clientSuffix.set(clientSuffix)
+    }

@@ -43,11 +43,13 @@ class OpenApiDocument(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiDocument &&
-                specificationVersion == other.specificationVersion &&
-                info == other.info &&
-                paths == other.paths &&
-                components == other.components)
+            (
+                other is OpenApiDocument &&
+                    specificationVersion == other.specificationVersion &&
+                    info == other.info &&
+                    paths == other.paths &&
+                    components == other.components
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {

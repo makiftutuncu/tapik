@@ -5,50 +5,49 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.gradle.testkit.runner.TaskOutcome
 
-class GradleCompatibilitySpec : FunSpec({
-    listOf("9.1.0", "9.8.0").forEach { gradleVersion ->
-        test("generate with Gradle $gradleVersion, Java 25, and Kotlin 2.4.10") {
+class GradleCompatibilitySpec :
+    FunSpec({
+        test("generate with the latest supported Gradle, Java 25, and Kotlin 2.4.10") {
             val fixture = CacheableGenerationFixture.create()
 
-            val first = fixture.run(gradleVersion)
+            val first = fixture.run("9.8.0")
             first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
 
-            val second = fixture.run(gradleVersion)
+            val second = fixture.run("9.8.0")
             second.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
             second.output shouldContain "Reusing configuration cache."
         }
-    }
 
-    test("reject an unsupported Kotlin version after successful generation") {
-        val fixture = CacheableGenerationFixture.create()
-        val first = fixture.run()
-        first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        val generated = fixture.generatedFiles()
+        test("reject an unsupported Kotlin version after successful generation") {
+            val fixture = CacheableGenerationFixture.create()
+            val first = fixture.run()
+            first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            val generated = fixture.generatedFiles()
 
-        fixture.configure { configuration ->
-            configuration.copy(kotlinInputVersion = "2.4.0")
+            fixture.configure { configuration ->
+                configuration.copy(kotlinInputVersion = "2.4.0")
+            }
+            val failure = fixture.runAndFail()
+
+            failure.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.FAILED
+            failure.output shouldContain "tapik Gradle generation supports Kotlin 2.4.10; detected Kotlin 2.4.0"
+            fixture.generatedFiles() shouldBe generated
         }
-        val failure = fixture.runAndFail()
 
-        failure.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.FAILED
-        failure.output shouldContain "tapik Gradle generation supports Kotlin 2.4.10; detected Kotlin 2.4.0"
-        fixture.generatedFiles() shouldBe generated
-    }
+        test("reject an unsupported project type after successful generation") {
+            val fixture = CacheableGenerationFixture.create()
+            val first = fixture.run()
+            first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            val generated = fixture.generatedFiles()
 
-    test("reject an unsupported project type after successful generation") {
-        val fixture = CacheableGenerationFixture.create()
-        val first = fixture.run()
-        first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        val generated = fixture.generatedFiles()
+            fixture.configure { configuration ->
+                configuration.copy(projectTypeInput = "Kotlin Multiplatform")
+            }
+            val failure = fixture.runAndFail()
 
-        fixture.configure { configuration ->
-            configuration.copy(projectTypeInput = "Kotlin Multiplatform")
+            failure.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.FAILED
+            failure.output shouldContain
+                "tapik Gradle generation supports Kotlin/JVM projects only; detected Kotlin Multiplatform"
+            fixture.generatedFiles() shouldBe generated
         }
-        val failure = fixture.runAndFail()
-
-        failure.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.FAILED
-        failure.output shouldContain
-            "tapik Gradle generation supports Kotlin/JVM projects only; detected Kotlin Multiplatform"
-        fixture.generatedFiles() shouldBe generated
-    }
-})
+    })

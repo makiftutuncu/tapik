@@ -47,9 +47,11 @@ class KotlinSealedVariant(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is KotlinSealedVariant &&
-                name == other.name &&
-                fields == other.fields)
+            (
+                other is KotlinSealedVariant &&
+                    name == other.name &&
+                    fields == other.fields
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {
@@ -59,8 +61,7 @@ class KotlinSealedVariant(
     }
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "KotlinSealedVariant(name=$name, fields=$fields)"
+    override fun toString(): String = "KotlinSealedVariant(name=$name, fields=$fields)"
 }
 
 /**

@@ -15,24 +15,37 @@ package dev.akif.tapik.common.plugin
  * @return stable package for the API's generated declarations.
  * @throws IllegalArgumentException when [packagePrefix] is invalid or [apiBinaryName] has an empty segment.
  */
-fun generatedApiPackage(packagePrefix: String, apiBinaryName: String): String {
-    require(packagePrefix.split('.').all(String::isKotlinIdentifier)) { "Invalid generated package prefix '$packagePrefix'" }
+fun generatedApiPackage(
+    packagePrefix: String,
+    apiBinaryName: String
+): String {
+    require(packagePrefix.split('.').all(String::isKotlinIdentifier)) {
+        "Invalid generated package prefix '$packagePrefix'"
+    }
     require(apiBinaryName.split('.').all(String::isNotEmpty)) { "Invalid API binary name '$apiBinaryName'" }
     val sourceRoot = packagePrefix.substringBeforeLast('.', "")
     val external = sourceRoot.isNotEmpty() && !apiBinaryName.startsWith("$sourceRoot.")
-    val relativeName = if (sourceRoot.isEmpty() || external) apiBinaryName else apiBinaryName.removePrefix("$sourceRoot.")
+    val relativeName =
+        if (sourceRoot.isEmpty() ||
+            external
+        ) {
+            apiBinaryName
+        } else {
+            apiBinaryName.removePrefix("$sourceRoot.")
+        }
     val namespace = if (external) "$packagePrefix._external" else packagePrefix
     return relativeName.split('.').joinToString(separator = ".", prefix = "$namespace.") { segment ->
-        val encoded = buildString {
-            segment.forEach { character ->
-                if (character in 'a'..'z' || character in 'A'..'Z' || character in '0'..'9') {
-                    append(character)
-                } else {
-                    append('_')
-                    append(character.code.toString(16).padStart(4, '0'))
+        val encoded =
+            buildString {
+                segment.forEach { character ->
+                    if (character in 'a'..'z' || character in 'A'..'Z' || character in '0'..'9') {
+                        append(character)
+                    } else {
+                        append('_')
+                        append(character.code.toString(16).padStart(4, '0'))
+                    }
                 }
             }
-        }
         if (encoded.isKotlinIdentifier()) encoded else "_k_$encoded"
     }
 }

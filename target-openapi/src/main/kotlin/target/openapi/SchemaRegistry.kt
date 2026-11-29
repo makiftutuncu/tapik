@@ -20,7 +20,9 @@ internal class SchemaRegistry(
         val schemaName = schema.name
         if (schema is ReferenceSchema &&
             (schemaName == null || componentNaming.name(schemaName) == componentNaming.name(schema.reference))
-        ) return schemaReference(schema.reference)
+        ) {
+            return schemaReference(schema.reference)
+        }
 
         if (schemaName != null) {
             val name = componentNaming.name(schemaName)
@@ -72,7 +74,11 @@ internal class SchemaRegistry(
         }
     }
 
-    private fun requiresProperty(schema: OpenApiSchema, property: String, visited: Set<String> = emptySet()): Boolean {
+    private fun requiresProperty(
+        schema: OpenApiSchema,
+        property: String,
+        visited: Set<String> = emptySet()
+    ): Boolean {
         if (property in schema.required) return true
         schema.reference?.let { reference ->
             if (reference in visited) return false
@@ -212,8 +218,7 @@ internal class SchemaRegistry(
                 )
         }
 
-    private fun schemaReference(name: String): OpenApiSchema =
-        componentReference(componentNaming.name(name))
+    private fun schemaReference(name: String): OpenApiSchema = componentReference(componentNaming.name(name))
 
     private fun componentReference(componentName: String): OpenApiSchema {
         requireValidComponentName(componentName)

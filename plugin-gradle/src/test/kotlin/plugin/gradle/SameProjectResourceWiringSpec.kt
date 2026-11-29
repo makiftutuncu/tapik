@@ -12,41 +12,47 @@ import java.util.jar.JarFile
 import kotlin.io.path.exists
 import kotlin.io.path.name
 
-class SameProjectResourceWiringSpec : FunSpec({
-    test("generate documentation and package resources from the same project on clean and non-clean builds") {
-        val project = sameProjectFixture()
+class SameProjectResourceWiringSpec :
+    FunSpec({
+        test("generate documentation and package resources from the same project on clean and non-clean builds") {
+            val project = sameProjectFixture()
 
-        val (first, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
+            val (first, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
 
-        first.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        first.task(":processResources")?.outcome shouldBe TaskOutcome.NO_SOURCE
-        first.task(":classes") shouldBe null
-        first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        first.task(":compileTapikGeneratedKotlin") shouldBe null
-        reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        project.generatedDocumentation() shouldBe listOf("Catalog.openapi.json")
-        project.generatedResources() shouldBe listOf("Books.txt", "Catalog.txt")
+            first.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            first.task(":processResources")?.outcome shouldBe TaskOutcome.NO_SOURCE
+            first.task(":classes") shouldBe null
+            first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            first.task(":compileTapikGeneratedKotlin") shouldBe null
+            reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            project.generatedDocumentation() shouldBe listOf("Catalog.openapi.json")
+            project.generatedResources() shouldBe listOf("Books.txt", "Catalog.txt")
 
-        val jarResult = project.run("jar")
-        jarResult.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        val jar = project.path("build/libs/same-project.jar")
-        JarFile(jar.toFile()).use { archive ->
-            val entries = archive.entries().asSequence().map { entry -> entry.name }.toList()
-            entries shouldContain "META-INF/tapik-fixture/Books.txt"
-            entries shouldContain "META-INF/tapik-fixture/Catalog.txt"
-            entries shouldNotContain "Catalog.openapi.json"
+            val jarResult = project.run("jar")
+            jarResult.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            val jar = project.path("build/libs/same-project.jar")
+            JarFile(jar.toFile()).use { archive ->
+                val entries =
+                    archive
+                        .entries()
+                        .asSequence()
+                        .map { entry -> entry.name }
+                        .toList()
+                entries shouldContain "META-INF/tapik-fixture/Books.txt"
+                entries shouldContain "META-INF/tapik-fixture/Catalog.txt"
+                entries shouldNotContain "Catalog.openapi.json"
+            }
+
+            project.delete("src/main/kotlin/com/example/api/Books.kt")
+            project.writeApi("Authors")
+            val changed = project.run("tapikGenerate")
+
+            changed.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.generatedDocumentation() shouldBe listOf("Catalog.openapi.json")
+            project.generatedResources() shouldBe listOf("Authors.txt", "Catalog.txt")
         }
-
-        project.delete("src/main/kotlin/com/example/api/Books.kt")
-        project.writeApi("Authors")
-        val changed = project.run("tapikGenerate")
-
-        changed.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.generatedDocumentation() shouldBe listOf("Catalog.openapi.json")
-        project.generatedResources() shouldBe listOf("Authors.txt", "Catalog.txt")
-    }
-})
+    })
 
 private fun sameProjectFixture(): SameProjectFixture {
     val root = Files.createTempDirectory("tapik-gradle-same-project-")
@@ -147,7 +153,9 @@ private fun sameProjectFixture(): SameProjectFixture {
     return fixture
 }
 
-private class SameProjectFixture(private val root: Path) {
+private class SameProjectFixture(
+    private val root: Path
+) {
     fun writeApi(name: String) {
         write(
             "src/main/kotlin/com/example/api/$name.kt",
@@ -163,7 +171,10 @@ private class SameProjectFixture(private val root: Path) {
         )
     }
 
-    fun write(relativePath: String, content: String) {
+    fun write(
+        relativePath: String,
+        content: String
+    ) {
         val path = root.resolve(relativePath)
         Files.createDirectories(path.parent)
         Files.writeString(path, content + "\n")
@@ -180,7 +191,8 @@ private class SameProjectFixture(private val root: Path) {
     fun generatedResources(): List<String> = generatedFiles("resources/META-INF/tapik-fixture")
 
     fun run(vararg tasks: String) =
-        GradleRunner.create()
+        GradleRunner
+            .create()
             .withProjectDir(root.toFile())
             .withArguments(*tasks, "--configuration-cache", "--stacktrace")
             .withPluginClasspath()

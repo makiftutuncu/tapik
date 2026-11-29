@@ -29,7 +29,9 @@ object RestClientTarget : GenerationTarget {
                     "Spring RestClient generation requires a valid API type name, but was '$apiTypeName'"
                 }
                 val packageName = generatedApiPackage(configuration.packageName, api.javaClass.name)
-                require(usedPackages.add(packageName)) { "Spring RestClient request repeats API class '${api.javaClass.name}'" }
+                require(
+                    usedPackages.add(packageName)
+                ) { "Spring RestClient request repeats API class '${api.javaClass.name}'" }
                 val clientName = apiTypeName + configuration.clientSuffix
                 val compiled = CompiledApiReader.read(api)
                 listOf(

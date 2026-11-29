@@ -23,19 +23,19 @@ pluginManagement {
         requireNotNull(Regex("""<dokka\.version>([^<]+)</dokka\.version>""").find(rootPom)?.groupValues?.get(1)) {
             "Cannot read dokka.version from the root Maven POM"
         }
-    val pluginPublishVersion =
+    val mavenPublishVersion =
         requireNotNull(
-            Regex("""<gradle\.plugin\.publish\.version>([^<]+)</gradle\.plugin\.publish\.version>""")
+            Regex("""<maven\.publish\.version>([^<]+)</maven\.publish\.version>""")
                 .find(rootPom)
                 ?.groupValues
                 ?.get(1)
         ) {
-            "Cannot read gradle.plugin.publish.version from the root Maven POM"
+            "Cannot read maven.publish.version from the root Maven POM"
         }
     plugins {
         id("org.jetbrains.kotlin.jvm") version kotlinVersion
         id("org.jetbrains.dokka") version dokkaVersion
-        id("com.gradle.plugin-publish") version pluginPublishVersion
+        id("com.vanniktech.maven.publish") version mavenPublishVersion
     }
 }
 

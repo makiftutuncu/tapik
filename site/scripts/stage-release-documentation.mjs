@@ -25,7 +25,46 @@ export async function validateReleaseVersion(repository, releaseTag) {
   if (documentationVersion !== releaseTag) {
     throw new Error(`docs/antora.yml declares ${documentationVersion}, but the release tag is ${releaseTag}.`)
   }
+  await mavenReleaseArtifacts(repository, mavenVersion)
   return releaseTag
+}
+
+export async function mavenReleaseArtifacts(repository, releaseVersion) {
+  const rootPom = await readFile(path.join(repository, 'pom.xml'), 'utf8')
+  const modulesBlock = rootPom.match(/<modules>([\s\S]*?)<\/modules>/)?.[1]
+  if (modulesBlock === undefined) throw new Error('Could not read Maven reactor modules.')
+
+  const artifacts = ['tapik-parent']
+  const modules = [...modulesBlock.matchAll(/<module>([^<]+)<\/module>/g)].map(match => match[1].trim())
+  for (const module of modules) {
+    if (!/^[A-Za-z0-9._-]+$/.test(module)) throw new Error(`Invalid Maven reactor module path '${module}'.`)
+
+    const modulePom = await readFile(path.join(repository, module, 'pom.xml'), 'utf8')
+    const parent = modulePom.match(/<parent>([\s\S]*?)<\/parent>/)
+    if (!parent) throw new Error(`${module}/pom.xml does not declare the tapik parent.`)
+
+    const parentArtifact = parent[1].match(/<artifactId>([^<]+)<\/artifactId>/)?.[1]?.trim()
+    const parentVersion = parent[1].match(/<version>([^<]+)<\/version>/)?.[1]?.trim()
+    if (parentArtifact !== 'tapik-parent') {
+      throw new Error(`${module}/pom.xml does not inherit from tapik-parent.`)
+    }
+    if (parentVersion !== releaseVersion) {
+      throw new Error(`${module}/pom.xml inherits tapik-parent ${parentVersion}, expected ${releaseVersion}.`)
+    }
+
+    const projectHeader = modulePom.replace(parent[0], '').split(/<(?:properties|dependencies|build|profiles)>/)[0]
+    const moduleArtifact = projectHeader.match(/<artifactId>([^<]+)<\/artifactId>/)?.[1]?.trim()
+    if (!moduleArtifact) throw new Error(`Could not read artifactId from ${module}/pom.xml.`)
+
+    const explicitVersion = projectHeader.match(/<version>([^<]+)<\/version>/)?.[1]?.trim()
+    if (explicitVersion && explicitVersion !== releaseVersion) {
+      throw new Error(`${module}/pom.xml declares version ${explicitVersion}, expected ${releaseVersion}.`)
+    }
+
+    const skipped = /<maven\.deploy\.skip>\s*true\s*<\/maven\.deploy\.skip>/.test(modulePom)
+    if (!skipped) artifacts.push(moduleArtifact)
+  }
+  return artifacts
 }
 
 export async function stageReleaseApiReference(repository, releaseTag) {

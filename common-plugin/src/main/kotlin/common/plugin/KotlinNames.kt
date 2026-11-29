@@ -18,8 +18,11 @@ fun String.kotlinIdentifier(fallback: String): String {
     val candidate =
         words
             .mapIndexed { index, word ->
-                if (index == 0) word.replaceFirstChar(Char::lowercaseChar)
-                else word.replaceFirstChar(Char::uppercaseChar)
+                if (index == 0) {
+                    word.replaceFirstChar(Char::lowercaseChar)
+                } else {
+                    word.replaceFirstChar(Char::uppercaseChar)
+                }
             }.joinToString("")
             .ifEmpty { fallback }
             .let { value -> if (value.first().isDigit()) "_$value" else value }
@@ -27,8 +30,7 @@ fun String.kotlinIdentifier(fallback: String): String {
 }
 
 /** Escapes this string with backticks when it is not an unescaped Kotlin identifier. */
-fun String.kotlinReferenceIdentifier(): String =
-    if (isKotlinIdentifier()) this else "`$this`"
+fun String.kotlinReferenceIdentifier(): String = if (isKotlinIdentifier()) this else "`$this`"
 
 /** Returns a sanitized upper-camel Kotlin name. */
 fun String.upperCamel(): String =
@@ -67,7 +69,32 @@ fun uniqueKotlinName(
 
 private val KOTLIN_KEYWORDS: Set<String> =
     setOf(
-        "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in", "interface",
-        "is", "null", "object", "package", "return", "super", "this", "throw", "true", "try", "typealias",
-        "typeof", "val", "var", "when", "while"
+        "as",
+        "break",
+        "class",
+        "continue",
+        "do",
+        "else",
+        "false",
+        "for",
+        "fun",
+        "if",
+        "in",
+        "interface",
+        "is",
+        "null",
+        "object",
+        "package",
+        "return",
+        "super",
+        "this",
+        "throw",
+        "true",
+        "try",
+        "typealias",
+        "typeof",
+        "val",
+        "var",
+        "when",
+        "while"
     )

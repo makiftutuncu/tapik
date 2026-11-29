@@ -11,36 +11,54 @@ import java.nio.file.Path
 import java.util.jar.JarFile
 import kotlin.io.path.exists
 
-class CompiledApiDependencyWiringSpec : FunSpec({
-    test("compile main source against generated declarations and package generated resources only") {
-        val project = compiledApiProject()
+class CompiledApiDependencyWiringSpec :
+    FunSpec({
+        test("compile main source against generated declarations and package generated resources only") {
+            val project = compiledApiProject()
 
-        val (result, reused) = repeatWithConfigurationCache { project.run(":application:build") }
+            val (result, reused) = repeatWithConfigurationCache { project.run(":application:build") }
 
-        result.task(":api:compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":api:jar")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":api:tapikGenerate") shouldBe null
-        result.task(":custom-target:jar")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":application:tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":application:compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":application:processResources")?.outcome shouldBe TaskOutcome.SUCCESS
-        reused.task(":application:tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        project.path("application/build/classes/kotlin/main/com/example/application/CatalogHandler.class").exists() shouldBe true
-        project.path("application/build/classes/kotlin/main/com/example/generated/api/Catalog/CatalogServer.class").exists() shouldBe true
-        project.path("application/build/classes/kotlin/main/com/example/generated/api/Catalog/CatalogClient.class").exists() shouldBe true
-        project.path("application/build/generated/tapik/documentation/Catalog.openapi.json").exists() shouldBe true
-        project.path("application/build/generated/tapik/documentation/custom/Catalog.txt").exists() shouldBe true
+            result.task(":api:compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":api:jar")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":api:tapikGenerate") shouldBe null
+            result.task(":custom-target:jar")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":application:tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":application:compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":application:processResources")?.outcome shouldBe TaskOutcome.SUCCESS
+            reused.task(":application:tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            project
+                .path(
+                    "application/build/classes/kotlin/main/com/example/application/CatalogHandler.class"
+                ).exists() shouldBe
+                true
+            project
+                .path(
+                    "application/build/classes/kotlin/main/com/example/generated/api/Catalog/CatalogServer.class"
+                ).exists() shouldBe
+                true
+            project
+                .path(
+                    "application/build/classes/kotlin/main/com/example/generated/api/Catalog/CatalogClient.class"
+                ).exists() shouldBe
+                true
+            project.path("application/build/generated/tapik/documentation/Catalog.openapi.json").exists() shouldBe true
+            project.path("application/build/generated/tapik/documentation/custom/Catalog.txt").exists() shouldBe true
 
-        val jar = project.path("application/build/libs/application.jar")
-        JarFile(jar.toFile()).use { archive ->
-            val entries = archive.entries().asSequence().map { entry -> entry.name }.toList()
-            entries.joinToString("\n") shouldContain
-                "META-INF/tapik/spring/webmvc/com.example.generated.api.Catalog.CatalogGeneratedController.properties"
-            entries.joinToString("\n") shouldNotContain "Catalog.openapi.json"
-            entries.joinToString("\n") shouldNotContain "custom/Catalog.txt"
+            val jar = project.path("application/build/libs/application.jar")
+            JarFile(jar.toFile()).use { archive ->
+                val entries =
+                    archive
+                        .entries()
+                        .asSequence()
+                        .map { entry -> entry.name }
+                        .toList()
+                entries.joinToString("\n") shouldContain
+                    "META-INF/tapik/spring/webmvc/com.example.generated.api.Catalog.CatalogGeneratedController.properties"
+                entries.joinToString("\n") shouldNotContain "Catalog.openapi.json"
+                entries.joinToString("\n") shouldNotContain "custom/Catalog.txt"
+            }
         }
-    }
-})
+    })
 
 private fun compiledApiProject(): CompiledApiProject {
     val root = Files.createTempDirectory("tapik-gradle-compiled-api-dependency-")
@@ -193,8 +211,13 @@ private fun compiledApiProject(): CompiledApiProject {
     return project
 }
 
-private class CompiledApiProject(private val root: Path) {
-    fun write(relativePath: String, content: String) {
+private class CompiledApiProject(
+    private val root: Path
+) {
+    fun write(
+        relativePath: String,
+        content: String
+    ) {
         val path = root.resolve(relativePath)
         Files.createDirectories(path.parent)
         Files.writeString(path, content + "\n")
@@ -203,7 +226,8 @@ private class CompiledApiProject(private val root: Path) {
     fun path(relativePath: String): Path = root.resolve(relativePath)
 
     fun run(vararg tasks: String) =
-        GradleRunner.create()
+        GradleRunner
+            .create()
             .withProjectDir(root.toFile())
             .withArguments(*tasks, "--configuration-cache", "--stacktrace")
             .withPluginClasspath()

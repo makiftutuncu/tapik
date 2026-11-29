@@ -59,19 +59,22 @@ class KotlinType(
         abbreviation: KotlinType? = this.abbreviation,
         outerType: KotlinType? = this.outerType,
         flexibleUpperBound: KotlinFlexibleTypeUpperBound? = this.flexibleUpperBound
-    ): KotlinType = KotlinType(classifier, arguments, nullable, definitelyNonNull, abbreviation, outerType, flexibleUpperBound)
+    ): KotlinType =
+        KotlinType(classifier, arguments, nullable, definitelyNonNull, abbreviation, outerType, flexibleUpperBound)
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is KotlinType &&
-                classifier == other.classifier &&
-                arguments == other.arguments &&
-                nullable == other.nullable &&
-                definitelyNonNull == other.definitelyNonNull &&
-                abbreviation == other.abbreviation &&
-                outerType == other.outerType &&
-                flexibleUpperBound == other.flexibleUpperBound)
+            (
+                other is KotlinType &&
+                    classifier == other.classifier &&
+                    arguments == other.arguments &&
+                    nullable == other.nullable &&
+                    definitelyNonNull == other.definitelyNonNull &&
+                    abbreviation == other.abbreviation &&
+                    outerType == other.outerType &&
+                    flexibleUpperBound == other.flexibleUpperBound
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {

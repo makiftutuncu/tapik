@@ -13,31 +13,32 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.ServiceLoader
 
-class CompilerRegistryCachingSpec : FunSpec({
-    test("relocate cached API compilation before an incremental source change") {
-        val fixture = CompilerRegistryCacheFixture.create()
+class CompilerRegistryCachingSpec :
+    FunSpec({
+        test("relocate cached API compilation before an incremental source change") {
+            val fixture = CompilerRegistryCacheFixture.create()
 
-        fixture.build().task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        fixture.apiIds() shouldContainExactly listOf("Authors", "Books")
-        fixture.registryIndexExists() shouldBe true
-        fixture.registrySnapshotExists() shouldBe true
+            fixture.build().task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            fixture.apiIds() shouldContainExactly listOf("Authors", "Books")
+            fixture.registryIndexExists() shouldBe true
+            fixture.registrySnapshotExists() shouldBe true
 
-        val relocated = fixture.relocate()
-        relocated.build().task(":compileKotlin")?.outcome shouldBe TaskOutcome.FROM_CACHE
-        relocated.apiIds() shouldContainExactly listOf("Authors", "Books")
-        relocated.registryIndexExists() shouldBe false
-        relocated.registrySnapshotExists() shouldBe true
+            val relocated = fixture.relocate()
+            relocated.build().task(":compileKotlin")?.outcome shouldBe TaskOutcome.FROM_CACHE
+            relocated.apiIds() shouldContainExactly listOf("Authors", "Books")
+            relocated.registryIndexExists() shouldBe false
+            relocated.registrySnapshotExists() shouldBe true
 
-        relocated.writeAuthors(revision = 2)
-        relocated.build().task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        relocated.apiIds() shouldContainExactly listOf("Authors", "Books")
-        relocated.registryIndexExists() shouldBe true
+            relocated.writeAuthors(revision = 2)
+            relocated.build().task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            relocated.apiIds() shouldContainExactly listOf("Authors", "Books")
+            relocated.registryIndexExists() shouldBe true
 
-        relocated.clean().task(":clean")?.outcome shouldBe TaskOutcome.SUCCESS
-        relocated.registryIndexExists() shouldBe false
-        relocated.registrySnapshotExists() shouldBe false
-    }
-})
+            relocated.clean().task(":clean")?.outcome shouldBe TaskOutcome.SUCCESS
+            relocated.registryIndexExists() shouldBe false
+            relocated.registrySnapshotExists() shouldBe false
+        }
+    })
 
 private class CompilerRegistryCacheFixture private constructor(
     private val root: Path,
@@ -62,11 +63,9 @@ private class CompilerRegistryCacheFixture private constructor(
 
     fun clean(): BuildResult = run("clean")
 
-    fun registryIndexExists(): Boolean =
-        containsFileUnder(".gradle/tapik/compiler", "registry.index")
+    fun registryIndexExists(): Boolean = containsFileUnder(".gradle/tapik/compiler", "registry.index")
 
-    fun registrySnapshotExists(): Boolean =
-        containsFileUnder("build/tapik/compiler", "registry.index")
+    fun registrySnapshotExists(): Boolean = containsFileUnder("build/tapik/compiler", "registry.index")
 
     private fun run(task: String): BuildResult =
         GradleRunner
@@ -100,14 +99,20 @@ private class CompilerRegistryCacheFixture private constructor(
         Files.walk(root.resolve("src")).use { paths ->
             paths.forEach { source ->
                 val destination = relocated.root.resolve(root.relativize(source))
-                if (Files.isDirectory(source)) Files.createDirectories(destination)
-                else Files.copy(source, destination)
+                if (Files.isDirectory(source)) {
+                    Files.createDirectories(destination)
+                } else {
+                    Files.copy(source, destination)
+                }
             }
         }
         return relocated
     }
 
-    private fun writeSource(name: String, content: String) {
+    private fun writeSource(
+        name: String,
+        content: String
+    ) {
         val source = root.resolve("src/$name")
         Files.createDirectories(source.parent)
         Files.writeString(source, content.trimIndent() + "\n")
@@ -116,7 +121,8 @@ private class CompilerRegistryCacheFixture private constructor(
     companion object {
         fun create(): CompilerRegistryCacheFixture {
             val buildCache = Files.createTempDirectory("tapik-gradle-compiler-build-cache-")
-            return createProject(Files.createTempDirectory("tapik-gradle-compiler-cache-"), buildCache).also { fixture ->
+            val project = Files.createTempDirectory("tapik-gradle-compiler-cache-")
+            return createProject(project, buildCache).also { fixture ->
                 fixture.writeAuthors(revision = 1)
                 fixture.writeSource(
                     "shared/kotlin/example/Books.kt",
@@ -131,7 +137,10 @@ private class CompilerRegistryCacheFixture private constructor(
             }
         }
 
-        private fun createProject(root: Path, buildCache: Path): CompilerRegistryCacheFixture {
+        private fun createProject(
+            root: Path,
+            buildCache: Path
+        ): CompilerRegistryCacheFixture {
             val repository = Path.of(requireNotNull(System.getProperty("tapik.repository"))).toUri()
             val version = requireNotNull(System.getProperty("tapik.version"))
             Files.writeString(

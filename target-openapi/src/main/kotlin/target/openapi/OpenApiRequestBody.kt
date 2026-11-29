@@ -36,10 +36,12 @@ class OpenApiRequestBody(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiRequestBody &&
-                description == other.description &&
-                required == other.required &&
-                content == other.content)
+            (
+                other is OpenApiRequestBody &&
+                    description == other.description &&
+                    required == other.required &&
+                    content == other.content
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {

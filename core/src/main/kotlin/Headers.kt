@@ -94,8 +94,7 @@ data class Header<Value : Any, out P : Presence<Value>>(
             format: StringFormat<Value>,
             description: String? = null,
             deprecated: Boolean = false
-        ): Header<Value, Required> =
-            Header(name, format, Required, ParameterDocumentation(description, deprecated))
+        ): Header<Value, Required> = Header(name, format, Required, ParameterDocumentation(description, deprecated))
 
         /**
          * Builds a required header for enum [Value] using exact constant names.
@@ -219,25 +218,42 @@ data class Header<Value : Any, out P : Presence<Value>>(
         val WWWAuthenticate: Header<String, Required> = string("WWW-Authenticate")
 
         override fun boolean(name: String): Header<Boolean, Required> = invoke(name, format.boolean)
+
         override fun byte(name: String): Header<Byte, Required> = invoke(name, format.byte)
+
         override fun short(name: String): Header<Short, Required> = invoke(name, format.short)
+
         override fun int(name: String): Header<Int, Required> = invoke(name, format.int)
+
         override fun long(name: String): Header<Long, Required> = invoke(name, format.long)
+
         override fun float(name: String): Header<Float, Required> = invoke(name, format.float)
+
         override fun double(name: String): Header<Double, Required> = invoke(name, format.double)
+
         override fun bigInteger(name: String): Header<BigInteger, Required> = invoke(name, format.bigInteger)
+
         override fun bigDecimal(name: String): Header<BigDecimal, Required> = invoke(name, format.bigDecimal)
+
         override fun string(name: String): Header<String, Required> = invoke(name, format.string)
+
         override fun uuid(name: String): Header<UUID, Required> = invoke(name, format.uuid)
+
         override fun localDate(name: String): Header<LocalDate, Required> = invoke(name, format.localDate)
+
         override fun localTime(name: String): Header<LocalTime, Required> = invoke(name, format.localTime)
-        override fun localDateTime(name: String): Header<LocalDateTime, Required> =
-            invoke(name, format.localDateTime)
+
+        override fun localDateTime(name: String): Header<LocalDateTime, Required> = invoke(name, format.localDateTime)
+
         override fun offsetTime(name: String): Header<OffsetTime, Required> = invoke(name, format.offsetTime)
+
         override fun offsetDateTime(name: String): Header<OffsetDateTime, Required> =
             invoke(name, format.offsetDateTime)
+
         override fun instant(name: String): Header<Instant, Required> = invoke(name, format.instant)
+
         override fun duration(name: String): Header<Duration, Required> = invoke(name, format.duration)
+
         override fun period(name: String): Header<Period, Required> = invoke(name, format.period)
     }
 }
@@ -305,8 +321,7 @@ internal fun <H : Headers> validatedHeaders(headers: H): H {
  *
  * @throws IllegalArgumentException when header names are duplicated ignoring case.
  */
-fun <Header1 : Header<*, *>> headersOf(header1: Header1): Headers1<Header1> =
-    validatedHeaders(Headers1(header1))
+fun <Header1 : Header<*, *>> headersOf(header1: Header1): Headers1<Header1> = validatedHeaders(Headers1(header1))
 
 /**
  * Groups [header1] and [header2] in declaration order.
@@ -438,51 +453,64 @@ fun <
  *
  * This bulk modifier is unavailable after any header has been added.
  */
-fun <P : Paths, Q : Queries, H : NonEmptyTuple<Header<*, *>>, I : Input, O : Outputs>
-    Endpoint<P, Q, Headers0, I, O, Draft>.headers(
-        headers: H
-    ): Endpoint<P, Q, H, I, O, Draft> = withHeaders(validatedHeaders(headers))
+fun <
+    P : Paths,
+    Q : Queries,
+    H : NonEmptyTuple<Header<*, *>>,
+    I : Input,
+    O : Outputs
+> Endpoint<P, Q, Headers0, I, O, Draft>.headers(
+    headers: H
+): Endpoint<P, Q, H, I, O, Draft> = withHeaders(validatedHeaders(headers))
 
-private fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, *, I, O, Draft>.withHeaders(
-        headers: H
-    ): Endpoint<P, Q, H, I, O, Draft> =
-        Endpoint(
-            method = method,
-            uri = uri,
-            headers = headers,
-            input = input,
-            outputs = outputs,
-            documentation = documentation,
-            tags = tags,
-            state = state
-        )
+private fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, *, I, O, Draft>.withHeaders(
+    headers: H
+): Endpoint<P, Q, H, I, O, Draft> =
+    Endpoint(
+        method = method,
+        uri = uri,
+        headers = headers,
+        input = input,
+        outputs = outputs,
+        documentation = documentation,
+        tags = tags,
+        state = state
+    )
 
-private fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, *, I, O, Draft>.append(
-        header: Header<*, *>,
-        headers: H
-    ): Endpoint<P, Q, H, I, O, Draft> {
-        require(this.headers.values.none { it.name.equals(header.name, ignoreCase = true) }) {
-            "Header '${header.name}' is already defined"
-        }
-        return withHeaders(headers)
+private fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, *, I, O, Draft>.append(
+    header: Header<*, *>,
+    headers: H
+): Endpoint<P, Q, H, I, O, Draft> {
+    require(this.headers.values.none { it.name.equals(header.name, ignoreCase = true) }) {
+        "Header '${header.name}' is already defined"
     }
+    return withHeaders(headers)
+}
 
 /** Appends the first request [header]. */
 @JvmName("headerlessEndpointHeader")
-fun <P : Paths, Q : Queries, I : Input, O : Outputs, HeaderType : Header<*, *>>
-    Endpoint<P, Q, Headers0, I, O, Draft>.header(
-        header: HeaderType
-    ): Endpoint<P, Q, Headers1<HeaderType>, I, O, Draft> = append(header, Headers1(header))
+fun <
+    P : Paths,
+    Q : Queries,
+    I : Input,
+    O : Outputs,
+    HeaderType : Header<*, *>
+> Endpoint<P, Q, Headers0, I, O, Draft>.header(
+    header: HeaderType
+): Endpoint<P, Q, Headers1<HeaderType>, I, O, Draft> = append(header, Headers1(header))
 
 /** Appends a second request [header]. */
 @JvmName("endpointWithOneHeaderHeader")
-fun <P : Paths, Q : Queries, I : Input, O : Outputs, Header1 : Header<*, *>, HeaderType : Header<*, *>>
-    Endpoint<P, Q, Headers1<Header1>, I, O, Draft>.header(
-        header: HeaderType
-    ): Endpoint<P, Q, Headers2<Header1, HeaderType>, I, O, Draft> =
-        append(header, Headers2(headers._1, header))
+fun <
+    P : Paths,
+    Q : Queries,
+    I : Input,
+    O : Outputs,
+    Header1 : Header<*, *>,
+    HeaderType : Header<*, *>
+> Endpoint<P, Q, Headers1<Header1>, I, O, Draft>.header(
+    header: HeaderType
+): Endpoint<P, Q, Headers2<Header1, HeaderType>, I, O, Draft> = append(header, Headers2(headers._1, header))
 
 /** Appends a third request [header]. */
 @JvmName("endpointWithTwoHeadersHeader")

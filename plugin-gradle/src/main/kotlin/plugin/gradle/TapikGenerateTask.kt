@@ -32,157 +32,168 @@ import javax.inject.Inject
  * @param workerExecutor Gradle executor used to isolate target-generation work.
  */
 @CacheableTask
-abstract class TapikGenerateTask @Inject constructor(
-    private val workerExecutor: WorkerExecutor
-) : DefaultTask() {
-    @get:Input
-    internal abstract val kotlinJvmProject: Property<Boolean>
+abstract class TapikGenerateTask
+    @Inject
+    constructor(
+        private val workerExecutor: WorkerExecutor
+    ) : DefaultTask() {
+        @get:Input
+        internal abstract val kotlinJvmProject: Property<Boolean>
 
-    @get:Input
-    internal abstract val projectType: Property<String>
+        @get:Input
+        internal abstract val projectType: Property<String>
 
-    @get:Input
-    internal abstract val gradleVersion: Property<String>
+        @get:Input
+        internal abstract val gradleVersion: Property<String>
 
-    @get:Input
-    internal abstract val javaVersion: Property<String>
+        @get:Input
+        internal abstract val javaVersion: Property<String>
 
-    @get:Input
-    internal abstract val kotlinVersion: Property<String>
+        @get:Input
+        internal abstract val kotlinVersion: Property<String>
 
-    /** Explicit source of compiled APIs. */
-    @get:Optional
-    @get:Input
-    abstract val mode: Property<Mode>
+        /** Explicit source of compiled APIs. */
+        @get:Optional
+        @get:Input
+        abstract val mode: Property<Mode>
 
-    /** Version of the applied tapik Gradle plugin. */
-    @get:Input
-    abstract val pluginVersion: Property<String>
+        /** Version of the applied tapik Gradle plugin. */
+        @get:Input
+        abstract val pluginVersion: Property<String>
 
-    /** Resolved tapik module versions keyed by classpath, coordinates, and selected component identity. */
-    @get:Input
-    abstract val tapikDependencyVersions: MapProperty<String, String>
+        /** Resolved tapik module versions keyed by classpath, coordinates, and selected component identity. */
+        @get:Input
+        abstract val tapikDependencyVersions: MapProperty<String, String>
 
-    /** Generation executions in declaration order. */
-    @get:Nested
-    abstract val executions: ListProperty<TapikExecution>
+        /** Generation executions in declaration order. */
+        @get:Nested
+        abstract val executions: ListProperty<TapikExecution>
 
-    /**
-     * Resolved API artifacts and their runtime dependencies.
-     *
-     * These come from `tapikApiDependencyClasspath` in compiled API dependency mode or from main output and its compile and
-     * runtime classpaths in same-project mode.
-     */
-    @get:Classpath
-    abstract val apiDependencyClasspath: ConfigurableFileCollection
+        /**
+         * Resolved API artifacts and their runtime dependencies.
+         *
+         * These come from `tapikApiDependencyClasspath` in compiled API dependency mode or from main output and its compile and
+         * runtime classpaths in same-project mode.
+         */
+        @get:Classpath
+        abstract val apiDependencyClasspath: ConfigurableFileCollection
 
-    /** Resolved generation targets and their runtime dependencies from `tapikTargetClasspath`. */
-    @get:Classpath
-    abstract val targetClasspath: ConfigurableFileCollection
+        /** Resolved generation targets and their runtime dependencies from `tapikTargetClasspath`. */
+        @get:Classpath
+        abstract val targetClasspath: ConfigurableFileCollection
 
-    /** Root directory solely owned by this task, containing routed artifact-kind subdirectories. */
-    @get:OutputDirectory
-    abstract val outputRoot: DirectoryProperty
+        /** Root directory solely owned by this task, containing routed artifact-kind subdirectories. */
+        @get:OutputDirectory
+        abstract val outputRoot: DirectoryProperty
 
-    /** Project directory used to report generated paths. */
-    @get:Internal
-    abstract val projectDirectory: DirectoryProperty
+        /** Project directory used to report generated paths. */
+        @get:Internal
+        abstract val projectDirectory: DirectoryProperty
 
-    /** Generates all configured target executions and materializes one merged result. */
-    @TaskAction
-    internal fun generate() {
-        validateEnvironment()
-        validateConfiguration()
+        /** Generates all configured target executions and materializes one merged result. */
+        @TaskAction
+        internal fun generate() {
+            validateEnvironment()
+            validateConfiguration()
 
-        val configuredExecutions = executions.get()
-        val resultDirectory = temporaryDir.toPath().resolve("results")
-        Files.createDirectories(resultDirectory)
-        val queue =
-            workerExecutor.classLoaderIsolation { isolation ->
-                isolation.classpath.from(targetClasspath)
-            }
-        val workExecutions =
-            configuredExecutions.mapIndexed { index, execution ->
-                GradleGenerationWorkExecution(
-                    executionName = execution.name,
-                    targetId = execution.targetId,
-                    configuration = LinkedHashMap(execution.generationConfiguration()),
-                    includeApis = LinkedHashSet(execution.includeApis.get()),
-                    excludeApis = LinkedHashSet(execution.excludeApis.get()),
-                    resultFileName = "$index.bin"
-                )
-            }
-        val resultFiles = workExecutions.map { execution -> resultDirectory.resolve(execution.resultFileName) }
-        resultFiles.forEach(Files::deleteIfExists)
-        queue.submit(GradleGenerationWorkAction::class.java) { parameters ->
-            parameters.apiDependencyClasspath.from(apiDependencyClasspath)
-            parameters.mode.set(mode)
-            parameters.executions.set(workExecutions)
-            parameters.resultDirectory.fileValue(resultDirectory.toFile())
-        }
-        queue.await()
-
-        val aggregate =
-            aggregateGradleGenerationResults(
-                configuredExecutions.zip(resultFiles).map { (execution, resultFile) ->
-                    GradleExecutionGeneration(execution.name, GradleGenerationResultCodec.read(resultFile))
+            val configuredExecutions = executions.get()
+            val resultDirectory = temporaryDir.toPath().resolve("results")
+            Files.createDirectories(resultDirectory)
+            val queue =
+                workerExecutor.classLoaderIsolation { isolation ->
+                    isolation.classpath.from(targetClasspath)
                 }
-            )
-        val written =
-            ArtifactWriter.write(
-                result = aggregate,
-                outputDirectory = outputRoot.get().asFile.toPath(),
-                owner = "gradle:tapikGenerate"
-            )
-        val projectPath = projectDirectory.get().asFile.toPath().toAbsolutePath().normalize()
-        reportGeneratedPaths(written, projectPath) { path ->
-            logger.lifecycle("Generated $path")
-        }
-    }
-
-    internal fun validateEnvironment() {
-        try {
-            require(kotlinJvmProject.get()) {
-                "tapik Gradle generation supports Kotlin/JVM projects only; detected ${projectType.get()}"
-            }
-            require(isSupportedGradleVersion(gradleVersion.get())) {
-                "tapik Gradle generation supports Gradle 9.1 through 9.8; detected ${gradleVersion.get()}"
-            }
-            require(javaVersion.get() == "25") {
-                "tapik Gradle generation supports Java 25; detected Java ${javaVersion.get()}"
-            }
-            require(kotlinVersion.get() == "2.4.10") {
-                "tapik Gradle generation supports Kotlin 2.4.10; detected Kotlin ${kotlinVersion.get()}"
-            }
-        } catch (failure: IllegalArgumentException) {
-            throw GradleException(failure.message ?: "Unsupported tapik Gradle environment", failure)
-        }
-    }
-
-    internal fun validateConfiguration() {
-        try {
-            require(executions.get().isNotEmpty()) { "tapik generation requires at least one execution" }
-            require(mode.isPresent) {
-                "tapik generation requires mode(Mode.COMPILED_API_DEPENDENCY) or mode(Mode.SAME_PROJECT)"
-            }
-            executions.get().forEach(TapikExecution::validateConfiguration)
-            val incompatible =
-                tapikDependencyVersions.getOrElse(emptyMap())
-                    .filterValues { version -> version != pluginVersion.get() }
-                    .toSortedMap()
-            require(incompatible.isEmpty()) {
-                buildString {
-                    append("tapik Gradle plugin ${pluginVersion.get()} is incompatible with resolved dependencies: ")
-                    append(
-                        incompatible.entries.joinToString { (component, _) ->
-                            component
-                        }
+            val workExecutions =
+                configuredExecutions.mapIndexed { index, execution ->
+                    GradleGenerationWorkExecution(
+                        executionName = execution.name,
+                        targetId = execution.targetId,
+                        configuration = LinkedHashMap(execution.generationConfiguration()),
+                        includeApis = LinkedHashSet(execution.includeApis.get()),
+                        excludeApis = LinkedHashSet(execution.excludeApis.get()),
+                        resultFileName = "$index.bin"
                     )
-                    append(". Align every dev.akif:tapik-* dependency with the plugin version.")
                 }
+            val resultFiles = workExecutions.map { execution -> resultDirectory.resolve(execution.resultFileName) }
+            resultFiles.forEach(Files::deleteIfExists)
+            queue.submit(GradleGenerationWorkAction::class.java) { parameters ->
+                parameters.apiDependencyClasspath.from(apiDependencyClasspath)
+                parameters.mode.set(mode)
+                parameters.executions.set(workExecutions)
+                parameters.resultDirectory.fileValue(resultDirectory.toFile())
             }
-        } catch (failure: IllegalArgumentException) {
-            throw GradleException(failure.message ?: "Invalid tapik generation configuration", failure)
+            queue.await()
+
+            val aggregate =
+                aggregateGradleGenerationResults(
+                    configuredExecutions.zip(resultFiles).map { (execution, resultFile) ->
+                        GradleExecutionGeneration(execution.name, GradleGenerationResultCodec.read(resultFile))
+                    }
+                )
+            val written =
+                ArtifactWriter.write(
+                    result = aggregate,
+                    outputDirectory = outputRoot.get().asFile.toPath(),
+                    owner = "gradle:tapikGenerate"
+                )
+            val projectPath =
+                projectDirectory
+                    .get()
+                    .asFile
+                    .toPath()
+                    .toAbsolutePath()
+                    .normalize()
+            reportGeneratedPaths(written, projectPath) { path ->
+                logger.lifecycle("Generated $path")
+            }
+        }
+
+        internal fun validateEnvironment() {
+            try {
+                require(kotlinJvmProject.get()) {
+                    "tapik Gradle generation supports Kotlin/JVM projects only; detected ${projectType.get()}"
+                }
+                require(isSupportedGradleVersion(gradleVersion.get())) {
+                    "tapik Gradle generation supports Gradle 9.1 through 9.8; detected ${gradleVersion.get()}"
+                }
+                require(javaVersion.get() == "25") {
+                    "tapik Gradle generation supports Java 25; detected Java ${javaVersion.get()}"
+                }
+                require(kotlinVersion.get() == "2.4.10") {
+                    "tapik Gradle generation supports Kotlin 2.4.10; detected Kotlin ${kotlinVersion.get()}"
+                }
+            } catch (failure: IllegalArgumentException) {
+                throw GradleException(failure.message ?: "Unsupported tapik Gradle environment", failure)
+            }
+        }
+
+        internal fun validateConfiguration() {
+            try {
+                require(executions.get().isNotEmpty()) { "tapik generation requires at least one execution" }
+                require(mode.isPresent) {
+                    "tapik generation requires mode(Mode.COMPILED_API_DEPENDENCY) or mode(Mode.SAME_PROJECT)"
+                }
+                executions.get().forEach(TapikExecution::validateConfiguration)
+                val incompatible =
+                    tapikDependencyVersions
+                        .getOrElse(emptyMap())
+                        .filterValues { version -> version != pluginVersion.get() }
+                        .toSortedMap()
+                require(incompatible.isEmpty()) {
+                    buildString {
+                        append(
+                            "tapik Gradle plugin ${pluginVersion.get()} is incompatible with resolved dependencies: "
+                        )
+                        append(
+                            incompatible.entries.joinToString { (component, _) ->
+                                component
+                            }
+                        )
+                        append(". Align every dev.akif:tapik-* dependency with the plugin version.")
+                    }
+                }
+            } catch (failure: IllegalArgumentException) {
+                throw GradleException(failure.message ?: "Invalid tapik generation configuration", failure)
+            }
         }
     }
-}

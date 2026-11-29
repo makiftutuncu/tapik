@@ -25,9 +25,10 @@ internal fun webMvcApiModel(
 ): WebMvcApiModel {
     val api = compiled.value
     val apiSimpleName = api.javaClass.simpleName
-    val apiType = requireNotNull(api.javaClass.canonicalName) {
-        "Spring WebMVC generation requires a canonical API type for '${api.apiId}'"
-    }
+    val apiType =
+        requireNotNull(api.javaClass.canonicalName) {
+            "Spring WebMVC generation requires a canonical API type for '${api.apiId}'"
+        }
     val apiProperty = apiSimpleName.lowerCamel("api") + "Api"
     val handlerNames = mutableSetOf<String>()
     val mappingNames = mutableSetOf<String>()
@@ -75,7 +76,9 @@ private fun CompiledEndpoint.toModel(
             val remaining = path is RemainingPath
             val valueType =
                 if (remaining) {
-                    require((compiledPathType.classifier as? KotlinClassClassifier)?.name == "dev.akif.tapik.RemainingPath") {
+                    require(
+                        (compiledPathType.classifier as? KotlinClassClassifier)?.name == "dev.akif.tapik.RemainingPath"
+                    ) {
                         "${value.id} remaining path '${path.name}' does not match its compiled type"
                     }
                     "kotlin.collections.List<kotlin.String>"
@@ -184,7 +187,8 @@ private fun CompiledEndpoint.toModel(
                 add(WebMvcParameter(it.name, "${it.type}?", "null"))
             }
         }
-    val outputs = outputs(type.argument(4, value.id), value.outputs, endpointAccess, value.id, typeNames.responseVariants)
+    val outputs =
+        outputs(type.argument(4, value.id), value.outputs, endpointAccess, value.id, typeNames.responseVariants)
     val repeatedQueriesParameter =
         if (queries.any { (query, _) -> query.repeated }) uniqueKotlinName("queryParameters", usedRawNames) else null
     val acceptParameter =
@@ -224,7 +228,10 @@ private fun requestBody(
     require(bodyTypes.size == input.bodies.values.size) {
         "$endpointId compiled input body types do not match its runtime bodies"
     }
-    val encoded = input.bodies.values.withIndex().filter { (_, body) -> body is Body<*> }
+    val encoded =
+        input.bodies.values
+            .withIndex()
+            .filter { (_, body) -> body is Body<*> }
     if (encoded.isEmpty()) return null
     val types =
         encoded.map { (index, _) ->
@@ -268,8 +275,11 @@ private fun outputs(
         "$endpointId compiled output types do not match its runtime outputs"
     }
     return outputs.values.mapIndexed { index, alternative ->
-        val output = alternative as? Output<*, *, *>
-            ?: throw IllegalArgumentException("$endpointId has unsupported output '${alternative::class.simpleName}'")
+        val output =
+            alternative as? Output<*, *, *>
+                ?: throw IllegalArgumentException(
+                    "$endpointId has unsupported output '${alternative::class.simpleName}'"
+                )
         val outputAccess =
             if (compiledTypes.isEmpty()) {
                 "($endpointAccess.outputs.values[$index] as dev.akif.tapik.Output<*, *, *>)"
@@ -277,14 +287,25 @@ private fun outputs(
                 "$endpointAccess.outputs._${index + 1}"
             }
         val outputType = compiledTypes.getOrNull(index)
-        val bodyTypes = outputType?.argument(1, "$endpointId output ${index + 1}")?.tupleElements("$endpointId output bodies")
-        val headerTypes = outputType?.argument(2, "$endpointId output ${index + 1}")?.tupleElements("$endpointId output headers")
+        val bodyTypes =
+            outputType
+                ?.argument(
+                    1,
+                    "$endpointId output ${index + 1}"
+                )?.tupleElements("$endpointId output bodies")
+        val headerTypes =
+            outputType
+                ?.argument(
+                    2,
+                    "$endpointId output ${index + 1}"
+                )?.tupleElements("$endpointId output headers")
         val bodies =
             output.bodies.values.mapIndexedNotNull { bodyIndex, body ->
                 if (body !is Body<*>) return@mapIndexedNotNull null
-                val bodyType = requireNotNull(bodyTypes?.getOrNull(bodyIndex)) {
-                    "$endpointId output ${index + 1} is missing its compiled body type"
-                }
+                val bodyType =
+                    requireNotNull(bodyTypes?.getOrNull(bodyIndex)) {
+                        "$endpointId output ${index + 1} is missing its compiled body type"
+                    }
                 WebMvcOutputBody(
                     type =
                         bodyType
@@ -311,9 +332,10 @@ private fun outputs(
             }
         val headers =
             output.headers.values.mapIndexed { headerIndex, header ->
-                val headerType = requireNotNull(headerTypes?.getOrNull(headerIndex)) {
-                    "$endpointId output ${index + 1} is missing its compiled header type"
-                }
+                val headerType =
+                    requireNotNull(headerTypes?.getOrNull(headerIndex)) {
+                        "$endpointId output ${index + 1} is missing its compiled header type"
+                    }
                 val rawType =
                     headerType
                         .argument(0, "$endpointId output header '${header.name}'")
@@ -325,8 +347,11 @@ private fun outputs(
                     }
                 WebMvcOutputHeader(
                     name =
-                        if (header.presence is Fixed<*>) null
-                        else uniqueKotlinName(header.name.lowerCamel("header${headerIndex + 1}"), usedHeaderNames),
+                        if (header.presence is Fixed<*>) {
+                            null
+                        } else {
+                            uniqueKotlinName(header.name.lowerCamel("header${headerIndex + 1}"), usedHeaderNames)
+                        },
                     wireName = header.name,
                     type = renderedType,
                     definitionAccess = "$outputAccess.headers._${headerIndex + 1}",

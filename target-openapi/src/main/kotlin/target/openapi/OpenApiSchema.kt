@@ -133,27 +133,46 @@ class OpenApiSchema(
         deprecated: Boolean = this.deprecated,
         defaultValue: JsonElement? = this.defaultValue,
         constantValue: JsonElement? = this.constantValue
-    ): OpenApiSchema = OpenApiSchema(reference, types, format, enumValues, items, properties, required, propertyNames, additionalProperties, anyOf, oneOf, discriminator, deprecated, defaultValue, constantValue)
+    ): OpenApiSchema =
+        OpenApiSchema(
+            reference,
+            types,
+            format,
+            enumValues,
+            items,
+            properties,
+            required,
+            propertyNames,
+            additionalProperties,
+            anyOf,
+            oneOf,
+            discriminator,
+            deprecated,
+            defaultValue,
+            constantValue
+        )
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiSchema &&
-                reference == other.reference &&
-                types == other.types &&
-                format == other.format &&
-                enumValues == other.enumValues &&
-                items == other.items &&
-                properties == other.properties &&
-                required == other.required &&
-                propertyNames == other.propertyNames &&
-                additionalProperties == other.additionalProperties &&
-                anyOf == other.anyOf &&
-                oneOf == other.oneOf &&
-                discriminator == other.discriminator &&
-                deprecated == other.deprecated &&
-                defaultValue == other.defaultValue &&
-                constantValue == other.constantValue)
+            (
+                other is OpenApiSchema &&
+                    reference == other.reference &&
+                    types == other.types &&
+                    format == other.format &&
+                    enumValues == other.enumValues &&
+                    items == other.items &&
+                    properties == other.properties &&
+                    required == other.required &&
+                    propertyNames == other.propertyNames &&
+                    additionalProperties == other.additionalProperties &&
+                    anyOf == other.anyOf &&
+                    oneOf == other.oneOf &&
+                    discriminator == other.discriminator &&
+                    deprecated == other.deprecated &&
+                    defaultValue == other.defaultValue &&
+                    constantValue == other.constantValue
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {

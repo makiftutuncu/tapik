@@ -26,7 +26,8 @@ fun selectResponseMediaType(
 
     val requested =
         try {
-            SpringMediaType.parseMediaTypes(accept)
+            SpringMediaType
+                .parseMediaTypes(accept)
                 .takeIf { ranges -> ranges.all { it.qualityValue in 0.0..1.0 } } ?: return null
         } catch (_: InvalidMediaTypeException) {
             return null
@@ -59,7 +60,10 @@ private data class AcceptedRange(
             mediaType.isWildcardSubtype -> 1
             else -> 2
         }
-    val parameterCount: Int = mediaType.parameters.keys.count { name -> !name.equals(QUALITY_PARAMETER, ignoreCase = true) }
+    val parameterCount: Int =
+        mediaType.parameters.keys.count { name ->
+            !name.equals(QUALITY_PARAMETER, ignoreCase = true)
+        }
 }
 
 private data class ResponseCandidate(

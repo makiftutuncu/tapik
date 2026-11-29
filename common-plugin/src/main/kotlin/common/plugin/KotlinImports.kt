@@ -14,7 +14,8 @@ fun String.optimizeKotlinImports(packageName: String): String {
     require(packageName.isNotBlank()) { "Generated Kotlin package name must not be blank" }
     val initialCode = kotlinCodeMask()
     val existingImportMatches =
-        IMPORT_LINE.findAll(this)
+        IMPORT_LINE
+            .findAll(this)
             .filter { match -> initialCode.containsOnlyCode(match.range) }
             .toList()
     val existingImports = existingImportMatches.map(MatchResult::kotlinImport)
@@ -23,7 +24,8 @@ fun String.optimizeKotlinImports(packageName: String): String {
             if (initialCode.containsOnlyCode(match.range)) "" else match.value
         }
     val code = sourceWithoutImports.kotlinCodeMask()
-    PACKAGE_DIRECTIVE.findAll(sourceWithoutImports)
+    PACKAGE_DIRECTIVE
+        .findAll(sourceWithoutImports)
         .filter { match -> code.containsOnlyCode(match.range) }
         .forEach { directive -> directive.range.forEach { index -> code[index] = false } }
     val declaredNames = sourceWithoutImports.declaredNames(code)
@@ -60,8 +62,7 @@ private data class KotlinImport(
     val exposedName: String?
         get() = alias ?: qualifiedName.substringAfterLast('.').takeUnless { name -> name == "*" }
 
-    fun render(): String =
-        if (alias == null) qualifiedName else "$qualifiedName as $alias"
+    fun render(): String = if (alias == null) qualifiedName else "$qualifiedName as $alias"
 }
 
 private data class QualifiedReference(
@@ -81,15 +82,21 @@ private fun MatchResult.kotlinImport(): KotlinImport =
 
 private fun MatchResult.qualifiedReference(): QualifiedReference? {
     val parts = value.split('.')
-    val declarationIndex = parts.indexOfFirst { part -> part.firstOrNull()?.isUpperCase() == true }
-        .takeIf { index -> index >= 0 }
-        ?: parts.lastIndex.takeIf { value.startsWith("kotlin.") }
-        ?: return null
+    val declarationIndex =
+        parts
+            .indexOfFirst { part -> part.firstOrNull()?.isUpperCase() == true }
+            .takeIf { index -> index >= 0 }
+            ?: parts.lastIndex.takeIf { value.startsWith("kotlin.") }
+            ?: return null
     if (declarationIndex == 0) return null
     val declaration = parts.take(declarationIndex + 1).joinToString(".")
-    val suffix = parts.drop(declarationIndex + 1).joinToString(separator = ".", prefix = ".").takeUnless {
-        it == "."
-    }.orEmpty()
+    val suffix =
+        parts
+            .drop(declarationIndex + 1)
+            .joinToString(separator = ".", prefix = ".")
+            .takeUnless {
+                it == "."
+            }.orEmpty()
     return QualifiedReference(
         declaration = declaration,
         simpleName = parts[declarationIndex],
@@ -105,7 +112,8 @@ private fun String.declaredNames(code: BooleanArray): Set<String> =
         .toSet()
 
 private fun String.qualifiedReferences(code: BooleanArray): List<QualifiedReference> =
-    QUALIFIED_REFERENCE.findAll(this)
+    QUALIFIED_REFERENCE
+        .findAll(this)
         .filter { match -> code.containsOnlyCode(match.range) }
         .mapNotNull(MatchResult::qualifiedReference)
         .toList()
@@ -120,9 +128,10 @@ private fun importWinners(
         val declarations = namedReferences.map(QualifiedReference::declaration).distinct()
         val importsWithName = existingImports.filter { imported -> imported.exposedName == simpleName }
         val samePackage = declarations.filter { declaration -> declaration.isInPackage(packageName) }
-        val explicitlyImported = declarations.filter { declaration ->
-            importsWithName.any { imported -> imported.qualifiedName == declaration }
-        }
+        val explicitlyImported =
+            declarations.filter { declaration ->
+                importsWithName.any { imported -> imported.qualifiedName == declaration }
+            }
         val defaultImported = declarations.filter(String::isDefaultImported)
         when {
             simpleName in declaredNames -> samePackage.singleOrNull()
@@ -136,14 +145,15 @@ private fun importWinners(
 
 private fun String.isInPackage(packageName: String): Boolean = substringBeforeLast('.', "") == packageName
 
-private fun String.isDefaultImported(): Boolean =
-    substringBeforeLast('.', "") in DEFAULT_IMPORT_PACKAGES
+private fun String.isDefaultImported(): Boolean = substringBeforeLast('.', "") in DEFAULT_IMPORT_PACKAGES
 
 private fun String.withImports(imports: List<KotlinImport>): String {
     val code = kotlinCodeMask()
-    val packageDirective = PACKAGE_DIRECTIVE.findAll(this)
-        .firstOrNull { match -> code.containsOnlyCode(match.range) }
-        ?: throw IllegalArgumentException("Generated Kotlin source must contain a package directive")
+    val packageDirective =
+        PACKAGE_DIRECTIVE
+            .findAll(this)
+            .firstOrNull { match -> code.containsOnlyCode(match.range) }
+            ?: throw IllegalArgumentException("Generated Kotlin source must contain a package directive")
     val prefix = substring(0, packageDirective.range.last + 1).trimEnd()
     val body = substring(packageDirective.range.last + 1).trimStart('\r', '\n')
     return buildString {

@@ -60,7 +60,7 @@ class GenerateMojo : AbstractMojo() {
             val mode = MavenGenerationMode.from(mojoExecution)
             if (mode == MavenGenerationMode.DIRECT) {
                 log.info(
-                    "Direct tapik generation reuses compiled output and does not run user compilation or preceding lifecycle phases. " +
+                    "Direct tapik generation reuses compiled output and does not run user compilation or " +
                         "Compiled output may be stale; compile changed endpoint definitions first."
                 )
             }

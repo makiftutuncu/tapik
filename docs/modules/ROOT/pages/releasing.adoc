@@ -8,15 +8,15 @@ Use Java 25 and run from the repository root:
 [source,shell]
 ----
 ./mvnw -Prelease -Dgpg.skip=true -Dcentral.skipPublishing=true -Dtapik.release.rehearsal=true clean install
-GRADLE=/absolute/path/to/gradle-9.1/bin/gradle ./scripts/verify-gradle.sh
 ./scripts/verify-gradle.sh
 ----
 
 This runs the Maven suite, builds production source and Dokka HTML `javadoc` JARs, and installs the reactor locally.
 Gradle verification additionally builds the standalone plugin, its marker, and the Gradle external-consumer example
-from an isolated repository, with configuration-cache failures enabled at both supported Gradle endpoints (9.1 and
-the 9.8 wrapper). Neither path signs, deploys, creates tags, or publishes a GitHub release. The manually dispatched
-`Rehearse release` workflow runs the complete credential-free rehearsal.
+from an isolated repository with Gradle 9.8, the latest supported version, and configuration-cache failures enabled.
+Neither path signs, deploys, creates tags, or publishes a GitHub release. The manually dispatched
+`Rehearse release` workflow runs the same credential-free rehearsal on the selected branch. It is an optional preflight,
+not a step in the automatic release workflow.
 
 The final example module stages only production artifacts into a fresh temporary Maven repository. It copies cached
 third-party POMs/JARs to reduce downloads, excluding every artifact under `dev/akif`, then adds this build's artifacts.
@@ -44,62 +44,48 @@ Ordinary `./mvnw verify` runs the rehearsal helper tests but skips the expensive
 
 == Approve the release candidate
 
-. Finish review and commit the intended changes. Run the clean rehearsal against that exact commit.
-. Check all module/BOM versions, the Gradle implementation and marker versions, and migration notes. Maven `0.6.0`,
-  Gradle `0.6.0`, Antora `v0.6.0`, and the eventual Git tag `v0.6.0` must agree; use the actual release version when
-  preparing later releases.
-. Build and check the documentation preview as described in xref:development.adoc[Development guide].
-. Confirm that the staged inventory contains the parent, BOM, production POMs/JARs, source JARs, and HTML documentation
-  JARs, but no non-production module artifacts.
+. Prepare the release version in a PR. The root Maven version, BOM, Antora version, and release tag must agree. The Gradle
+  plugin reads its version from the root Maven POM. Update migration notes and any other release-specific documentation.
+. Merge the PR into `main` using the repository's rebase merge option. Confirm the Build checks pass.
+. Optionally dispatch `Rehearse release` on the release commit and inspect its artifacts. The publishing workflow repeats
+  both consumer rehearsals before publishing, so this preflight is not required.
+. Create the matching stable tag on the release commit on `main`, then publish the GitHub Release for that tag. Publishing
+  the release starts the artifact and documentation workflows automatically. If GitHub creates the tag from the release
+  form, select `main` as its target.
 
-The unsigned rehearsal does not prove signing-key access, Central namespace permissions, Gradle Plugin Portal
-credentials, or remote publication.
+The automated rehearsal does not prove signing-key access or Central namespace permissions. Those are checked when the
+publishing jobs use the configured repository secrets.
 
-== Sign and publish (release operator only)
+== Publish artifacts
 
-Configure the Central Portal token in a Maven settings server named `central`, following the
-https://central.sonatype.org/publish/publish-portal-maven/[Central publishing plugin instructions]. Configure a signing
-key and GPG agent using the https://maven.apache.org/plugins/maven-gpg-plugin/usage.html[Maven GPG instructions].
-Keep credentials out of repository files and command-line passphrases; tapik enables the plugin's best-practices mode.
+The `Publish release artifacts` workflow starts when the stable GitHub Release is published. It checks that the tag points
+to a commit on `main`, matches the root Maven and Antora versions, is newer than the latest stable tag, and is not already
+published to Maven Central. It also checks that every reactor module inherits the release Maven version.
 
-After explicit release approval, verify Maven signing locally:
+It then runs these stages in order, without another manual dispatch:
 
-[source,shell]
-----
-./mvnw -Prelease -Dcentral.skipPublishing=true clean verify
-----
+* Maven: rehearse the Maven and Gradle consumers, sign the artifacts, and publish them to Central.
+* Gradle: wait until every Maven artifact is visible, check that the plugin implementation and marker are unused, verify
+  an isolated consumer, and publish both to Maven Central. The workflow also generates release notes.
 
-Inspect the signatures and confirm the version is unused. The following command is a real remote publication, not
-another rehearsal:
+The Maven Central secrets use the same names as the existing release workflow on `main`:
 
-[source,shell]
-----
-./mvnw -Prelease clean deploy
-----
+* `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`: the Central Portal user token.
+* `MAVEN_CENTRAL_SIGNING_KEY` and `MAVEN_CENTRAL_SIGNING_PASSWORD`: the armored GPG private key and its passphrase.
 
-The profile automatically publishes the reactor-wide Central deployment and waits for completion. If the command
-fails after uploading, inspect its deployment status in Central before retrying; a timeout is not proof of failure.
-Publish Maven Central artifacts before the Gradle Plugin Portal marker. A plugin marker must never become visible while
-its matching `tapik-plugin-compiler`, runtime, or built-in target artifacts are unavailable from Maven Central. Verify
-the implementation and marker metadata against the exact staged version, then publish the already tested Gradle
-plugin candidate through the configured portal credentials.
+The Maven workflow uses a private, temporary GPG keyring and a generated Maven settings file. Keep these values in GitHub
+secrets; never add them to the repository.
 
-After Maven Central confirms every dependency is available, supply Portal credentials through `GRADLE_PUBLISH_KEY`
-and `GRADLE_PUBLISH_SECRET` and validate the already rehearsed plugin version without uploading it:
+The stages are separate so a failed Gradle plugin publication can be retried without uploading an already published
+Maven version. If a stage fails, use the `Publish release artifacts` workflow's manual recovery option from `main` and
+select the stage to retry. If a Central run times out or fails after upload, inspect the deployment in Central before
+retrying. Published versions cannot be overwritten.
 
-[source,shell]
-----
-GRADLE_USER_HOME=target/gradle-release-home ./plugin-gradle/gradlew -p plugin-gradle publishPlugins --validate-only \
-  -PtapikRepository="$(pwd)/target/gradle-verification/repository" \
-  -PtapikVersion=0.6.0
-----
+== Publish the GitHub Release
 
-Resolve every reported problem before removing `--validate-only` from that exact command to perform the real upload.
+Publishing the GitHub Release also starts the `Publish documentation` workflow. It validates the release, builds and
+checks the versioned guide and API reference, then publishes the site. It can also be dispatched manually to retry a
+failed documentation publication for the latest stable release.
 
-Published versions must not be overwritten. Fix a released defect in a new version.
-
-Once Central publication is confirmed, create and push the matching release tag for the tested commit, then publish
-the GitHub release. Its publication triggers the documentation workflow described in
-xref:development.adoc#_publishing_a_release[Publishing release documentation]. Verify the public artifact coordinates,
-latest documentation, and immutable version URLs before announcing the release. Do not publish a GitHub release while
-its Maven artifacts are still unavailable.
+After the workflows finish, verify the public artifact coordinates, latest documentation, and immutable version URLs
+before announcing the release.

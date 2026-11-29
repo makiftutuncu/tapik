@@ -13,91 +13,98 @@ import java.util.ServiceConfigurationError
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
 
-class ProjectApiLoadingSpec : FunSpec({
-    test("never discover API registries from the Maven plugin classpath") {
-        val pluginDependency = apiProviderDirectory(TestApiRegistry::class.java.name)
-        URLClassLoader(
-            arrayOf(pluginDependency.toUri().toURL()),
-            ProjectApiLoadingSpec::class.java.classLoader
-        ).use { pluginClassLoader ->
-            ProjectApis.use(emptyList(), pluginClassLoader) { apis, _ ->
-                apis shouldBe emptyList()
+class ProjectApiLoadingSpec :
+    FunSpec({
+        test("never discover API registries from the Maven plugin classpath") {
+            val pluginDependency = apiProviderDirectory(TestApiRegistry::class.java.name)
+            URLClassLoader(
+                arrayOf(pluginDependency.toUri().toURL()),
+                ProjectApiLoadingSpec::class.java.classLoader
+            ).use { pluginClassLoader ->
+                ProjectApis.use(emptyList(), pluginClassLoader) { apis, _ ->
+                    apis shouldBe emptyList()
+                }
             }
         }
-    }
 
-    test("never treat an API registry packaged in a Maven plugin dependency as a project API") {
-        val pluginDependency = apiProviderJar(TestApiRegistry::class.java.name)
-        URLClassLoader(
-            arrayOf(pluginDependency.toUri().toURL()),
-            ProjectApiLoadingSpec::class.java.classLoader
-        ).use { pluginClassLoader ->
-            ProjectApis.use(emptyList(), pluginClassLoader) { apis, _ ->
-                apis shouldBe emptyList()
+        test("never treat an API registry packaged in a Maven plugin dependency as a project API") {
+            val pluginDependency = apiProviderJar(TestApiRegistry::class.java.name)
+            URLClassLoader(
+                arrayOf(pluginDependency.toUri().toURL()),
+                ProjectApiLoadingSpec::class.java.classLoader
+            ).use { pluginClassLoader ->
+                ProjectApis.use(emptyList(), pluginClassLoader) { apis, _ ->
+                    apis shouldBe emptyList()
+                }
             }
         }
-    }
 
-    test("diagnose a malformed registry provider on the project classpath") {
-        val failure = shouldThrow<IllegalStateException> {
-            withRegistry("example.MissingApiRegistry")
-        }
+        test("diagnose a malformed registry provider on the project classpath") {
+            val failure =
+                shouldThrow<IllegalStateException> {
+                    withRegistry("example.MissingApiRegistry")
+                }
 
-        failure.message shouldContain "Failed to load API registries from the project classpath"
-        failure.message shouldContain "runtime dependencies"
-        failure.message shouldContain "compatible tapik versions"
-        (failure.cause is ServiceConfigurationError) shouldBe true
-        failure.cause!!.message shouldContain "example.MissingApiRegistry"
-    }
-
-    test("retain service construction failure and restore the thread context class loader") {
-        val previous = Thread.currentThread().contextClassLoader
-        val failure = shouldThrow<IllegalStateException> {
-            withRegistry(ConstructionFailureApiRegistry::class.java.name)
-        }
-
-        failure.message shouldContain "project classpath"
-        (failure.cause is ServiceConfigurationError) shouldBe true
-        failure.cause!!.cause!!.message shouldBe "registry construction failed"
-        Thread.currentThread().contextClassLoader shouldBe previous
-    }
-
-    test("diagnose missing and incompatible linked types while reading registry APIs") {
-        listOf(
-            MissingDependencyApiRegistry::class.java.name to NoClassDefFoundError::class.java,
-            IncompatibleDependencyApiRegistry::class.java.name to NoSuchMethodError::class.java
-        ).forEach { (provider, errorType) ->
-            val previous = Thread.currentThread().contextClassLoader
-            val failure = shouldThrow<IllegalStateException> { withRegistry(provider) }
-
-            failure.message shouldContain "project classpath"
-            failure.message shouldContain "compiled API artifacts"
+            failure.message shouldContain "Failed to load API registries from the project classpath"
             failure.message shouldContain "runtime dependencies"
             failure.message shouldContain "compatible tapik versions"
-            failure.cause!!.javaClass shouldBe errorType
+            (failure.cause is ServiceConfigurationError) shouldBe true
+            failure.cause!!.message shouldContain "example.MissingApiRegistry"
+        }
+
+        test("retain service construction failure and restore the thread context class loader") {
+            val previous = Thread.currentThread().contextClassLoader
+            val failure =
+                shouldThrow<IllegalStateException> {
+                    withRegistry(ConstructionFailureApiRegistry::class.java.name)
+                }
+
+            failure.message shouldContain "project classpath"
+            (failure.cause is ServiceConfigurationError) shouldBe true
+            failure.cause!!.cause!!.message shouldBe "registry construction failed"
             Thread.currentThread().contextClassLoader shouldBe previous
         }
-    }
 
-    test("do not translate arbitrary errors from registry access") {
-        val previous = Thread.currentThread().contextClassLoader
-        val failure = shouldThrow<AssertionError> { withRegistry(AssertionFailureApiRegistry::class.java.name) }
+        test("diagnose missing and incompatible linked types while reading registry APIs") {
+            listOf(
+                MissingDependencyApiRegistry::class.java.name to NoClassDefFoundError::class.java,
+                IncompatibleDependencyApiRegistry::class.java.name to NoSuchMethodError::class.java
+            ).forEach { (provider, errorType) ->
+                val previous = Thread.currentThread().contextClassLoader
+                val failure = shouldThrow<IllegalStateException> { withRegistry(provider) }
 
-        failure.message shouldBe "registry assertion failed"
-        Thread.currentThread().contextClassLoader shouldBe previous
-    }
-
-    test("do not mislabel linkage failures from the subsequent generation block") {
-        val original = NoClassDefFoundError("example/TargetDependency")
-        val previous = Thread.currentThread().contextClassLoader
-        val failure = shouldThrow<NoClassDefFoundError> {
-            ProjectApis.use(emptyList(), ProjectApiLoadingSpec::class.java.classLoader) { _, _ -> throw original }
+                failure.message shouldContain "project classpath"
+                failure.message shouldContain "compiled API artifacts"
+                failure.message shouldContain "runtime dependencies"
+                failure.message shouldContain "compatible tapik versions"
+                failure.cause!!.javaClass shouldBe errorType
+                Thread.currentThread().contextClassLoader shouldBe previous
+            }
         }
 
-        failure shouldBe original
-        Thread.currentThread().contextClassLoader shouldBe previous
-    }
-})
+        test("do not translate arbitrary errors from registry access") {
+            val previous = Thread.currentThread().contextClassLoader
+            val failure = shouldThrow<AssertionError> { withRegistry(AssertionFailureApiRegistry::class.java.name) }
+
+            failure.message shouldBe "registry assertion failed"
+            Thread.currentThread().contextClassLoader shouldBe previous
+        }
+
+        test("do not mislabel linkage failures from the subsequent generation block") {
+            val original = NoClassDefFoundError("example/TargetDependency")
+            val previous = Thread.currentThread().contextClassLoader
+            val failure =
+                shouldThrow<NoClassDefFoundError> {
+                    ProjectApis.use(
+                        emptyList(),
+                        ProjectApiLoadingSpec::class.java.classLoader
+                    ) { _, _ -> throw original }
+                }
+
+            failure shouldBe original
+            Thread.currentThread().contextClassLoader shouldBe previous
+        }
+    })
 
 private fun withRegistry(provider: String) {
     ProjectApis.use(

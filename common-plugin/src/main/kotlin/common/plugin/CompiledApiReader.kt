@@ -10,8 +10,8 @@ import kotlin.metadata.KmVariance
 import kotlin.metadata.Visibility
 import kotlin.metadata.isDefinitelyNonNull
 import kotlin.metadata.isNullable
-import kotlin.metadata.visibility
 import kotlin.metadata.jvm.KotlinClassMetadata
+import kotlin.metadata.visibility
 import kotlin.metadata.KmTypeProjection as KmTypeProjectionMetadata
 
 /** Reads exact endpoint property types from the Kotlin metadata of a compiled [Api]. */
@@ -123,7 +123,7 @@ object CompiledApiReader {
                 )
             } ?: throw CompiledApiInspectionException(
                 "Kotlin metadata for API type '${apiType.name}' does not describe a class"
-        )
+            )
         return classMetadata.kmClass.properties.associate { property ->
             property.name to CompiledProperty(property.returnType.toKotlinType(), property.visibility)
         }

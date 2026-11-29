@@ -12,11 +12,13 @@ internal fun tapikWebMvcAdapterDescriptors(): List<TapikWebMvcAdapterDescriptor>
                 handlerType = properties.required(HANDLER_TYPE, resource.description),
                 adapterType = properties.required(ADAPTER_TYPE, resource.description)
             )
-        }
-        .distinct()
+        }.distinct()
         .sortedBy(TapikWebMvcAdapterDescriptor::adapterType)
 
-private fun Properties.required(name: String, resource: String): String =
+private fun Properties.required(
+    name: String,
+    resource: String
+): String =
     requireNotNull(getProperty(name)?.trim()?.takeIf(String::isNotEmpty)) {
         "tapik WebMVC adapter descriptor '$resource' requires '$name'"
     }

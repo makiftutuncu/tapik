@@ -49,8 +49,12 @@ internal class MultiTargetCompilerFixture private constructor(
         GradleRunner
             .create()
             .withProjectDir(project.toFile())
-            .withArguments("compileKotlin${target.replaceFirstChar { character -> character.uppercase() }}", "--stacktrace")
-            .withPluginClasspath()
+            .withArguments(
+                "compileKotlin${target.replaceFirstChar { character ->
+                    character.uppercase()
+                }}",
+                "--stacktrace"
+            ).withPluginClasspath()
             .build()
 
     fun apiIds(target: String): List<String> {

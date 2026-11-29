@@ -46,7 +46,8 @@ internal class CacheableGenerationFixture private constructor(
     fun generatedFiles(): List<String> {
         if (!outputRoot.exists()) return emptyList()
         return Files.walk(outputRoot).use { paths ->
-            paths.filter(Files::isRegularFile)
+            paths
+                .filter(Files::isRegularFile)
                 .map { path -> outputRoot.relativize(path).toString().replace('\\', '/') }
                 .filter { path -> path != ".tapik-ownership" }
                 .sorted()
@@ -59,10 +60,18 @@ internal class CacheableGenerationFixture private constructor(
         Files.walk(root).use { paths ->
             paths.forEach { source ->
                 val relative = root.relativize(source)
-                if (relative.nameCount == 0 || relative.startsWith("build") || relative.startsWith(".gradle")) return@forEach
+                if (relative.nameCount == 0 ||
+                    relative.startsWith("build") ||
+                    relative.startsWith(".gradle")
+                ) {
+                    return@forEach
+                }
                 val destination = relocatedRoot.resolve(relative)
-                if (Files.isDirectory(source)) Files.createDirectories(destination)
-                else Files.copy(source, destination)
+                if (Files.isDirectory(source)) {
+                    Files.createDirectories(destination)
+                } else {
+                    Files.copy(source, destination)
+                }
             }
         }
         return CacheableGenerationFixture(relocatedRoot, buildCache, targetDescriptor, targetClasses).also {
@@ -70,16 +79,20 @@ internal class CacheableGenerationFixture private constructor(
         }
     }
 
-    fun run(gradleVersion: String? = null, vararg tasks: String = arrayOf("tapikGenerate")): BuildResult {
-        return runner(gradleVersion, tasks).build()
-    }
+    fun run(
+        gradleVersion: String? = null,
+        vararg tasks: String = arrayOf("tapikGenerate")
+    ): BuildResult = runner(gradleVersion, tasks).build()
 
-    fun runAndFail(vararg tasks: String = arrayOf("tapikGenerate")): BuildResult =
-        runner(null, tasks).buildAndFail()
+    fun runAndFail(vararg tasks: String = arrayOf("tapikGenerate")): BuildResult = runner(null, tasks).buildAndFail()
 
-    private fun runner(gradleVersion: String?, tasks: Array<out String>): GradleRunner {
+    private fun runner(
+        gradleVersion: String?,
+        tasks: Array<out String>
+    ): GradleRunner {
         val runner =
-            GradleRunner.create()
+            GradleRunner
+                .create()
                 .withProjectDir(root.toFile())
                 .withArguments(*tasks, "--configuration-cache", "--build-cache", "--stacktrace")
                 .withPluginClasspath()
@@ -114,16 +127,18 @@ internal class CacheableGenerationFixture private constructor(
         val outputRoot =
             configuration.outputRoot?.let { path -> "outputRoot(layout.projectDirectory.dir('$path'))" }.orEmpty()
         val kotlinVersionOverride =
-            configuration.kotlinInputVersion?.let { version ->
-                "task.'getKotlinVersion${'$'}dev_akif_tapik_plugin_gradle'().set('$version')"
-            }.orEmpty()
+            configuration.kotlinInputVersion
+                ?.let { version ->
+                    "task.'getKotlinVersion${'$'}dev_akif_tapik_plugin_gradle'().set('$version')"
+                }.orEmpty()
         val projectTypeOverride =
-            configuration.projectTypeInput?.let { projectType ->
-                """
-                task.'getKotlinJvmProject${'$'}dev_akif_tapik_plugin_gradle'().set(false)
-                task.'getProjectType${'$'}dev_akif_tapik_plugin_gradle'().set('$projectType')
-                """.trimIndent()
-            }.orEmpty()
+            configuration.projectTypeInput
+                ?.let { projectType ->
+                    """
+                    task.'getKotlinJvmProject${'$'}dev_akif_tapik_plugin_gradle'().set(false)
+                    task.'getProjectType${'$'}dev_akif_tapik_plugin_gradle'().set('$projectType')
+                    """.trimIndent()
+                }.orEmpty()
         Files.writeString(
             root.resolve("build.gradle"),
             """
@@ -169,7 +184,9 @@ internal class CacheableGenerationFixture private constructor(
     }
 
     companion object {
-        fun create(sharedBuildCache: Path = Files.createTempDirectory("tapik-gradle-build-cache-")): CacheableGenerationFixture {
+        fun create(
+            sharedBuildCache: Path = Files.createTempDirectory("tapik-gradle-build-cache-")
+        ): CacheableGenerationFixture {
             val root = Files.createTempDirectory("tapik-gradle-cacheable-")
             val descriptorRoot = Files.createTempDirectory("tapik-gradle-cache-target-")
             val descriptor =
@@ -177,7 +194,10 @@ internal class CacheableGenerationFixture private constructor(
             Files.createDirectories(descriptor.parent)
             Files.writeString(descriptor, NestedConfigurationTargetRegistry::class.qualifiedName + "\n")
             val testClasses =
-                Path.of(NestedConfigurationTargetRegistry::class.java.protectionDomain.codeSource.location.toURI())
+                Path.of(
+                    NestedConfigurationTargetRegistry::class.java.protectionDomain.codeSource.location
+                        .toURI()
+                )
             Files.writeString(
                 root.resolve("settings.gradle"),
                 """
@@ -213,7 +233,11 @@ internal data class CacheableGenerationConfiguration(
     val outputRoot: String? = null
 )
 
-private fun rewriteJarWithMarker(path: Path, className: String, value: String) {
+private fun rewriteJarWithMarker(
+    path: Path,
+    className: String,
+    value: String
+) {
     val entries = linkedMapOf<String, ByteArray>()
     if (path.exists()) {
         JarFile(path.toFile()).use { jar ->
@@ -234,7 +258,10 @@ private fun rewriteJarWithMarker(path: Path, className: String, value: String) {
     Files.move(replacement, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
 }
 
-private fun compileMarkerClass(className: String, value: String): ByteArray {
+private fun compileMarkerClass(
+    className: String,
+    value: String
+): ByteArray {
     val root = Files.createTempDirectory("tapik-gradle-marker-")
     return try {
         val source = root.resolve("$className.java")
@@ -243,7 +270,15 @@ private fun compileMarkerClass(className: String, value: String): ByteArray {
             "package dev.akif.tapik.cache; public final class $className { " +
                 "public static String value() { return \"$value\"; } }\n"
         )
-        val result = ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", root.toString(), source.toString())
+        val result =
+            ToolProvider.getSystemJavaCompiler().run(
+                null,
+                null,
+                null,
+                "-d",
+                root.toString(),
+                source.toString()
+            )
         check(result == 0) { "Could not compile cache marker $className" }
         Files.readAllBytes(root.resolve("dev/akif/tapik/cache/$className.class"))
     } finally {

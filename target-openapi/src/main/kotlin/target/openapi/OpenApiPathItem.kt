@@ -17,20 +17,19 @@ class OpenApiPathItem(
     operator fun component1(): Map<Method, OpenApiOperation> = operations
 
     /** Returns a copy, snapshotting structural collection inputs. */
-    fun copy(
-        operations: Map<Method, OpenApiOperation> = this.operations
-    ): OpenApiPathItem = OpenApiPathItem(operations)
+    fun copy(operations: Map<Method, OpenApiOperation> = this.operations): OpenApiPathItem = OpenApiPathItem(operations)
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiPathItem &&
-                operations == other.operations)
+            (
+                other is OpenApiPathItem &&
+                    operations == other.operations
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int = operations.hashCode()
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "OpenApiPathItem(operations=$operations)"
+    override fun toString(): String = "OpenApiPathItem(operations=$operations)"
 }

@@ -30,6 +30,6 @@ test('rewrites site-absolute documentation links relative to each generated page
   )
   assert.equal(
     links.makeDocumentationLinksRelative('<a href="/docs/api/index.html">API</a>', 'docs/v0.5.0/index.html'),
-    '<a href="../../api/index.html">API</a>'
+    '<a href="../api/index.html">API</a>'
   )
 })

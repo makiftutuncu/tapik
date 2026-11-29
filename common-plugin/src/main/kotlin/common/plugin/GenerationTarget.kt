@@ -31,9 +31,11 @@ class GenerationRequest(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is GenerationRequest &&
-                apis == other.apis &&
-                configuration == other.configuration)
+            (
+                other is GenerationRequest &&
+                    apis == other.apis &&
+                    configuration == other.configuration
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {
@@ -43,8 +45,7 @@ class GenerationRequest(
     }
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "GenerationRequest(apis=$apis, configuration=$configuration)"
+    override fun toString(): String = "GenerationRequest(apis=$apis, configuration=$configuration)"
 }
 
 /** A host-neutral generation target. */

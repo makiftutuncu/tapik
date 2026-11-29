@@ -11,12 +11,14 @@ import org.springframework.util.ClassUtils
 
 internal class TapikWebMvcAdapterRegistrar(
     private val descriptors: () -> List<TapikWebMvcAdapterDescriptor> = ::tapikWebMvcAdapterDescriptors
-) : BeanDefinitionRegistryPostProcessor, PriorityOrdered {
+) : BeanDefinitionRegistryPostProcessor,
+    PriorityOrdered {
     override fun getOrder(): Int = Ordered.LOWEST_PRECEDENCE
 
     override fun postProcessBeanDefinitionRegistry(registry: BeanDefinitionRegistry) {
-        val beanFactory = registry as? ConfigurableListableBeanFactory
-            ?: error("tapik WebMVC registration requires a configurable bean factory")
+        val beanFactory =
+            registry as? ConfigurableListableBeanFactory
+                ?: error("tapik WebMVC registration requires a configurable bean factory")
         descriptors().forEach { descriptor -> beanFactory.register(descriptor, registry) }
     }
 
@@ -28,13 +30,13 @@ private fun ConfigurableListableBeanFactory.register(
     registry: BeanDefinitionRegistry
 ) {
     val adapterType = ClassUtils.forName(descriptor.adapterType, beanClassLoader)
-    BeanFactoryUtils.beanNamesForTypeIncludingAncestors(
-        this,
-        adapterType,
-        true,
-        false
-    )
-        .filter(registry::containsBeanDefinition)
+    BeanFactoryUtils
+        .beanNamesForTypeIncludingAncestors(
+            this,
+            adapterType,
+            true,
+            false
+        ).filter(registry::containsBeanDefinition)
         .filterNot { beanName -> beanName == descriptor.adapterType }
         .forEach(registry::removeBeanDefinition)
 

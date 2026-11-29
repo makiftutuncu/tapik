@@ -18,8 +18,7 @@ internal object GradleGenerationLoader {
         apiDependencyClasspath: List<Path>,
         mode: Mode,
         targetClassLoader: ClassLoader
-    ): GradleGenerationSession =
-        GradleGenerationSession(apiDependencyClasspath, mode, targetClassLoader)
+    ): GradleGenerationSession = GradleGenerationSession(apiDependencyClasspath, mode, targetClassLoader)
 
     fun generate(
         apiDependencyClasspath: List<Path>,
@@ -86,7 +85,10 @@ internal class GradleGenerationSession(
     }
 }
 
-private fun loadTargets(classLoader: ClassLoader, classpath: String): List<GenerationTarget> =
+private fun loadTargets(
+    classLoader: ClassLoader,
+    classpath: String
+): List<GenerationTarget> =
     try {
         GenerationTargetCatalog.load(classLoader).targets
     } catch (cause: ServiceConfigurationError) {
@@ -100,7 +102,10 @@ private fun loadTargets(classLoader: ClassLoader, classpath: String): List<Gener
         )
     }
 
-private fun loadApis(classLoader: ClassLoader, classpath: String): List<Api> =
+private fun loadApis(
+    classLoader: ClassLoader,
+    classpath: String
+): List<Api> =
     try {
         ApiCatalog.load(classLoader).apis
     } catch (cause: ServiceConfigurationError) {
@@ -132,7 +137,10 @@ private fun diagnoseUnknownTarget(
     )
 }
 
-private fun targetLoadingFailure(classpath: String, cause: Throwable): IllegalStateException =
+private fun targetLoadingFailure(
+    classpath: String,
+    cause: Throwable
+): IllegalStateException =
     IllegalStateException(
         "Failed to load generation target providers from $classpath. " +
             "Check META-INF/services declarations, target runtime dependencies, and tapik version alignment." +
@@ -147,7 +155,10 @@ private fun targetPlacementGuidance(classpath: String): String =
         ""
     }
 
-private fun apiLoadingFailure(classpath: String, cause: Throwable): IllegalStateException =
+private fun apiLoadingFailure(
+    classpath: String,
+    cause: Throwable
+): IllegalStateException =
     IllegalStateException(
         "Failed to load API registry providers from $classpath. " +
             "Check compiler-generated registry declarations, API runtime dependencies, and tapik version " +

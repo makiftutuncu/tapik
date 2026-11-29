@@ -28,12 +28,13 @@ abstract class Api(
      */
     val endpoints: List<Endpoint<*, *, *, *, *, Ready>>
         get() =
-            registeredEntries.flatMap { entry ->
-                when (entry) {
-                    is EndpointEntry -> listOf(entry.endpoint)
-                    is InclusionEntry -> entry.inclusion.api.endpoints
-                }
-            }.also(::requireUniqueEndpointIds)
+            registeredEntries
+                .flatMap { entry ->
+                    when (entry) {
+                        is EndpointEntry -> listOf(entry.endpoint)
+                        is InclusionEntry -> entry.inclusion.api.endpoints
+                    }
+                }.also(::requireUniqueEndpointIds)
 
     /** A fresh list of APIs included directly by this API, in property declaration order. */
     val includedApis: List<ApiInclusion<*>>

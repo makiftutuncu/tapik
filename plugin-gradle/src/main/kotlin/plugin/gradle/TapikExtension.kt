@@ -19,135 +19,152 @@ import javax.inject.Inject
  *
  * @param objects Gradle factory used to create execution configuration objects.
  */
-abstract class TapikExtension @Inject constructor(private val objects: ObjectFactory) {
-    /**
-     * Root directory beneath which tapik materializes `sources`, `resources`, and `documentation` subdirectories.
-     *
-     * The default is `build/generated/tapik`.
-     */
-    abstract val outputRoot: DirectoryProperty
-
-    /** Explicit source of compiled APIs. */
-    abstract val mode: Property<Mode>
-
-    private val executions: NamedDomainObjectContainer<TapikExecution> =
-        objects.domainObjectContainer(TapikExecution::class.java) { name ->
-            error("Use a typed tapik target method to create execution '$name'")
-        }
-
-    internal val orderedExecutions: ListProperty<TapikExecution> =
-        objects.listProperty(TapikExecution::class.java).convention(emptyList())
-
-    /**
-     * Selects the source of compiled APIs for generation.
-     *
-     * @param mode selected API source.
-     * @throws IllegalArgumentException when a different mode was already selected.
-     */
-    fun mode(mode: Mode) = selectMode(mode)
-
-    /**
-     * Sets the generated artifact root to [directory].
-     *
-     * @param directory root directory for generated artifacts.
-     */
-    fun outputRoot(directory: Directory) = outputRoot.set(directory)
-
-    /**
-     * Sets the generated artifact root from a lazy [directory] provider.
-     *
-     * @param directory provider of the root directory for generated artifacts.
-     */
-    fun outputRoot(directory: Provider<Directory>) = outputRoot.set(directory)
-
-    /**
-     * Registers an OpenAPI execution named `openapi`.
-     *
-     * @param action configures the OpenAPI execution.
-     * @throws IllegalArgumentException when the execution name is blank or already registered.
-     */
-    fun openApi(action: Action<in OpenApiExecution>) = openApi("openapi", action)
-
-    /**
-     * Registers an OpenAPI execution named [name].
-     *
-     * @param name unique name used to identify this execution.
-     * @param action configures the OpenAPI execution.
-     * @throws IllegalArgumentException when [name] is blank or already registered.
-     */
-    fun openApi(name: String, action: Action<in OpenApiExecution>) {
-        register(name, objects.newInstance(OpenApiExecution::class.java, name), action)
-    }
-
-    /**
-     * Registers a Spring RestClient execution named `spring-restclient`.
-     *
-     * @param action configures the Spring RestClient execution.
-     * @throws IllegalArgumentException when the execution name is blank or already registered.
-     */
-    fun springRestClient(action: Action<in SpringRestClientExecution>) =
-        springRestClient("spring-restclient", action)
-
-    /**
-     * Registers a Spring RestClient execution named [name].
-     *
-     * @param name unique name used to identify this execution.
-     * @param action configures the Spring RestClient execution.
-     * @throws IllegalArgumentException when [name] is blank or already registered.
-     */
-    fun springRestClient(name: String, action: Action<in SpringRestClientExecution>) {
-        register(name, objects.newInstance(SpringRestClientExecution::class.java, name), action)
-    }
-
-    /**
-     * Registers a Spring WebMVC execution named `spring-webmvc`.
-     *
-     * @param action configures the Spring WebMVC execution.
-     * @throws IllegalArgumentException when the execution name is blank or already registered.
-     */
-    fun springWebMvc(action: Action<in SpringWebMvcExecution>) = springWebMvc("spring-webmvc", action)
-
-    /**
-     * Registers a Spring WebMVC execution named [name].
-     *
-     * @param name unique name used to identify this execution.
-     * @param action configures the Spring WebMVC execution.
-     * @throws IllegalArgumentException when [name] is blank or already registered.
-     */
-    fun springWebMvc(name: String, action: Action<in SpringWebMvcExecution>) {
-        register(name, objects.newInstance(SpringWebMvcExecution::class.java, name), action)
-    }
-
-    /**
-     * Registers a custom service-loaded [targetId] under the execution [name].
-     *
-     * @param name unique name used to identify this execution.
-     * @param targetId ID of a generation target available through service loading.
-     * @param action configures the target execution.
-     * @throws IllegalArgumentException when [name] or [targetId] is blank, or [name] is already registered.
-     */
-    fun target(name: String, targetId: String, action: Action<in CustomTargetExecution>) {
-        require(targetId.isNotBlank()) { "tapik target IDs must not be blank" }
-        register(name, objects.newInstance(CustomTargetExecution::class.java, name, targetId), action)
-    }
-
-    private fun selectMode(requested: Mode) {
-        val selected = mode.orNull
-        require(selected == null || selected == requested) {
-            "tapik generation mode is already $selected and cannot be changed to $requested"
-        }
-        mode.set(requested)
-    }
-
-    private fun <Execution : TapikExecution> register(
-        name: String,
-        execution: Execution,
-        action: Action<in Execution>
+abstract class TapikExtension
+    @Inject
+    constructor(
+        private val objects: ObjectFactory
     ) {
-        require(name.isNotBlank()) { "tapik execution names must not be blank" }
-        require(executions.findByName(name) == null) { "tapik execution name '$name' is duplicated" }
-        action.execute(execution)
-        executions.add(execution)
-        orderedExecutions.add(execution)
+        /**
+         * Root directory beneath which tapik materializes `sources`, `resources`, and `documentation` subdirectories.
+         *
+         * The default is `build/generated/tapik`.
+         */
+        abstract val outputRoot: DirectoryProperty
+
+        /** Explicit source of compiled APIs. */
+        abstract val mode: Property<Mode>
+
+        private val executions: NamedDomainObjectContainer<TapikExecution> =
+            objects.domainObjectContainer(TapikExecution::class.java) { name ->
+                error("Use a typed tapik target method to create execution '$name'")
+            }
+
+        internal val orderedExecutions: ListProperty<TapikExecution> =
+            objects.listProperty(TapikExecution::class.java).convention(emptyList())
+
+        /**
+         * Selects the source of compiled APIs for generation.
+         *
+         * @param mode selected API source.
+         * @throws IllegalArgumentException when a different mode was already selected.
+         */
+        fun mode(mode: Mode) = selectMode(mode)
+
+        /**
+         * Sets the generated artifact root to [directory].
+         *
+         * @param directory root directory for generated artifacts.
+         */
+        fun outputRoot(directory: Directory) = outputRoot.set(directory)
+
+        /**
+         * Sets the generated artifact root from a lazy [directory] provider.
+         *
+         * @param directory provider of the root directory for generated artifacts.
+         */
+        fun outputRoot(directory: Provider<Directory>) = outputRoot.set(directory)
+
+        /**
+         * Registers an OpenAPI execution named `openapi`.
+         *
+         * @param action configures the OpenAPI execution.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun openApi(action: Action<in OpenApiExecution>) = openApi("openapi", action)
+
+        /**
+         * Registers an OpenAPI execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the OpenAPI execution.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun openApi(
+            name: String,
+            action: Action<in OpenApiExecution>
+        ) {
+            register(name, objects.newInstance(OpenApiExecution::class.java, name), action)
+        }
+
+        /**
+         * Registers a Spring RestClient execution named `spring-restclient`.
+         *
+         * @param action configures the Spring RestClient execution.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun springRestClient(action: Action<in SpringRestClientExecution>) =
+            springRestClient("spring-restclient", action)
+
+        /**
+         * Registers a Spring RestClient execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the Spring RestClient execution.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun springRestClient(
+            name: String,
+            action: Action<in SpringRestClientExecution>
+        ) {
+            register(name, objects.newInstance(SpringRestClientExecution::class.java, name), action)
+        }
+
+        /**
+         * Registers a Spring WebMVC execution named `spring-webmvc`.
+         *
+         * @param action configures the Spring WebMVC execution.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun springWebMvc(action: Action<in SpringWebMvcExecution>) = springWebMvc("spring-webmvc", action)
+
+        /**
+         * Registers a Spring WebMVC execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the Spring WebMVC execution.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun springWebMvc(
+            name: String,
+            action: Action<in SpringWebMvcExecution>
+        ) {
+            register(name, objects.newInstance(SpringWebMvcExecution::class.java, name), action)
+        }
+
+        /**
+         * Registers a custom service-loaded [targetId] under the execution [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param targetId ID of a generation target available through service loading.
+         * @param action configures the target execution.
+         * @throws IllegalArgumentException when [name] or [targetId] is blank, or [name] is already registered.
+         */
+        fun target(
+            name: String,
+            targetId: String,
+            action: Action<in CustomTargetExecution>
+        ) {
+            require(targetId.isNotBlank()) { "tapik target IDs must not be blank" }
+            register(name, objects.newInstance(CustomTargetExecution::class.java, name, targetId), action)
+        }
+
+        private fun selectMode(requested: Mode) {
+            val selected = mode.orNull
+            require(selected == null || selected == requested) {
+                "tapik generation mode is already $selected and cannot be changed to $requested"
+            }
+            mode.set(requested)
+        }
+
+        private fun <Execution : TapikExecution> register(
+            name: String,
+            execution: Execution,
+            action: Action<in Execution>
+        ) {
+            require(name.isNotBlank()) { "tapik execution names must not be blank" }
+            require(executions.findByName(name) == null) { "tapik execution name '$name' is duplicated" }
+            action.execute(execution)
+            executions.add(execution)
+            orderedExecutions.add(execution)
+        }
     }
-}

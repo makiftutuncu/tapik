@@ -118,8 +118,7 @@ fun <Value : Any> bodiesOf(
     body2: Body<Value>,
     body3: Body<Value>,
     body4: Body<Value>
-): Bodies4<Body<Value>, Body<Value>, Body<Value>, Body<Value>> =
-    validatedBodies(Bodies4(body1, body2, body3, body4))
+): Bodies4<Body<Value>, Body<Value>, Body<Value>, Body<Value>> = validatedBodies(Bodies4(body1, body2, body3, body4))
 
 /** Groups five bodies for the same value type.
  *
@@ -219,8 +218,7 @@ fun <Value : Any> bodiesOf(
     body2: Body<Value>,
     body3: Body<Value>,
     noBody: NoBody
-): Bodies4<Body<Value>, Body<Value>, Body<Value>, NoBody> =
-    validatedBodies(Bodies4(body1, body2, body3, noBody))
+): Bodies4<Body<Value>, Body<Value>, Body<Value>, NoBody> = validatedBodies(Bodies4(body1, body2, body3, noBody))
 
 /** Groups four body alternatives followed by [noBody].
  *

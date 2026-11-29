@@ -102,7 +102,7 @@ internal class KotlinxSchemaDeriver(
 
         val schemaName = schemaName(descriptor)
         val isReferenceable =
-                descriptor.kind == StructureKind.CLASS ||
+            descriptor.kind == StructureKind.CLASS ||
                 descriptor.kind == StructureKind.OBJECT ||
                 descriptor.kind is PolymorphicKind
         if (isReferenceable && schemaName in activeSchemas) {

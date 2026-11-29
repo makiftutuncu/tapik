@@ -8,11 +8,13 @@ import dev.akif.tapik.test.fixtures.library.CreateBook
 // tag::endpoint-documentation[]
 class DocumentedBooks : Api() {
     private val requestId =
-        header.uuid("X-Request-Id")
+        header
+            .uuid("X-Request-Id")
             .description("Correlates the request across services.")
 
     private val location =
-        header.string("Location")
+        header
+            .string("Location")
             .description("URI of the created book.")
 
     // tag::complete-endpoint[]
@@ -22,8 +24,7 @@ class DocumentedBooks : Api() {
             summary = "Create a book",
             description = "Adds a book to the library.",
             tags = setOf("books")
-        )
-            .tag("write")
+        ).tag("write")
             .header(requestId)
             .input(jsonBody<CreateBook>(), description = "The new book.")
             .output(

@@ -20,7 +20,9 @@ internal class ApiRegistrySnapshot(
             val root = roots.getOrNull(rootIndex)
             check(root != null) { "Invalid source root in tapik API registry snapshot at '$snapshotFile'" }
             val relativeSource = Path.of(fields[1].decodeIndexField())
-            check(!relativeSource.isAbsolute) { "Invalid source path in tapik API registry snapshot at '$snapshotFile'" }
+            check(
+                !relativeSource.isAbsolute
+            ) { "Invalid source path in tapik API registry snapshot at '$snapshotFile'" }
             val source = root.resolve(relativeSource).normalized()
             check(source.startsWith(root)) { "Invalid source path in tapik API registry snapshot at '$snapshotFile'" }
             val type = RegisteredApiType(fields[2].decodeIndexField(), ApiInstantiation.valueOf(fields[3]))

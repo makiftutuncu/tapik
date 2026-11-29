@@ -1,11 +1,11 @@
 package dev.akif.tapik.plugin.compiler
 
 import org.jetbrains.org.objectweb.asm.ClassWriter
+import org.jetbrains.org.objectweb.asm.Opcodes.AASTORE
 import org.jetbrains.org.objectweb.asm.Opcodes.ACC_FINAL
 import org.jetbrains.org.objectweb.asm.Opcodes.ACC_PRIVATE
 import org.jetbrains.org.objectweb.asm.Opcodes.ACC_PUBLIC
 import org.jetbrains.org.objectweb.asm.Opcodes.ACC_SUPER
-import org.jetbrains.org.objectweb.asm.Opcodes.AASTORE
 import org.jetbrains.org.objectweb.asm.Opcodes.ALOAD
 import org.jetbrains.org.objectweb.asm.Opcodes.ANEWARRAY
 import org.jetbrains.org.objectweb.asm.Opcodes.ARETURN
@@ -73,12 +73,17 @@ internal object RegistryClassWriter {
         Files.writeString(serviceFile, lines.joinToString(separator = "\n", postfix = "\n"), UTF_8)
     }
 
-    private fun isGeneratedProvider(line: String): Boolean =
-        OWNED_PROVIDER.matches(line.substringBefore('#').trim())
+    private fun isGeneratedProvider(line: String): Boolean = OWNED_PROVIDER.matches(line.substringBefore('#').trim())
 
     private fun registryInternalName(apiTypes: List<RegisteredApiType>): String {
         val input = apiTypes.joinToString("\u0000") { "${it.internalName}:${it.instantiation}" }.toByteArray(UTF_8)
-        val hash = MessageDigest.getInstance("SHA-256").digest(input).take(8).joinToString("") { byte -> "%02x".format(byte) }
+        val hash =
+            MessageDigest
+                .getInstance(
+                    "SHA-256"
+                ).digest(input)
+                .take(8)
+                .joinToString("") { byte -> "%02x".format(byte) }
         return "$GENERATED_PACKAGE/TapikApiRegistry_$hash"
     }
 
@@ -95,13 +100,14 @@ internal object RegistryClassWriter {
             "java/lang/Object",
             arrayOf(API_REGISTRY_INTERNAL_NAME)
         )
-        writer.visitField(
-            ACC_PRIVATE or ACC_FINAL,
-            APIS_FIELD,
-            "Ljava/util/List;",
-            "Ljava/util/List<L$API_INTERNAL_NAME;>;",
-            null
-        ).visitEnd()
+        writer
+            .visitField(
+                ACC_PRIVATE or ACC_FINAL,
+                APIS_FIELD,
+                "Ljava/util/List;",
+                "Ljava/util/List<L$API_INTERNAL_NAME;>;",
+                null
+            ).visitEnd()
         writer.visitConstructor(registryInternalName, apiTypes)
         writer.visitApisGetter(registryInternalName)
         writer.visitEnd()
@@ -166,7 +172,7 @@ internal object RegistryClassWriter {
                 "()Ljava/util/List;",
                 "()Ljava/util/List<L$API_INTERNAL_NAME;>;",
                 null
-        )
+            )
         getter.visitCode()
         getter.visitVarInsn(ALOAD, 0)
         getter.visitFieldInsn(GETFIELD, registryInternalName, APIS_FIELD, "Ljava/util/List;")
@@ -174,7 +180,6 @@ internal object RegistryClassWriter {
         getter.visitMaxs(0, 0)
         getter.visitEnd()
     }
-
 }
 
 private const val API_INTERNAL_NAME: String = "dev/akif/tapik/Api"

@@ -9,8 +9,7 @@ import org.springframework.web.server.ResponseStatusException
  * @param message response message.
  * @throws org.springframework.web.server.ResponseStatusException always.
  */
-fun webMvcBadRequest(message: String): Nothing =
-    throw ResponseStatusException(HttpStatus.BAD_REQUEST, message)
+fun webMvcBadRequest(message: String): Nothing = throw ResponseStatusException(HttpStatus.BAD_REQUEST, message)
 
 /**
  * Throws the Spring exception that produces `415 Unsupported Media Type`.

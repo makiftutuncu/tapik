@@ -1,6 +1,9 @@
+import com.vanniktech.maven.publish.GradlePlugin
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import com.vanniktech.maven.publish.SourcesJar
 import java.net.URI
 import org.gradle.api.tasks.WriteProperties
-import org.gradle.plugin.compatibility.compatibility
 import org.gradle.jvm.tasks.Jar
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -9,7 +12,7 @@ plugins {
     id("org.jetbrains.dokka")
     `java-gradle-plugin`
     `maven-publish`
-    id("com.gradle.plugin-publish")
+    id("com.vanniktech.maven.publish")
 }
 
 val tapikVersion = extra["tapikVersion"] as String
@@ -82,23 +85,23 @@ dokka {
 }
 
 gradlePlugin {
-    website.set("https://tapik.akif.dev")
-    vcsUrl.set("https://github.com/makiftutuncu/tapik")
-
     plugins {
         create("tapik") {
             id = "dev.akif.tapik.plugin.gradle"
             implementationClass = "dev.akif.tapik.plugin.gradle.TapikGradlePlugin"
             displayName = "tapik Gradle plugin"
             description = "Generates artifacts from type-safe tapik APIs"
-            tags.set(listOf("tapik", "code-generation", "kotlin"))
-            compatibility {
-                features {
-                    configurationCache = true
-                }
-            }
         }
     }
+}
+
+extensions.configure<MavenPublishBaseExtension>("mavenPublishing") {
+    configure(
+        GradlePlugin(
+            javadocJar = JavadocJar.Dokka(tasks.named("dokkaGeneratePublicationHtml")),
+            sourcesJar = SourcesJar.Sources()
+        )
+    )
 }
 
 tasks.named<Jar>("javadocJar") {

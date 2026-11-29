@@ -27,15 +27,18 @@ fun restClientUri(
     pathValues: Map<String, String> = emptyMap(),
     queryValues: Map<String, List<String>> = emptyMap()
 ): URI {
-    val segments = uri.segments.flatMap { segment ->
-        when (segment) {
-            is PathSegment.Literal -> listOf(segment.value)
-            is PathVariable<*> -> listOf(UriUtils.encode(pathValues.getValue(segment.name), UTF_8))
-            is RemainingPath -> pathValues.getValue(segment.name).split('/').map { UriUtils.encode(it, UTF_8) }
+    val segments =
+        uri.segments.flatMap { segment ->
+            when (segment) {
+                is PathSegment.Literal -> listOf(segment.value)
+                is PathVariable<*> -> listOf(UriUtils.encode(pathValues.getValue(segment.name), UTF_8))
+                is RemainingPath -> pathValues.getValue(segment.name).split('/').map { UriUtils.encode(it, UTF_8) }
+            }
         }
-    }
-    val resolved = UriComponentsBuilder.fromUri(builder.build())
-        .path(segments.joinToString(separator = "/", prefix = "/"))
+    val resolved =
+        UriComponentsBuilder
+            .fromUri(builder.build())
+            .path(segments.joinToString(separator = "/", prefix = "/"))
     uri.queries.values.forEach { query ->
         queryValues[query.name]?.let { values ->
             resolved.queryParam(

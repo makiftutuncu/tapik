@@ -51,8 +51,7 @@ class SchemaDiscriminator(
             defaultMapping == other.defaultMapping
 
     /** Returns a hash code consistent with [equals]. */
-    override fun hashCode(): Int =
-        31 * (31 * propertyName.hashCode() + mapping.hashCode()) + defaultMapping.hashCode()
+    override fun hashCode(): Int = 31 * (31 * propertyName.hashCode() + mapping.hashCode()) + defaultMapping.hashCode()
 
     /** Returns a string representation of this value. */
     override fun toString(): String =
@@ -112,8 +111,7 @@ class UnionSchema(
             name == other.name
 
     /** Returns a hash code consistent with [equals]. */
-    override fun hashCode(): Int =
-        31 * (31 * alternatives.hashCode() + discriminator.hashCode()) + name.hashCode()
+    override fun hashCode(): Int = 31 * (31 * alternatives.hashCode() + discriminator.hashCode()) + name.hashCode()
 
     /** Returns a string representation of this value. */
     override fun toString(): String =

@@ -18,7 +18,12 @@ private val BUILT_IN_SCHEMAS: Map<String, ScalarSchema> =
         register(ScalarSchema(SchemaType.INTEGER, "int32"), "int", Int::class.javaObjectType.name, "kotlin.Int")
         register(ScalarSchema(SchemaType.INTEGER, "int64"), "long", Long::class.javaObjectType.name, "kotlin.Long")
         register(ScalarSchema(SchemaType.NUMBER, "float"), "float", Float::class.javaObjectType.name, "kotlin.Float")
-        register(ScalarSchema(SchemaType.NUMBER, "double"), "double", Double::class.javaObjectType.name, "kotlin.Double")
+        register(
+            ScalarSchema(SchemaType.NUMBER, "double"),
+            "double",
+            Double::class.javaObjectType.name,
+            "kotlin.Double"
+        )
         register(ScalarSchema(SchemaType.STRING), "char", Char::class.javaObjectType.name, "kotlin.Char")
         register(ScalarSchema(SchemaType.STRING), String::class.java.name, "kotlin.String")
         register(ScalarSchema(SchemaType.STRING, "date"), LocalDate::class.java.name)

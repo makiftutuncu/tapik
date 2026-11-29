@@ -10,7 +10,10 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 internal object GradleGenerationResultCodec {
-    fun write(path: Path, result: GenerationResult) {
+    fun write(
+        path: Path,
+        result: GenerationResult
+    ) {
         path.parent?.let(Files::createDirectories)
         DataOutputStream(Files.newOutputStream(path).buffered()).use { output ->
             output.writeInt(MAGIC)
@@ -57,9 +60,12 @@ private fun DataOutputStream.writeString(value: String) {
 private fun DataInputStream.readString(): String {
     val size = readInt()
     require(size >= 0) { "Invalid tapik Gradle generation result string size '$size'" }
-    return String(readNBytes(size).also { bytes ->
-        require(bytes.size == size) { "Incomplete tapik Gradle generation result" }
-    }, UTF_8)
+    return String(
+        readNBytes(size).also { bytes ->
+            require(bytes.size == size) { "Incomplete tapik Gradle generation result" }
+        },
+        UTF_8
+    )
 }
 
 private const val MAGIC: Int = 0x54415049

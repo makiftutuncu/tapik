@@ -23,7 +23,10 @@ internal class RestClientGenerator(
             if (model.endpoints.any { endpoint -> endpoint.outputs.any { output -> output.headers.isNotEmpty() } }) {
                 appendLine("import dev.akif.tapik.target.spring.restclient.decodeResponseHeader")
             }
-            if (model.endpoints.any { endpoint -> endpoint.outputs.any { output -> output.fixedHeaders.isNotEmpty() } }) {
+            if (model.endpoints.any { endpoint ->
+                    endpoint.outputs.any { output -> output.fixedHeaders.isNotEmpty() }
+                }
+            ) {
                 appendLine("import dev.akif.tapik.target.spring.restclient.requireFixedResponseHeader")
             }
             if (model.endpoints.isNotEmpty()) {
@@ -92,7 +95,9 @@ private fun StringBuilder.appendUri(endpoint: RestClientEndpointModel) {
         appendLine("                        pathValues = mapOf(")
         endpoint.paths.forEachIndexed { index, path ->
             val suffix = if (index == endpoint.paths.lastIndex) "" else ","
-            appendLine("                            ${path.wireName.kotlinString()} to ${path.definitionAccess}.format.encode(${path.name})$suffix")
+            appendLine(
+                "                            ${path.wireName.kotlinString()} to ${path.definitionAccess}.format.encode(${path.name})$suffix"
+            )
         }
         append("                        )")
     }
@@ -232,7 +237,9 @@ private fun RestClientOutput.bodyMediaTypeSelection(endpoint: RestClientEndpoint
                 postfix = ")"
             ) { body -> "${body.definitionAccess}.mediaType" }
         }
-    return "selectResponseBodyMediaType(response = response, offered = $offered, allowsNoBody = $allowsNoBody, endpointId = ${endpoint.id.kotlinString()})"
+    return "selectResponseBodyMediaType(" +
+        "response = response, offered = $offered, allowsNoBody = $allowsNoBody, " +
+        "endpointId = ${endpoint.id.kotlinString()})"
 }
 
 private fun StringBuilder.appendDecodedHeader(

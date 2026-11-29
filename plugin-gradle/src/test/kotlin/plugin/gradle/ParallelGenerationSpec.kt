@@ -9,25 +9,26 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.exists
 
-class ParallelGenerationSpec : FunSpec({
-    test("keep project output ownership separate during parallel generation") {
-        val project = parallelGenerationProject()
+class ParallelGenerationSpec :
+    FunSpec({
+        test("keep project output ownership separate during parallel generation") {
+            val project = parallelGenerationProject()
 
-        val first = project.run()
-        first.task(":catalog:tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        first.task(":books:tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.path("catalog/build/generated/tapik/documentation/Catalog.json").exists() shouldBe true
-        project.path("books/build/generated/tapik/documentation/Books.json").exists() shouldBe true
-        val catalog = project.invocation("catalog")
-        val books = project.invocation("books")
-        (catalog.start < books.finish && books.start < catalog.finish) shouldBe true
+            val first = project.run()
+            first.task(":catalog:tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            first.task(":books:tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.path("catalog/build/generated/tapik/documentation/Catalog.json").exists() shouldBe true
+            project.path("books/build/generated/tapik/documentation/Books.json").exists() shouldBe true
+            val catalog = project.invocation("catalog")
+            val books = project.invocation("books")
+            (catalog.start < books.finish && books.start < catalog.finish) shouldBe true
 
-        val second = project.run()
-        second.task(":catalog:tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        second.task(":books:tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        second.output shouldContain "Reusing configuration cache."
-    }
-})
+            val second = project.run()
+            second.task(":catalog:tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            second.task(":books:tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            second.output shouldContain "Reusing configuration cache."
+        }
+    })
 
 private fun parallelGenerationProject(): ParallelGenerationProject {
     val root = Files.createTempDirectory("tapik-gradle-parallel-")
@@ -38,7 +39,11 @@ private fun parallelGenerationProject(): ParallelGenerationProject {
         descriptorRoot.resolve("META-INF/services/dev.akif.tapik.common.plugin.GenerationTargetRegistry")
     Files.createDirectories(descriptor.parent)
     Files.writeString(descriptor, InvocationOrderTargetRegistry::class.qualifiedName + "\n")
-    val testClasses = Path.of(InvocationOrderTargetRegistry::class.java.protectionDomain.codeSource.location.toURI())
+    val testClasses =
+        Path.of(
+            InvocationOrderTargetRegistry::class.java.protectionDomain.codeSource.location
+                .toURI()
+        )
     val project = ParallelGenerationProject(root, eventDirectory)
     project.write(
         "settings.gradle",
@@ -120,7 +125,10 @@ private class ParallelGenerationProject(
         )
     }
 
-    fun write(relativePath: String, content: String) {
+    fun write(
+        relativePath: String,
+        content: String
+    ) {
         val path = root.resolve(relativePath)
         Files.createDirectories(path.parent)
         Files.writeString(path, content + "\n")
@@ -135,7 +143,8 @@ private class ParallelGenerationProject(
         )
 
     fun run() =
-        GradleRunner.create()
+        GradleRunner
+            .create()
             .withProjectDir(root.toFile())
             .withArguments(
                 ":catalog:tapikGenerate",
@@ -144,8 +153,7 @@ private class ParallelGenerationProject(
                 "--configuration-cache",
                 "--build-cache",
                 "--stacktrace"
-            )
-            .withPluginClasspath()
+            ).withPluginClasspath()
             .build()
 }
 

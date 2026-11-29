@@ -28,8 +28,7 @@ class ListConfigurationValue(
     operator fun component1(): List<ConfigurationValue> = values
 
     /** Returns a copy, snapshotting [values]. */
-    fun copy(values: List<ConfigurationValue> = this.values): ListConfigurationValue =
-        ListConfigurationValue(values)
+    fun copy(values: List<ConfigurationValue> = this.values): ListConfigurationValue = ListConfigurationValue(values)
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
@@ -99,12 +98,10 @@ class TargetConfiguration(
     operator fun component1(): Map<String, ConfigurationValue> = values
 
     /** Returns a copy, snapshotting [values]. */
-    fun copy(values: Map<String, ConfigurationValue> = this.values): TargetConfiguration =
-        TargetConfiguration(values)
+    fun copy(values: Map<String, ConfigurationValue> = this.values): TargetConfiguration = TargetConfiguration(values)
 
     /** Compares this value with [other]. */
-    override fun equals(other: Any?): Boolean =
-        this === other || other is TargetConfiguration && values == other.values
+    override fun equals(other: Any?): Boolean = this === other || other is TargetConfiguration && values == other.values
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int = values.hashCode()

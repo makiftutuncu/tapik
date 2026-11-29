@@ -9,8 +9,8 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.ClassDiscriminatorMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonClassDiscriminator
@@ -18,72 +18,77 @@ import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 
-class PolymorphicJsonFormatSpec : FunSpec({
-    includeByteArrayFormatConformance(
-        ByteArrayFormatConformanceCase(
-            name = "sealed Kotlin serialization JSON",
-            format = { jsonFormat<LibraryItem>(libraryJson) },
-            value = LibraryItem.Book("The Dispossessed"),
-            encoded = "{\"kind\":\"book\",\"title\":\"The Dispossessed\"}",
-            schema = libraryItemSchema
+class PolymorphicJsonFormatSpec :
+    FunSpec({
+        includeByteArrayFormatConformance(
+            ByteArrayFormatConformanceCase(
+                name = "sealed Kotlin serialization JSON",
+                format = { jsonFormat<LibraryItem>(libraryJson) },
+                value = LibraryItem.Book("The Dispossessed"),
+                encoded = "{\"kind\":\"book\",\"title\":\"The Dispossessed\"}",
+                schema = libraryItemSchema
+            )
         )
-    )
 
-    includeByteArrayFormatConformance(
-        ByteArrayFormatConformanceCase(
-            name = "open Kotlin serialization JSON",
-            format = { jsonFormat<LibraryEvent>(libraryEventJson) },
-            value = LibraryEvent.Borrowed("book-1"),
-            encoded = "{\"event\":\"borrowed\",\"bookId\":\"book-1\"}",
-            schema = libraryEventSchema
+        includeByteArrayFormatConformance(
+            ByteArrayFormatConformanceCase(
+                name = "open Kotlin serialization JSON",
+                format = { jsonFormat<LibraryEvent>(libraryEventJson) },
+                value = LibraryEvent.Borrowed("book-1"),
+                encoded = "{\"event\":\"borrowed\",\"bookId\":\"book-1\"}",
+                schema = libraryEventSchema
+            )
         )
-    )
 
-    test("retain recursive polymorphic values as references") {
-        val schema = jsonFormat<LibraryNode>().schema.shouldBeInstanceOf<UnionSchema>()
-        val branch = schema.alternatives.first().shouldBeInstanceOf<ObjectSchema>()
-        val children = branch.properties.getValue("children").schema.shouldBeInstanceOf<ArraySchema>()
+        test("retain recursive polymorphic values as references") {
+            val schema = jsonFormat<LibraryNode>().schema.shouldBeInstanceOf<UnionSchema>()
+            val branch = schema.alternatives.first().shouldBeInstanceOf<ObjectSchema>()
+            val children =
+                branch.properties
+                    .getValue("children")
+                    .schema
+                    .shouldBeInstanceOf<ArraySchema>()
 
-        children.items shouldBe ReferenceSchema("library-node")
-    }
+            children.items shouldBe ReferenceSchema("library-node")
+        }
 
-    @OptIn(ExperimentalSerializationApi::class)
-    test("fail format construction for unbounded or unsupported polymorphism") {
-        val defaulted =
-            Json {
-                serializersModule =
-                    SerializersModule {
-                        polymorphic(LibraryEvent::class) {
-                            subclass(LibraryEvent.Borrowed::class)
-                            defaultDeserializer { LibraryEvent.Returned.serializer() }
+        @OptIn(ExperimentalSerializationApi::class)
+        test("fail format construction for unbounded or unsupported polymorphism") {
+            val defaulted =
+                Json {
+                    serializersModule =
+                        SerializersModule {
+                            polymorphic(LibraryEvent::class) {
+                                subclass(LibraryEvent.Borrowed::class)
+                                defaultDeserializer { LibraryEvent.Returned.serializer() }
+                            }
                         }
-                    }
-            }
-        val arrays =
-            Json {
-                serializersModule = libraryEventModule
-                useArrayPolymorphism = true
-            }
-        val none =
-            Json {
-                serializersModule = libraryEventModule
-                classDiscriminatorMode = ClassDiscriminatorMode.NONE
-            }
-        val allObjects =
-            Json {
-                serializersModule = libraryEventModule
-                classDiscriminatorMode = ClassDiscriminatorMode.ALL_JSON_OBJECTS
-            }
+                }
+            val arrays =
+                Json {
+                    serializersModule = libraryEventModule
+                    useArrayPolymorphism = true
+                }
+            val none =
+                Json {
+                    serializersModule = libraryEventModule
+                    classDiscriminatorMode = ClassDiscriminatorMode.NONE
+                }
+            val allObjects =
+                Json {
+                    serializersModule = libraryEventModule
+                    classDiscriminatorMode = ClassDiscriminatorMode.ALL_JSON_OBJECTS
+                }
 
-        shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>() }
-        shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(defaulted) }
-        shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(arrays) }
-        shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(none) }
-        shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(allObjects) }
-        shouldThrow<SchemaDerivationException> { jsonFormat<PlainItem>(allObjects) }
-        shouldThrow<SchemaDerivationException> { jsonFormat<ConflictingItem>() }
-    }
-})
+            shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>() }
+            shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(defaulted) }
+            shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(arrays) }
+            shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(none) }
+            shouldThrow<SchemaDerivationException> { jsonFormat<LibraryEvent>(allObjects) }
+            shouldThrow<SchemaDerivationException> { jsonFormat<PlainItem>(allObjects) }
+            shouldThrow<SchemaDerivationException> { jsonFormat<ConflictingItem>() }
+        }
+    })
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable

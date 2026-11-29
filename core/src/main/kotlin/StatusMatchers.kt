@@ -38,22 +38,22 @@ class StatusSet internal constructor(
     operator fun component1(): Set<Status> = statuses
 
     /** Returns a copy, snapshotting structural collection inputs. */
-    internal fun copy(
-        statuses: Set<Status> = this.statuses
-    ): StatusSet = StatusSet(statuses)
+    internal fun copy(statuses: Set<Status> = this.statuses): StatusSet = StatusSet(statuses)
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is StatusSet &&
-                statuses == other.statuses)
+            (
+                other is StatusSet &&
+                    statuses == other.statuses
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int = statuses.hashCode()
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "StatusSet(statuses=$statuses)"
+    override fun toString(): String = "StatusSet(statuses=$statuses)"
+
     override fun matches(status: Status): Boolean = status in statuses
 }
 

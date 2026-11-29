@@ -28,6 +28,9 @@ blocks do not repeat them.
 include::example$gradle/dsl/kotlin.gradle.kts[tag=plugin-application]
 ----
 
+tapik publishes its Gradle plugin marker and implementation to Maven Central. Add `mavenCentral()` to
+`pluginManagement.repositories` in `settings.gradle.kts` so Gradle can resolve the plugin ID.
+
 Applying the plugin automatically attaches `dev.akif:tapik-plugin-compiler` to every Kotlin/JVM compilation. There is
 no separate compiler block, package scan, or registry task. The Kotlin compiler records eligible public `Api` types as
 an `ApiRegistry` service provider.

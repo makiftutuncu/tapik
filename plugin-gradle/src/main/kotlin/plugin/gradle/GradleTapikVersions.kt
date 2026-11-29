@@ -8,11 +8,10 @@ import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.provider.Provider
 
-internal fun Configuration.tapikDependencyVersions(
-    classpathName: String
-): Provider<Map<String, String>> =
+internal fun Configuration.tapikDependencyVersions(classpathName: String): Provider<Map<String, String>> =
     incoming.resolutionResult.rootComponent.map { root ->
-        root.allDependencies()
+        root
+            .allDependencies()
             .map(ResolvedDependencyResult::getSelected)
             .distinctBy(ResolvedComponentResult::getId)
             .mapNotNull(ResolvedComponentResult::tapikComponent)
@@ -23,8 +22,7 @@ internal fun Configuration.tapikDependencyVersions(
                     ResolvedTapikComponent::version,
                     ResolvedTapikComponent::identity
                 )
-            )
-            .associateTo(linkedMapOf()) { component ->
+            ).associateTo(linkedMapOf()) { component ->
                 buildString {
                     append(classpathName)
                     append(" contains ")

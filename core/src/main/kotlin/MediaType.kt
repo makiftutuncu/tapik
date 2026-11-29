@@ -18,8 +18,7 @@ class MediaType(
     val value: String = parsed.render()
 
     /** Compares this value with [other]. */
-    override fun equals(other: Any?): Boolean =
-        this === other || other is MediaType && parsed == other.parsed
+    override fun equals(other: Any?): Boolean = this === other || other is MediaType && parsed == other.parsed
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int = parsed.hashCode()

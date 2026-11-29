@@ -30,7 +30,7 @@ internal fun compile(
             add(source.toString())
             addAll(listOf("-d", output.toString()))
             addAll(listOf("-classpath", System.getProperty("java.class.path")))
-            add("-Xplugin=${pluginJar}")
+            add("-Xplugin=$pluginJar")
             addAll(listOf("-module-name", "compiler-plugin-fixture"))
             if (incremental) add("-Xenable-incremental-compilation")
         }
@@ -38,8 +38,7 @@ internal fun compile(
     return Compilation(exitCode, output, compilerOutput.toString())
 }
 
-internal fun compilerWorkspace(): Path =
-    Files.createTempDirectory("tapik-compiler-").apply { toFile().deleteOnExit() }
+internal fun compilerWorkspace(): Path = Files.createTempDirectory("tapik-compiler-").apply { toFile().deleteOnExit() }
 
 internal fun generatedRegistryClasses(outputDirectory: Path): List<Path> {
     val generatedPackage = outputDirectory.resolve("dev/akif/tapik/generated")
@@ -49,8 +48,7 @@ internal fun generatedRegistryClasses(outputDirectory: Path): List<Path> {
             .filter { path ->
                 path.fileName.toString().startsWith("TapikApiRegistry") &&
                     path.fileName.toString().endsWith(".class")
-            }
-            .toList()
+            }.toList()
     }
 }
 

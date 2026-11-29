@@ -36,4 +36,5 @@ object OpenApiTarget : GenerationTarget {
         return GenerationResult(artifacts)
     }
 }
+
 private const val API_PLACEHOLDER: String = "{api}"

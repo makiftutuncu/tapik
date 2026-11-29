@@ -3,8 +3,8 @@ package dev.akif.tapik.plugin.gradle
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
-import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import java.nio.file.Files
@@ -12,187 +12,195 @@ import java.nio.file.Path
 import java.util.jar.JarFile
 import java.util.zip.ZipFile
 
-class SameProjectSourceWiringSpec : FunSpec({
-    test("generate only when tapikGenerate is requested directly") {
-        val project = sameProjectSourceFixture()
+class SameProjectSourceWiringSpec :
+    FunSpec({
+        test("generate only when tapikGenerate is requested directly") {
+            val project = sameProjectSourceFixture()
 
-        val result = project.run("tapikGenerate")
+            val result = project.run("tapikGenerate")
 
-        result.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":classes") shouldBe null
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":compileTapikGeneratedKotlin") shouldBe null
-        project.generatedSources().any { source -> source.endsWith("/BooksClient.kt") } shouldBe true
-        project.generatedClassFiles() shouldBe emptyList()
-    }
-
-    test("build late output before a custom main-output consumer") {
-        val project = sameProjectSourceFixture()
-
-        val result = project.run("copyMainOutput")
-
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.copiedMainOutputEntries().apply {
-            shouldContain("com/example/generated/api/Books/BooksClient.class")
-            shouldContain(
-                "META-INF/tapik/spring/webmvc/" +
-                    "com.example.generated.api.Books.BooksGeneratedController.properties"
-            )
+            result.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":classes") shouldBe null
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":compileTapikGeneratedKotlin") shouldBe null
+            project.generatedSources().any { source -> source.endsWith("/BooksClient.kt") } shouldBe true
+            project.generatedClassFiles() shouldBe emptyList()
         }
 
-        project.delete("src/main/kotlin/com/example/api/Books.kt")
-        val changed = project.run("copyMainOutput")
+        test("build late output before a custom main-output consumer") {
+            val project = sameProjectSourceFixture()
 
-        changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        changed.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.copiedMainOutputEntries().apply {
-            shouldNotContain("com/example/generated/api/Books/BooksClient.class")
-            shouldNotContain(
-                "META-INF/tapik/spring/webmvc/" +
-                    "com.example.generated.api.Books.BooksGeneratedController.properties"
-            )
-            shouldContain("com/example/generated/api/Catalog/CatalogClient.class")
-        }
-    }
+            val result = project.run("copyMainOutput")
 
-    test("build late output before a custom archive packages main output") {
-        val project = sameProjectSourceFixture()
-
-        val result = project.run("packageMainOutput")
-
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.packagedMainOutputEntries().apply {
-            shouldContain("com/example/generated/api/Books/BooksServer.class")
-            shouldContain(
-                "META-INF/tapik/spring/webmvc/" +
-                    "com.example.generated.api.Books.BooksGeneratedController.properties"
-            )
-        }
-
-        project.writeBuild(includeSpringTargets = false)
-        val changed = project.run("packageMainOutput")
-
-        changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        changed.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.packagedMainOutputEntries().apply {
-            none { entry -> entry.startsWith("com/example/generated/") && entry.endsWith(".class") } shouldBe true
-            none { entry -> entry.startsWith("META-INF/tapik/spring/webmvc/") } shouldBe true
-            shouldContain("com/example/application/RuntimeProbe.class")
-        }
-    }
-
-    test("compile and package same-project generated Kotlin for runtime use") {
-        val project = sameProjectSourceFixture()
-
-        val (result, reused) = repeatWithConfigurationCache { project.run("verifyTapikRuntime", "jar") }
-
-        result.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":verifyTapikRuntime")?.outcome shouldBe TaskOutcome.SUCCESS
-        reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        reused.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        result.output shouldContain "tapik late runtime OK"
-        project.generatedDocumentation() shouldBe listOf("Books.openapi.json", "Catalog.openapi.json")
-        project.generatedSources().count { source -> source.endsWith("/BooksEndpoints.kt") } shouldBe 1
-
-        project.jarEntries().apply {
-            shouldContain("com/example/generated/api/Books/BooksClient.class")
-            shouldContain("com/example/generated/api/Books/BooksServer.class")
-            shouldContain("com/example/generated/api/Books/BooksGeneratedController.class")
-            shouldContain("com/example/generated/api/Books/ListResponse.class")
-            shouldContain("com/example/generated/api/Books/ListResponse${'$'}Ok.class")
-            shouldContain("META-INF/tapik/spring/webmvc/com.example.generated.api.Books.BooksGeneratedController.properties")
-            shouldContain("com/example/application/RuntimeProbe.class")
-            shouldNotContain("Books.openapi.json")
-            filter { entry -> entry.endsWith(".kotlin_module") }.sorted() shouldBe
-                listOf(
-                    "META-INF/same-project-sources.kotlin_module",
-                    "META-INF/same-project-sources_tapik_generated.kotlin_module"
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.copiedMainOutputEntries().apply {
+                shouldContain("com/example/generated/api/Books/BooksClient.class")
+                shouldContain(
+                    "META-INF/tapik/spring/webmvc/" +
+                        "com.example.generated.api.Books.BooksGeneratedController.properties"
                 )
-        }
-    }
+            }
 
-    test("remove stale late classes and resources without changing main output") {
-        val project = sameProjectSourceFixture()
-        project.run("jar")
+            project.delete("src/main/kotlin/com/example/api/Books.kt")
+            val changed = project.run("copyMainOutput")
 
-        project.delete("src/main/kotlin/com/example/api/Books.kt")
-        project.run("jar")
-
-        project.jarEntries().apply {
-            none { entry -> entry.startsWith("com/example/generated/api/Books/") && entry.endsWith(".class") } shouldBe true
-            shouldNotContain("META-INF/tapik/spring/webmvc/com.example.generated.api.Books.BooksGeneratedController.properties")
-            shouldContain("com/example/generated/api/Catalog/CatalogClient.class")
-            shouldContain("com/example/generated/api/Catalog/CatalogServer.class")
-            shouldContain("com/example/application/RuntimeProbe.class")
-            filter { entry -> entry.endsWith(".kotlin_module") }.sorted() shouldBe
-                listOf(
-                    "META-INF/same-project-sources.kotlin_module",
-                    "META-INF/same-project-sources_tapik_generated.kotlin_module"
+            changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            changed.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.copiedMainOutputEntries().apply {
+                shouldNotContain("com/example/generated/api/Books/BooksClient.class")
+                shouldNotContain(
+                    "META-INF/tapik/spring/webmvc/" +
+                        "com.example.generated.api.Books.BooksGeneratedController.properties"
                 )
+                shouldContain("com/example/generated/api/Catalog/CatalogClient.class")
+            }
         }
 
-        project.writeBuild(includeSpringTargets = false)
-        val configurationChange = project.run("jar")
+        test("build late output before a custom archive packages main output") {
+            val project = sameProjectSourceFixture()
 
-        configurationChange.task(":compileKotlin")?.outcome shouldBe TaskOutcome.UP_TO_DATE
-        configurationChange.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        configurationChange.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.jarEntries().apply {
-            none { entry -> entry.startsWith("com/example/generated/") && entry.endsWith(".class") } shouldBe true
-            none { entry -> entry.startsWith("META-INF/tapik/spring/webmvc/") } shouldBe true
-            shouldContain("com/example/application/RuntimeProbe.class")
-            filter { entry -> entry.endsWith(".kotlin_module") } shouldBe
-                listOf("META-INF/same-project-sources.kotlin_module")
+            val result = project.run("packageMainOutput")
+
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.packagedMainOutputEntries().apply {
+                shouldContain("com/example/generated/api/Books/BooksServer.class")
+                shouldContain(
+                    "META-INF/tapik/spring/webmvc/" +
+                        "com.example.generated.api.Books.BooksGeneratedController.properties"
+                )
+            }
+
+            project.writeBuild(includeSpringTargets = false)
+            val changed = project.run("packageMainOutput")
+
+            changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            changed.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.packagedMainOutputEntries().apply {
+                none { entry -> entry.startsWith("com/example/generated/") && entry.endsWith(".class") } shouldBe true
+                none { entry -> entry.startsWith("META-INF/tapik/spring/webmvc/") } shouldBe true
+                shouldContain("com/example/application/RuntimeProbe.class")
+            }
         }
-    }
 
-    test("explain why main source cannot use same-project generated declarations") {
-        val project = sameProjectSourceFixture()
-        project.writeMainSourceUsingGeneratedType()
+        test("compile and package same-project generated Kotlin for runtime use") {
+            val project = sameProjectSourceFixture()
 
-        val result = project.runAndFail("compileKotlin")
+            val (result, reused) = repeatWithConfigurationCache { project.run("verifyTapikRuntime", "jar") }
 
-        result.output shouldContain "Unresolved reference 'BooksClient'"
-        result.output shouldContain
-            "tapik same-project generated declarations are unavailable to ordinary main source; " +
-            "move endpoint definitions to a separately compiled project and use Mode.COMPILED_API_DEPENDENCY"
-    }
+            result.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":verifyTapikRuntime")?.outcome shouldBe TaskOutcome.SUCCESS
+            reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            reused.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            result.output shouldContain "tapik late runtime OK"
+            project.generatedDocumentation() shouldBe listOf("Books.openapi.json", "Catalog.openapi.json")
+            project.generatedSources().count { source -> source.endsWith("/BooksEndpoints.kt") } shouldBe 1
 
-    test("load APIs and compile generated source with compileOnly dependencies") {
-        val project = sameProjectSourceFixture(includeCompileOnlyModel = true)
-
-        val result = project.run("jar")
-
-        result.task(":tapik-compile-only-model:classes")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
-        result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
-        project.jarEntries().apply {
-            shouldContain("com/example/generated/api/CompileOnly/CompileOnlyClient.class")
-            shouldContain("com/example/generated/api/CompileOnly/CompileOnlyServer.class")
-            none { entry -> entry == "com/example/compileonly/ExternalModel.class" } shouldBe true
+            project.jarEntries().apply {
+                shouldContain("com/example/generated/api/Books/BooksClient.class")
+                shouldContain("com/example/generated/api/Books/BooksServer.class")
+                shouldContain("com/example/generated/api/Books/BooksGeneratedController.class")
+                shouldContain("com/example/generated/api/Books/ListResponse.class")
+                shouldContain("com/example/generated/api/Books/ListResponse${'$'}Ok.class")
+                shouldContain(
+                    "META-INF/tapik/spring/webmvc/com.example.generated.api.Books.BooksGeneratedController.properties"
+                )
+                shouldContain("com/example/application/RuntimeProbe.class")
+                shouldNotContain("Books.openapi.json")
+                filter { entry -> entry.endsWith(".kotlin_module") }.sorted() shouldBe
+                    listOf(
+                        "META-INF/same-project-sources.kotlin_module",
+                        "META-INF/same-project-sources_tapik_generated.kotlin_module"
+                    )
+            }
         }
-    }
 
-    test("validate tapik versions on the same-project compile classpath") {
-        val project =
-            sameProjectSourceFixture(
-                includeCompileOnlyModel = true,
-                compileOnlyModelVersion = "9.9.9"
-            )
+        test("remove stale late classes and resources without changing main output") {
+            val project = sameProjectSourceFixture()
+            project.run("jar")
 
-        val result = project.runAndFail("tapikGenerate")
+            project.delete("src/main/kotlin/com/example/api/Books.kt")
+            project.run("jar")
 
-        result.output shouldContain "incompatible with resolved dependencies"
-        result.output shouldContain "mainCompileClasspath"
-        result.output shouldContain "dev.akif:tapik-compile-only-model:9.9.9"
-        result.output shouldContain "project :tapik-compile-only-model"
-    }
-})
+            project.jarEntries().apply {
+                none { entry ->
+                    entry.startsWith("com/example/generated/api/Books/") && entry.endsWith(".class")
+                } shouldBe
+                    true
+                shouldNotContain(
+                    "META-INF/tapik/spring/webmvc/com.example.generated.api.Books.BooksGeneratedController.properties"
+                )
+                shouldContain("com/example/generated/api/Catalog/CatalogClient.class")
+                shouldContain("com/example/generated/api/Catalog/CatalogServer.class")
+                shouldContain("com/example/application/RuntimeProbe.class")
+                filter { entry -> entry.endsWith(".kotlin_module") }.sorted() shouldBe
+                    listOf(
+                        "META-INF/same-project-sources.kotlin_module",
+                        "META-INF/same-project-sources_tapik_generated.kotlin_module"
+                    )
+            }
+
+            project.writeBuild(includeSpringTargets = false)
+            val configurationChange = project.run("jar")
+
+            configurationChange.task(":compileKotlin")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            configurationChange.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            configurationChange.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.jarEntries().apply {
+                none { entry -> entry.startsWith("com/example/generated/") && entry.endsWith(".class") } shouldBe true
+                none { entry -> entry.startsWith("META-INF/tapik/spring/webmvc/") } shouldBe true
+                shouldContain("com/example/application/RuntimeProbe.class")
+                filter { entry -> entry.endsWith(".kotlin_module") } shouldBe
+                    listOf("META-INF/same-project-sources.kotlin_module")
+            }
+        }
+
+        test("explain why main source cannot use same-project generated declarations") {
+            val project = sameProjectSourceFixture()
+            project.writeMainSourceUsingGeneratedType()
+
+            val result = project.runAndFail("compileKotlin")
+
+            result.output shouldContain "Unresolved reference 'BooksClient'"
+            result.output shouldContain
+                "tapik same-project generated declarations are unavailable to ordinary main source; " +
+                "move endpoint definitions to a separately compiled project and use Mode.COMPILED_API_DEPENDENCY"
+        }
+
+        test("load APIs and compile generated source with compileOnly dependencies") {
+            val project = sameProjectSourceFixture(includeCompileOnlyModel = true)
+
+            val result = project.run("jar")
+
+            result.task(":tapik-compile-only-model:classes")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":compileKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
+            project.jarEntries().apply {
+                shouldContain("com/example/generated/api/CompileOnly/CompileOnlyClient.class")
+                shouldContain("com/example/generated/api/CompileOnly/CompileOnlyServer.class")
+                none { entry -> entry == "com/example/compileonly/ExternalModel.class" } shouldBe true
+            }
+        }
+
+        test("validate tapik versions on the same-project compile classpath") {
+            val project =
+                sameProjectSourceFixture(
+                    includeCompileOnlyModel = true,
+                    compileOnlyModelVersion = "9.9.9"
+                )
+
+            val result = project.runAndFail("tapikGenerate")
+
+            result.output shouldContain "incompatible with resolved dependencies"
+            result.output shouldContain "mainCompileClasspath"
+            result.output shouldContain "dev.akif:tapik-compile-only-model:9.9.9"
+            result.output shouldContain "project :tapik-compile-only-model"
+        }
+    })
 
 private fun sameProjectSourceFixture(
     includeCompileOnlyModel: Boolean = false,
@@ -396,7 +404,10 @@ private class SameProjectSourceFixture(
         )
     }
 
-    fun write(relativePath: String, content: String) {
+    fun write(
+        relativePath: String,
+        content: String
+    ) {
         val path = root.resolve(relativePath)
         Files.createDirectories(path.parent)
         Files.writeString(path, content + "\n")
@@ -413,7 +424,8 @@ private class SameProjectSourceFixture(
 
     fun generatedSources(): List<String> =
         Files.walk(root.resolve("build/generated/tapik/sources")).use { files ->
-            files.filter(Files::isRegularFile)
+            files
+                .filter(Files::isRegularFile)
                 .map { path -> root.relativize(path).toString().replace('\\', '/') }
                 .sorted()
                 .toList()
@@ -423,7 +435,8 @@ private class SameProjectSourceFixture(
         val output = root.resolve("build/classes/kotlin/tapikGenerated")
         if (Files.notExists(output)) return emptyList()
         return Files.walk(output).use { files ->
-            files.filter(Files::isRegularFile)
+            files
+                .filter(Files::isRegularFile)
                 .map { path -> output.relativize(path).toString().replace('\\', '/') }
                 .sorted()
                 .toList()
@@ -432,13 +445,18 @@ private class SameProjectSourceFixture(
 
     fun jarEntries(): List<String> =
         JarFile(root.resolve("build/libs/same-project-sources.jar").toFile()).use { jar ->
-            jar.entries().asSequence().map { entry -> entry.name }.toList()
+            jar
+                .entries()
+                .asSequence()
+                .map { entry -> entry.name }
+                .toList()
         }
 
     fun copiedMainOutputEntries(): List<String> {
         val output = root.resolve("build/copied-main-output")
         return Files.walk(output).use { files ->
-            files.filter(Files::isRegularFile)
+            files
+                .filter(Files::isRegularFile)
                 .map { path -> output.relativize(path).toString().replace('\\', '/') }
                 .sorted()
                 .toList()
@@ -447,7 +465,11 @@ private class SameProjectSourceFixture(
 
     fun packagedMainOutputEntries(): List<String> =
         ZipFile(root.resolve("build/archives/main-output.zip").toFile()).use { archive ->
-            archive.entries().asSequence().map { entry -> entry.name }.toList()
+            archive
+                .entries()
+                .asSequence()
+                .map { entry -> entry.name }
+                .toList()
         }
 
     fun run(vararg tasks: String) = runner(tasks).build()
@@ -455,7 +477,8 @@ private class SameProjectSourceFixture(
     fun runAndFail(vararg tasks: String) = runner(tasks).buildAndFail()
 
     private fun runner(tasks: Array<out String>): GradleRunner =
-        GradleRunner.create()
+        GradleRunner
+            .create()
             .withProjectDir(root.toFile())
             .withArguments(*tasks, "--configuration-cache", "--stacktrace")
             .withPluginClasspath()

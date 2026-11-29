@@ -19,8 +19,7 @@ object Authors : Api() {
                     query.int("page").optional(default = 1),
             summary = "List authors",
             tags = setOf("authors")
-        )
-            .header(requestId)
+        ).header(requestId)
             .output(Status.Ok with jsonBody<List<Author>>(format = Json.Default))
 
     /** Gets one author by its typed identifier. */
@@ -29,8 +28,7 @@ object Authors : Api() {
             uri = authors / path("authorId", authorIdFormat),
             summary = "Get an author",
             tags = setOf("authors")
-        )
-            .header(requestId)
+        ).header(requestId)
             .output(Status.Ok with jsonBody<Author>(format = Json.Default))
             .output(Status.NotFound with noBody)
 
@@ -40,13 +38,11 @@ object Authors : Api() {
             uri = authors,
             summary = "Create an author",
             tags = setOf("authors")
-        )
-            .header(requestId)
+        ).header(requestId)
             .input(jsonBody<CreateAuthor>(format = Json.Default))
             .output(
                 Status.Created with
                     jsonBody<Author>(format = Json.Default) with
                     headersOf(location)
-            )
-            .output(Status.BadRequest with noBody)
+            ).output(Status.BadRequest with noBody)
 }

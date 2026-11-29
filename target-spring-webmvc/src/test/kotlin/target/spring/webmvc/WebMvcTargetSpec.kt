@@ -1,365 +1,394 @@
 package dev.akif.tapik.target.spring.webmvc
 
 import dev.akif.tapik.*
-import dev.akif.tapik.test.fixtures.library.Authors
-import dev.akif.tapik.test.fixtures.library.Books
-import dev.akif.tapik.test.fixtures.library.Rentals
-import dev.akif.tapik.test.fixtures.library.Library
 import dev.akif.tapik.common.plugin.ArtifactKind
 import dev.akif.tapik.common.plugin.GenerationRequest
 import dev.akif.tapik.common.plugin.GenerationResult
 import dev.akif.tapik.common.plugin.targetConfigurationOf
-import io.kotest.assertions.withClue
+import dev.akif.tapik.test.fixtures.library.Authors
+import dev.akif.tapik.test.fixtures.library.Books
+import dev.akif.tapik.test.fixtures.library.Library
+import dev.akif.tapik.test.fixtures.library.Rentals
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
-import io.kotest.matchers.shouldBe
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import org.jetbrains.kotlin.cli.common.ExitCode
 import java.net.URLClassLoader
 
-class WebMvcTargetSpec : FunSpec({
-    test("generate every shared library API") {
-        val result =
-            WebMvcTarget.generate(
-                GenerationRequest(
-                    apis = listOf(Books, Authors, Rentals),
-                    configuration = targetConfigurationOf("packageName" to "dev.akif.tapik.generated")
+class WebMvcTargetSpec :
+    FunSpec({
+        test("generate every shared library API") {
+            val result =
+                WebMvcTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books, Authors, Rentals),
+                        configuration = targetConfigurationOf("packageName" to "dev.akif.tapik.generated")
+                    )
                 )
-            )
 
-        result.artifacts.map { it.relativePath } shouldContainExactly
-            listOf(
-                "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
-                "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt",
-                "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController.properties",
-                "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsEndpoints.kt",
-                "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsServer.kt",
-                "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Authors.AuthorsGeneratedController.properties",
-                "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsEndpoints.kt",
-                "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsServer.kt",
-                "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Rentals.RentalsGeneratedController.properties"
-            )
-        result.artifacts.chunked(3).forEach { artifacts ->
-            val compilation = compileKotlin(*artifacts.filter { it.kind == ArtifactKind.SOURCE }.map { it.content }.toTypedArray())
-            withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
-        }
-    }
-
-    test("separate public handlers from automatically registered Spring adapters") {
-        val result =
-            WebMvcTarget.generate(
-                GenerationRequest(
-                    apis = listOf(Books),
-                    configuration = targetConfigurationOf("packageName" to "dev.akif.tapik.generated")
+            result.artifacts.map { it.relativePath } shouldContainExactly
+                listOf(
+                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
+                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController.properties",
+                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsEndpoints.kt",
+                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsServer.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Authors.AuthorsGeneratedController.properties",
+                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsEndpoints.kt",
+                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsServer.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Rentals.RentalsGeneratedController.properties"
                 )
-            )
-
-        result.artifacts.map { artifact -> artifact.relativePath to artifact.kind } shouldContainExactly
-            listOf(
-                "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt" to ArtifactKind.SOURCE,
-                "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt" to ArtifactKind.SOURCE,
-                "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController.properties" to
-                    ArtifactKind.RESOURCE
-            )
-        val source = result.generatedSource()
-        val handler =
-            source
-                .substringAfter("public interface BooksServer")
-                .substringBefore("\n}\n\n@RestController")
-        handler shouldNotContain "org.springframework"
-        handler shouldNotContain "Http("
-        source shouldContain "@RestController"
-        source shouldContain "internal class BooksGeneratedController("
-        source shouldContain "private val handler: BooksServer"
-        source shouldContain "public fun list("
-        source shouldNotContain "public fun listHttp("
-        result.artifacts.single { artifact -> artifact.kind == ArtifactKind.RESOURCE }.content shouldBe
-            "handler=dev.akif.tapik.generated.test.fixtures.library.Books.BooksServer\n" +
-            "adapter=dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController\n"
-    }
-
-    test("configure generated type suffixes independently") {
-        val result =
-            WebMvcTarget.generate(
-                GenerationRequest(
-                    apis = listOf(Books),
-                    configuration =
-                        targetConfigurationOf(
-                            "serverSuffix" to "Contract",
-                            "controllerSuffix" to "SpringController"
-                        )
-                )
-            )
-
-        result.artifacts.map { artifact -> artifact.relativePath } shouldContainExactly
-            listOf(
-                "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
-                "dev/akif/tapik/generated/test/fixtures/library/Books/BooksContract.kt",
-                "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksSpringController.properties"
-            )
-        result.generatedSource().run {
-            shouldContain("public interface BooksContract")
-            shouldContain("internal class BooksSpringController(")
-        }
-    }
-
-    test("generate a complete server from the Books API") {
-        val expected =
-            requireNotNull(WebMvcTargetSpec::class.java.getResource("/spring-webmvc/BooksServer.kt"))
-                .readText()
-                .trimEnd()
-
-        val result =
-            WebMvcTarget.generate(
-                GenerationRequest(
-                    apis = listOf(Books),
-                    configuration = targetConfigurationOf("packageName" to "dev.akif.tapik.generated")
-                )
-            )
-
-        result.artifacts.single { artifact -> artifact.relativePath.endsWith("BooksServer.kt") }.run {
-            relativePath shouldBe "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt"
-            mediaType shouldBe "text/x-kotlin"
-            kind shouldBe ArtifactKind.SOURCE
-            content shouldBe expected
-            content shouldContain
-                "@RequestParam queryParameters: MultiValueMap<String, String>"
-            content shouldContain "val authorIdRaw = queryParameters[\"authorId\"]"
-            content shouldNotContain
-                "@RequestParam(name = \"authorId\""
-        }
-        result.shouldCompile()
-    }
-
-    test("generate nested endpoint access and names for a composed API") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(Library)))
-        val source = result.generatedSource()
-
-        source shouldContain "public fun authorsList("
-        source shouldContain "public sealed interface AuthorsListResponse"
-        source shouldContain "libraryApi.authors.list"
-        source shouldContain "public fun booksList("
-        source shouldContain "libraryApi.books.list"
-        source shouldContain "public fun rentalsReturnBook("
-        source shouldContain "libraryApi.rentals.returnBook"
-        result.shouldCompile()
-    }
-
-    test("keep endpoint access intact when an optional parameter raw name overlaps it") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcRawEndpointAccess)))
-        val source = result.generatedSource()
-
-        source shouldContain
-            "pageRaw?.let { raw -> decodeRequest(webMvcRawEndpointAccessApi.pageRaw.uri.queries._1.format, raw, \"WebMvcRawEndpointAccess.pageRaw query page\") }"
-        result.shouldCompile()
-    }
-
-    test("keep inclusion access intact when an optional parameter raw name overlaps it") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcRawInclusionAccess)))
-        val source = result.generatedSource()
-
-        source shouldContain
-            "pageRaw?.let { raw -> decodeRequest(webMvcRawInclusionAccessApi.pageRaw.list.uri.queries._1.format, raw, \"WebMvcRawIncluded.list query page\") }"
-        result.shouldCompile()
-    }
-
-    test("preserve every request and response body representation") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(BodyAlternatives)))
-        val source = result.generatedSource()
-
-        source shouldContain "consumes = [\"application/json\", \"application/xml\"]"
-        source shouldContain
-            "matchesRequestMediaType(contentType, bodyAlternativesApi.echo.input.bodies._1.mediaType)"
-        source shouldContain
-            "matchesRequestMediaType(contentType, bodyAlternativesApi.echo.input.bodies._2.mediaType)"
-        source shouldContain
-            "selectResponseMediaType(accept, listOf(bodyAlternativesApi.echo.outputs._1.bodies._1.mediaType, bodyAlternativesApi.echo.outputs._1.bodies._2.mediaType))"
-        source shouldContain
-            "@RequestBody(required = false) bodyBytes: ByteArray? = null"
-        source shouldContain "public fun optionalEcho("
-        source shouldContain "body: String? = null"
-
-        result.shouldCompile()
-    }
-
-    test("negotiate the body of the selected output") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(StatusBodyAlternatives)))
-        val source = result.generatedSource()
-
-        source shouldContain
-            "selectResponseMediaType(accept, listOf(statusBodyAlternativesApi.find.outputs._1.bodies._1.mediaType))"
-        source shouldContain
-            "selectResponseMediaType(accept, listOf(statusBodyAlternativesApi.find.outputs._2.bodies._1.mediaType))"
-        source shouldContain "@GetMapping(path = [\"/optional\"])"
-
-        result.shouldCompile()
-    }
-
-    test("apply endpoint defaults when response headers are omitted") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(DefaultResponseHeaders)))
-        val source = result.generatedSource()
-
-        source shouldContain "public val retryAfter: Int? = null"
-        source shouldContain
-            "response.retryAfter ?: defaultResponseHeadersApi.poll.outputs._1.headers._1.presence.value"
-
-        result.shouldCompile()
-    }
-
-    test("generate responses for every status matcher") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcStatusMatchers)))
-        val source = result.generatedSource()
-
-        source shouldContain "public data class OkOrAccepted("
-        source shouldContain "public data class Status400To499("
-        source shouldContain "public data class SuccessfulExtensionStatus("
-        source shouldContain "public val status: Status"
-        source shouldContain
-            "require(webMvcStatusMatchersApi.selected.outputs._1.matcher.matches(response.status))"
-        source shouldContain "webMvcResponse(response.status.code, headers, encodedBody)"
-        result.shouldCompile()
-    }
-
-    test("decode a terminal Spring remaining-path mapping") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcRemainingPaths)))
-        val source = result.generatedSource()
-
-        source shouldContain "path: List<String>"
-        source shouldContain "@GetMapping(path = [\"/files/{ownerId}/{*path}\"])"
-        source shouldContain "@PathVariable(name = \"path\") pathRaw: String"
-        source shouldContain
-            "decodeRequest(webMvcRemainingPathsApi.download.uri.paths._2.format, pathRaw, \"WebMvcRemainingPaths.download path path\")"
-        result.shouldCompile()
-    }
-
-    test("reject response headers owned by Spring WebMVC") {
-        listOf(
-            BodyContentTypeResponse to "Content-Type, which is derived from its selected body representation",
-            ContentLengthResponse to "Content-Length, which is managed by Spring WebMVC"
-        ).forEach { (api, expected) ->
-            val failure = shouldThrow<IllegalArgumentException> {
-                WebMvcTarget.generate(GenerationRequest(apis = listOf(api)))
-            }
-
-            requireNotNull(failure.message) shouldContain expected
-        }
-    }
-
-    test("preserve Content-Type on bodyless responses") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(BodylessContentTypeResponse)))
-        val source = result.generatedSource()
-
-        source shouldContain "put(\"Content-Type\", listOf("
-        result.shouldCompile()
-    }
-
-    test("generate content equality for aliased ByteArray response fields") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(BinaryResponses)))
-        val source = result.generatedSource()
-
-        source shouldContain "import dev.akif.tapik.target.spring.webmvc.BinaryContent"
-        source shouldContain "body: BinaryContent"
-        source shouldContain "body.contentEquals(other.body)"
-        source shouldContain "body.contentHashCode()"
-        result.shouldCompile()
-    }
-
-    test("reject methods Spring WebMVC cannot map") {
-        listOf(ConnectEndpoints, QueryEndpoints).forEach { api ->
-            val failure = shouldThrow<IllegalArgumentException> {
-                WebMvcTarget.generate(GenerationRequest(apis = listOf(api)))
-            }
-
-            requireNotNull(failure.message) shouldContain "Spring WebMVC cannot map"
-        }
-    }
-
-    test("disambiguate handlers mappings responses and endpoint property names") {
-        val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcNamingCollisions)))
-        val source = result.generatedSource()
-
-        source shouldContain "webMvcNamingCollisionsApi.`find-book`"
-        source shouldContain "public fun findBook("
-        source shouldContain "public fun findBook2(): FindBookResponse2"
-        source shouldContain "public fun findBookHttp(): FindBookHttpResponse"
-        source shouldContain "public fun decodeRequest(): DecodeRequestResponse"
-        source shouldContain "public fun decodeRequest("
-        source shouldNotContain "public fun decodeRequest2("
-        source shouldNotContain "private fun <Value : Any> decodeRequest("
-        source shouldNotContain "public fun findBookHttp2("
-        result.shouldCompile()
-    }
-
-    test("reject repeated API classes and equal top-level suffixes") {
-        shouldThrow<IllegalArgumentException> {
-            WebMvcTarget.generate(GenerationRequest(listOf(WebMvcNamespace1.Catalog(), WebMvcNamespace1.Catalog())))
-        }.message shouldContain "repeats API class"
-        shouldThrow<IllegalArgumentException> {
-            WebMvcTarget.generate(GenerationRequest(
-                listOf(Books), targetConfigurationOf("serverSuffix" to "Endpoint", "controllerSuffix" to "Endpoint")
-            ))
-        }.message shouldContain "must differ"
-    }
-
-    test("keep generated identities stable across selection and independent contract builds") {
-        val first = WebMvcNamespace1.Catalog()
-        val second = WebMvcNamespace2.Catalog()
-        val firstArtifacts = WebMvcTarget.generate(GenerationRequest(listOf(first))).artifacts
-        val secondArtifacts = WebMvcTarget.generate(GenerationRequest(listOf(second))).artifacts
-        val result =
-            WebMvcTarget.generate(
-                GenerationRequest(
-                    apis = listOf(first, second)
-                )
-            )
-
-        val sources = result.artifacts.filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
-        sources.map { artifact -> artifact.relativePath } shouldContainExactly
-            listOf(
-                "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace1_0024Catalog/CatalogEndpoints.kt",
-                "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace1_0024Catalog/CatalogServer.kt",
-                "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace2_0024Catalog/CatalogEndpoints.kt",
-                "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace2_0024Catalog/CatalogServer.kt"
-            )
-        sources.filter { artifact -> artifact.relativePath.endsWith("Server.kt") }
-            .map { artifact -> artifact.content.substringBefore(" {").substringAfterLast(' ') } shouldContainExactly
-            listOf("CatalogServer", "CatalogServer")
-        result.artifacts shouldBe firstArtifacts + secondArtifacts
-        WebMvcTarget.generate(GenerationRequest(listOf(second, first))).artifacts shouldBe secondArtifacts + firstArtifacts
-        result.artifacts.map { it.relativePath }.toSet().size shouldBe 6
-        val compilations = result.artifacts.chunked(3).map { artifacts ->
-            compileKotlin(*artifacts.filter { it.kind == ArtifactKind.SOURCE }.map { it.content }.toTypedArray()).also { compilation ->
+            result.artifacts.chunked(3).forEach { artifacts ->
+                val compilation =
+                    compileKotlin(
+                        *artifacts.filter { it.kind == ArtifactKind.SOURCE }.map { it.content }.toTypedArray()
+                    )
                 withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
             }
         }
-        URLClassLoader(
-            compilations.map { it.outputDirectory.toUri().toURL() }.toTypedArray(),
-            WebMvcTargetSpec::class.java.classLoader
-        ).use { loader ->
-            result.artifacts.filter { it.kind == ArtifactKind.RESOURCE }.forEach { descriptor ->
-                val entries = descriptor.content.lineSequence().filter(String::isNotBlank)
-                    .associate { line -> line.substringBefore('=') to line.substringAfter('=') }
-                val handler = loader.loadClass(entries.getValue("handler"))
-                val controller = loader.loadClass(entries.getValue("adapter"))
-                handler.isInterface shouldBe true
-                controller.declaredConstructors.single().parameterTypes.single() shouldBe handler
+
+        test("separate public handlers from automatically registered Spring adapters") {
+            val result =
+                WebMvcTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books),
+                        configuration = targetConfigurationOf("packageName" to "dev.akif.tapik.generated")
+                    )
+                )
+
+            result.artifacts.map { artifact -> artifact.relativePath to artifact.kind } shouldContainExactly
+                listOf(
+                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt" to ArtifactKind.SOURCE,
+                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt" to ArtifactKind.SOURCE,
+                    (
+                        "META-INF/tapik/spring/webmvc/" +
+                            "dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController.properties"
+                    ) to
+                        ArtifactKind.RESOURCE
+                )
+            val source = result.generatedSource()
+            val handler =
+                source
+                    .substringAfter("public interface BooksServer")
+                    .substringBefore("\n}\n\n@RestController")
+            handler shouldNotContain "org.springframework"
+            handler shouldNotContain "Http("
+            source shouldContain "@RestController"
+            source shouldContain "internal class BooksGeneratedController("
+            source shouldContain "private val handler: BooksServer"
+            source shouldContain "public fun list("
+            source shouldNotContain "public fun listHttp("
+            result.artifacts.single { artifact -> artifact.kind == ArtifactKind.RESOURCE }.content shouldBe
+                "handler=dev.akif.tapik.generated.test.fixtures.library.Books.BooksServer\n" +
+                "adapter=dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController\n"
+        }
+
+        test("configure generated type suffixes independently") {
+            val result =
+                WebMvcTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books),
+                        configuration =
+                            targetConfigurationOf(
+                                "serverSuffix" to "Contract",
+                                "controllerSuffix" to "SpringController"
+                            )
+                    )
+                )
+
+            result.artifacts.map { artifact -> artifact.relativePath } shouldContainExactly
+                listOf(
+                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
+                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksContract.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksSpringController.properties"
+                )
+            result.generatedSource().run {
+                shouldContain("public interface BooksContract")
+                shouldContain("internal class BooksSpringController(")
             }
         }
-    }
-})
+
+        test("generate a complete server from the Books API") {
+            val expected =
+                requireNotNull(WebMvcTargetSpec::class.java.getResource("/spring-webmvc/BooksServer.kt"))
+                    .readText()
+                    .trimEnd()
+
+            val result =
+                WebMvcTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books),
+                        configuration = targetConfigurationOf("packageName" to "dev.akif.tapik.generated")
+                    )
+                )
+
+            result.artifacts.single { artifact -> artifact.relativePath.endsWith("BooksServer.kt") }.run {
+                relativePath shouldBe "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt"
+                mediaType shouldBe "text/x-kotlin"
+                kind shouldBe ArtifactKind.SOURCE
+                content shouldBe expected
+                content shouldContain
+                    "@RequestParam queryParameters: MultiValueMap<String, String>"
+                content shouldContain "val authorIdRaw = queryParameters[\"authorId\"]"
+                content shouldNotContain
+                    "@RequestParam(name = \"authorId\""
+            }
+            result.shouldCompile()
+        }
+
+        test("generate nested endpoint access and names for a composed API") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(Library)))
+            val source = result.generatedSource()
+
+            source shouldContain "public fun authorsList("
+            source shouldContain "public sealed interface AuthorsListResponse"
+            source shouldContain "libraryApi.authors.list"
+            source shouldContain "public fun booksList("
+            source shouldContain "libraryApi.books.list"
+            source shouldContain "public fun rentalsReturnBook("
+            source shouldContain "libraryApi.rentals.returnBook"
+            result.shouldCompile()
+        }
+
+        test("keep endpoint access intact when an optional parameter raw name overlaps it") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcRawEndpointAccess)))
+            val source = result.generatedSource()
+
+            source shouldContain
+                "pageRaw?.let { raw -> decodeRequest(webMvcRawEndpointAccessApi.pageRaw.uri.queries._1.format, raw, \"WebMvcRawEndpointAccess.pageRaw query page\") }"
+            result.shouldCompile()
+        }
+
+        test("keep inclusion access intact when an optional parameter raw name overlaps it") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcRawInclusionAccess)))
+            val source = result.generatedSource()
+
+            source shouldContain
+                "pageRaw?.let { raw -> decodeRequest(webMvcRawInclusionAccessApi.pageRaw.list.uri.queries._1.format, raw, \"WebMvcRawIncluded.list query page\") }"
+            result.shouldCompile()
+        }
+
+        test("preserve every request and response body representation") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(BodyAlternatives)))
+            val source = result.generatedSource()
+
+            source shouldContain "consumes = [\"application/json\", \"application/xml\"]"
+            source shouldContain
+                "matchesRequestMediaType(contentType, bodyAlternativesApi.echo.input.bodies._1.mediaType)"
+            source shouldContain
+                "matchesRequestMediaType(contentType, bodyAlternativesApi.echo.input.bodies._2.mediaType)"
+            source shouldContain
+                "selectResponseMediaType(accept, listOf(bodyAlternativesApi.echo.outputs._1.bodies._1.mediaType, bodyAlternativesApi.echo.outputs._1.bodies._2.mediaType))"
+            source shouldContain
+                "@RequestBody(required = false) bodyBytes: ByteArray? = null"
+            source shouldContain "public fun optionalEcho("
+            source shouldContain "body: String? = null"
+
+            result.shouldCompile()
+        }
+
+        test("negotiate the body of the selected output") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(StatusBodyAlternatives)))
+            val source = result.generatedSource()
+
+            source shouldContain
+                "selectResponseMediaType(accept, listOf(statusBodyAlternativesApi.find.outputs._1.bodies._1.mediaType))"
+            source shouldContain
+                "selectResponseMediaType(accept, listOf(statusBodyAlternativesApi.find.outputs._2.bodies._1.mediaType))"
+            source shouldContain "@GetMapping(path = [\"/optional\"])"
+
+            result.shouldCompile()
+        }
+
+        test("apply endpoint defaults when response headers are omitted") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(DefaultResponseHeaders)))
+            val source = result.generatedSource()
+
+            source shouldContain "public val retryAfter: Int? = null"
+            source shouldContain
+                "response.retryAfter ?: defaultResponseHeadersApi.poll.outputs._1.headers._1.presence.value"
+
+            result.shouldCompile()
+        }
+
+        test("generate responses for every status matcher") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcStatusMatchers)))
+            val source = result.generatedSource()
+
+            source shouldContain "public data class OkOrAccepted("
+            source shouldContain "public data class Status400To499("
+            source shouldContain "public data class SuccessfulExtensionStatus("
+            source shouldContain "public val status: Status"
+            source shouldContain
+                "require(webMvcStatusMatchersApi.selected.outputs._1.matcher.matches(response.status))"
+            source shouldContain "webMvcResponse(response.status.code, headers, encodedBody)"
+            result.shouldCompile()
+        }
+
+        test("decode a terminal Spring remaining-path mapping") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcRemainingPaths)))
+            val source = result.generatedSource()
+
+            source shouldContain "path: List<String>"
+            source shouldContain "@GetMapping(path = [\"/files/{ownerId}/{*path}\"])"
+            source shouldContain "@PathVariable(name = \"path\") pathRaw: String"
+            source shouldContain
+                "decodeRequest(webMvcRemainingPathsApi.download.uri.paths._2.format, pathRaw, \"WebMvcRemainingPaths.download path path\")"
+            result.shouldCompile()
+        }
+
+        test("reject response headers owned by Spring WebMVC") {
+            listOf(
+                BodyContentTypeResponse to "Content-Type, which is derived from its selected body representation",
+                ContentLengthResponse to "Content-Length, which is managed by Spring WebMVC"
+            ).forEach { (api, expected) ->
+                val failure =
+                    shouldThrow<IllegalArgumentException> {
+                        WebMvcTarget.generate(GenerationRequest(apis = listOf(api)))
+                    }
+
+                requireNotNull(failure.message) shouldContain expected
+            }
+        }
+
+        test("preserve Content-Type on bodyless responses") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(BodylessContentTypeResponse)))
+            val source = result.generatedSource()
+
+            source shouldContain "put(\"Content-Type\", listOf("
+            result.shouldCompile()
+        }
+
+        test("generate content equality for aliased ByteArray response fields") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(BinaryResponses)))
+            val source = result.generatedSource()
+
+            source shouldContain "import dev.akif.tapik.target.spring.webmvc.BinaryContent"
+            source shouldContain "body: BinaryContent"
+            source shouldContain "body.contentEquals(other.body)"
+            source shouldContain "body.contentHashCode()"
+            result.shouldCompile()
+        }
+
+        test("reject methods Spring WebMVC cannot map") {
+            listOf(ConnectEndpoints, QueryEndpoints).forEach { api ->
+                val failure =
+                    shouldThrow<IllegalArgumentException> {
+                        WebMvcTarget.generate(GenerationRequest(apis = listOf(api)))
+                    }
+
+                requireNotNull(failure.message) shouldContain "Spring WebMVC cannot map"
+            }
+        }
+
+        test("disambiguate handlers mappings responses and endpoint property names") {
+            val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcNamingCollisions)))
+            val source = result.generatedSource()
+
+            source shouldContain "webMvcNamingCollisionsApi.`find-book`"
+            source shouldContain "public fun findBook("
+            source shouldContain "public fun findBook2(): FindBookResponse2"
+            source shouldContain "public fun findBookHttp(): FindBookHttpResponse"
+            source shouldContain "public fun decodeRequest(): DecodeRequestResponse"
+            source shouldContain "public fun decodeRequest("
+            source shouldNotContain "public fun decodeRequest2("
+            source shouldNotContain "private fun <Value : Any> decodeRequest("
+            source shouldNotContain "public fun findBookHttp2("
+            result.shouldCompile()
+        }
+
+        test("reject repeated API classes and equal top-level suffixes") {
+            shouldThrow<IllegalArgumentException> {
+                WebMvcTarget.generate(GenerationRequest(listOf(WebMvcNamespace1.Catalog(), WebMvcNamespace1.Catalog())))
+            }.message shouldContain "repeats API class"
+            shouldThrow<IllegalArgumentException> {
+                WebMvcTarget.generate(
+                    GenerationRequest(
+                        listOf(Books),
+                        targetConfigurationOf("serverSuffix" to "Endpoint", "controllerSuffix" to "Endpoint")
+                    )
+                )
+            }.message shouldContain "must differ"
+        }
+
+        test("keep generated identities stable across selection and independent contract builds") {
+            val first = WebMvcNamespace1.Catalog()
+            val second = WebMvcNamespace2.Catalog()
+            val firstArtifacts = WebMvcTarget.generate(GenerationRequest(listOf(first))).artifacts
+            val secondArtifacts = WebMvcTarget.generate(GenerationRequest(listOf(second))).artifacts
+            val result =
+                WebMvcTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(first, second)
+                    )
+                )
+
+            val sources = result.artifacts.filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
+            sources.map { artifact -> artifact.relativePath } shouldContainExactly
+                listOf(
+                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace1_0024Catalog/CatalogEndpoints.kt",
+                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace1_0024Catalog/CatalogServer.kt",
+                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace2_0024Catalog/CatalogEndpoints.kt",
+                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace2_0024Catalog/CatalogServer.kt"
+                )
+            sources
+                .filter { artifact -> artifact.relativePath.endsWith("Server.kt") }
+                .map { artifact -> artifact.content.substringBefore(" {").substringAfterLast(' ') } shouldContainExactly
+                listOf("CatalogServer", "CatalogServer")
+            result.artifacts shouldBe firstArtifacts + secondArtifacts
+            WebMvcTarget.generate(GenerationRequest(listOf(second, first))).artifacts shouldBe
+                secondArtifacts + firstArtifacts
+            result.artifacts
+                .map { it.relativePath }
+                .toSet()
+                .size shouldBe 6
+            val compilations =
+                result.artifacts.chunked(3).map { artifacts ->
+                    compileKotlin(
+                        *artifacts.filter { it.kind == ArtifactKind.SOURCE }.map { it.content }.toTypedArray()
+                    ).also { compilation ->
+                        withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
+                    }
+                }
+            URLClassLoader(
+                compilations.map { it.outputDirectory.toUri().toURL() }.toTypedArray(),
+                WebMvcTargetSpec::class.java.classLoader
+            ).use { loader ->
+                result.artifacts.filter { it.kind == ArtifactKind.RESOURCE }.forEach { descriptor ->
+                    val entries =
+                        descriptor.content
+                            .lineSequence()
+                            .filter(String::isNotBlank)
+                            .associate { line -> line.substringBefore('=') to line.substringAfter('=') }
+                    val handler = loader.loadClass(entries.getValue("handler"))
+                    val controller = loader.loadClass(entries.getValue("adapter"))
+                    handler.isInterface shouldBe true
+                    controller.declaredConstructors
+                        .single()
+                        .parameterTypes
+                        .single() shouldBe handler
+                }
+            }
+        }
+    })
 
 private fun GenerationResult.generatedSource(): String =
-    artifacts.filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
+    artifacts
+        .filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
         .joinToString("\n") { artifact -> artifact.content }
 
 private fun GenerationResult.shouldCompile() {
-    val compilation = compileKotlin(
-        *artifacts.filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
-            .map { artifact -> artifact.content }
-            .toTypedArray()
-    )
+    val compilation =
+        compileKotlin(
+            *artifacts
+                .filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
+                .map { artifact -> artifact.content }
+                .toTypedArray()
+        )
     withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
 }
 

@@ -46,10 +46,12 @@ class Uri<out P : Paths, out Q : Queries> internal constructor(
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is Uri<*, *> &&
-                segments == other.segments &&
-                paths == other.paths &&
-                queries == other.queries)
+            (
+                other is Uri<*, *> &&
+                    segments == other.segments &&
+                    paths == other.paths &&
+                    queries == other.queries
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int {

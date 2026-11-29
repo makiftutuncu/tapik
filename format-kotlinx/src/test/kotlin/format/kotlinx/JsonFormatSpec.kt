@@ -8,71 +8,78 @@ import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-class JsonFormatSpec : FunSpec({
-    test("encode and decode serializable values") {
-        val format = jsonFormat<LibraryBook>()
-        val book = libraryBook()
+class JsonFormatSpec :
+    FunSpec({
+        test("encode and decode serializable values") {
+            val format = jsonFormat<LibraryBook>()
+            val book = libraryBook()
 
-        format.decode(format.encode(book)) shouldBe DecodeResult.Success(book)
-        format.decode("{".encodeToByteArray()).shouldBeInstanceOf<DecodeResult.Failure>()
-    }
+            format.decode(format.encode(book)) shouldBe DecodeResult.Success(book)
+            format.decode("{".encodeToByteArray()).shouldBeInstanceOf<DecodeResult.Failure>()
+        }
 
-    test("cache formats by Json and serializer identity") {
-        val configured = Json { ignoreUnknownKeys = true }
+        test("cache formats by Json and serializer identity") {
+            val configured = Json { ignoreUnknownKeys = true }
 
-        jsonFormat<LibraryBook>() shouldBeSameInstanceAs jsonFormat<LibraryBook>()
-        jsonFormat<LibraryBook>(configured) shouldBeSameInstanceAs jsonFormat<LibraryBook>(configured)
-        (jsonFormat<LibraryBook>() === jsonFormat<LibraryBook>(configured)) shouldBe false
-    }
+            jsonFormat<LibraryBook>() shouldBeSameInstanceAs jsonFormat<LibraryBook>()
+            jsonFormat<LibraryBook>(configured) shouldBeSameInstanceAs jsonFormat<LibraryBook>(configured)
+            (jsonFormat<LibraryBook>() === jsonFormat<LibraryBook>(configured)) shouldBe false
+        }
 
-    test("attach the selected format and media type when building a body") {
-        val configured = Json { prettyPrint = true }
-        val mediaType = MediaType("application/vnd.tapik.book+json")
-        val body = jsonBody<LibraryBook>(format = configured, mediaType = mediaType)
+        test("attach the selected format and media type when building a body") {
+            val configured = Json { prettyPrint = true }
+            val mediaType = MediaType("application/vnd.tapik.book+json")
+            val body = jsonBody<LibraryBook>(format = configured, mediaType = mediaType)
 
-        body.mediaType shouldBe mediaType
-        body.format shouldBeSameInstanceAs jsonFormat<LibraryBook>(configured)
-    }
+            body.mediaType shouldBe mediaType
+            body.format shouldBeSameInstanceAs jsonFormat<LibraryBook>(configured)
+        }
 
-    test("derive primitive enum collection map nullable object and value class schemas") {
-        val schema = jsonFormat<LibraryBook>().schema.shouldBeInstanceOf<ObjectSchema>()
+        test("derive primitive enum collection map nullable object and value class schemas") {
+            val schema = jsonFormat<LibraryBook>().schema.shouldBeInstanceOf<ObjectSchema>()
 
-        schema.name shouldBe "dev.akif.tapik.format.kotlinx.LibraryBook"
-        schema.properties.keys.toList() shouldBe
-            listOf("id", "title", "pages", "rating", "genres", "metadata", "author", "available")
-        schema.properties.getValue("id").schema shouldBe
-            ScalarSchema(
-                type = SchemaType.STRING,
-                name = "dev.akif.tapik.format.kotlinx.LibraryBookId"
-            )
-        schema.properties.getValue("pages").schema shouldBe ScalarSchema(SchemaType.INTEGER, "int32")
-        schema.properties.getValue("rating").schema shouldBe
-            NullableSchema(ScalarSchema(SchemaType.NUMBER, "double"))
-        schema.properties.getValue("genres").schema shouldBe
-            ArraySchema(
-                EnumSchema(
-                    values = listOf("FICTION", "HISTORY"),
-                    name = "dev.akif.tapik.format.kotlinx.Genre"
+            schema.name shouldBe "dev.akif.tapik.format.kotlinx.LibraryBook"
+            schema.properties.keys.toList() shouldBe
+                listOf("id", "title", "pages", "rating", "genres", "metadata", "author", "available")
+            schema.properties.getValue("id").schema shouldBe
+                ScalarSchema(
+                    type = SchemaType.STRING,
+                    name = "dev.akif.tapik.format.kotlinx.LibraryBookId"
                 )
-            )
-        schema.properties.getValue("metadata").schema shouldBe
-            MapSchema(
-                keys = ScalarSchema(SchemaType.STRING),
-                values = ScalarSchema(SchemaType.STRING)
-            )
-        schema.properties.getValue("author").schema.shouldBeInstanceOf<ObjectSchema>()
-        schema.properties.getValue("available").required shouldBe false
-        schema.properties.values.none(SchemaProperty::deprecated) shouldBe true
-    }
+            schema.properties.getValue("pages").schema shouldBe ScalarSchema(SchemaType.INTEGER, "int32")
+            schema.properties.getValue("rating").schema shouldBe
+                NullableSchema(ScalarSchema(SchemaType.NUMBER, "double"))
+            schema.properties.getValue("genres").schema shouldBe
+                ArraySchema(
+                    EnumSchema(
+                        values = listOf("FICTION", "HISTORY"),
+                        name = "dev.akif.tapik.format.kotlinx.Genre"
+                    )
+                )
+            schema.properties.getValue("metadata").schema shouldBe
+                MapSchema(
+                    keys = ScalarSchema(SchemaType.STRING),
+                    values = ScalarSchema(SchemaType.STRING)
+                )
+            schema.properties
+                .getValue("author")
+                .schema
+                .shouldBeInstanceOf<ObjectSchema>()
+            schema.properties.getValue("available").required shouldBe false
+            schema.properties.values.none(SchemaProperty::deprecated) shouldBe true
+        }
 
-    test("retain recursive objects as references") {
-        val schema = jsonFormat<Category>().schema.shouldBeInstanceOf<ObjectSchema>()
-        val children = schema.properties.getValue("children").schema.shouldBeInstanceOf<ArraySchema>()
+        test("retain recursive objects as references") {
+            val schema = jsonFormat<Category>().schema.shouldBeInstanceOf<ObjectSchema>()
+            val children =
+                schema.properties
+                    .getValue("children")
+                    .schema
+                    .shouldBeInstanceOf<ArraySchema>()
 
-        children.items shouldBe ReferenceSchema("dev.akif.tapik.format.kotlinx.Category")
-    }
-
-})
+            children.items shouldBe ReferenceSchema("dev.akif.tapik.format.kotlinx.Category")
+        }
+    })
 
 @Serializable
 private data class LibraryBook(

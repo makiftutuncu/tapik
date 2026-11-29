@@ -49,7 +49,11 @@ fun <Value : Any> jsonFormat(
 }
 
 @Suppress("UNCHECKED_CAST")
-private fun <Value : Any> createJsonFormat(format: ObjectMapper, type: KType, schema: Schema): ByteArrayFormat<Value> {
+private fun <Value : Any> createJsonFormat(
+    format: ObjectMapper,
+    type: KType,
+    schema: Schema
+): ByteArrayFormat<Value> {
     val jacksonType = format.typeFactory.constructType(type.javaType)
     return Format(
         codec =

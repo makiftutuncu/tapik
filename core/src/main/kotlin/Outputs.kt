@@ -81,17 +81,15 @@ data object DefaultOutput : Outputs {
  * @param body required response body.
  * @return an output for this status and body.
  */
-infix fun <Value : Any> Status.with(
-    body: Body<Value>
-): Output<ExactStatus, Bodies1<Body<Value>>, Headers0> = ExactStatus(this) with body
+infix fun <Value : Any> Status.with(body: Body<Value>): Output<ExactStatus, Bodies1<Body<Value>>, Headers0> =
+    ExactStatus(this) with body
 
 /** Combines this exact status with an explicitly absent body.
  *
  * @param noBody marker for a response without a body.
  * @return an output for this status without a body.
  */
-infix fun Status.with(noBody: NoBody): Output<ExactStatus, Bodies1<NoBody>, Headers0> =
-    ExactStatus(this) with noBody
+infix fun Status.with(noBody: NoBody): Output<ExactStatus, Bodies1<NoBody>, Headers0> = ExactStatus(this) with noBody
 
 /** Combines this exact status with alternative [bodies].
  *
@@ -101,25 +99,22 @@ infix fun Status.with(noBody: NoBody): Output<ExactStatus, Bodies1<NoBody>, Head
  * @return an output for this status and body group.
  * @throws IllegalArgumentException when typed body media types repeat or [noBody] is not last.
  */
-infix fun <B : Bodies> Status.with(bodies: B): Output<ExactStatus, B, Headers0> =
-    ExactStatus(this) with bodies
+infix fun <B : Bodies> Status.with(bodies: B): Output<ExactStatus, B, Headers0> = ExactStatus(this) with bodies
 
 /** Combines this status matcher with one required [body].
  *
  * @param body required response body.
  * @return an output for this matcher and body.
  */
-infix fun <M : StatusMatcher, Value : Any> M.with(
-    body: Body<Value>
-): Output<M, Bodies1<Body<Value>>, Headers0> = with(bodiesOf(body))
+infix fun <M : StatusMatcher, Value : Any> M.with(body: Body<Value>): Output<M, Bodies1<Body<Value>>, Headers0> =
+    with(bodiesOf(body))
 
 /** Combines this status matcher with an explicitly absent body.
  *
  * @param noBody marker for a response without a body.
  * @return an output for this matcher without a body.
  */
-infix fun <M : StatusMatcher> M.with(noBody: NoBody): Output<M, Bodies1<NoBody>, Headers0> =
-    with(Bodies1(noBody))
+infix fun <M : StatusMatcher> M.with(noBody: NoBody): Output<M, Bodies1<NoBody>, Headers0> = with(Bodies1(noBody))
 
 /** Combines this status matcher with alternative [bodies].
  *
@@ -142,20 +137,19 @@ infix fun <M : StatusMatcher, B : Bodies, H : NonEmptyTuple<Header<*, *>>> Outpu
     headers: H
 ): Output<M, B, H> = Output(matcher, bodies, validatedHeaders(headers), documentation)
 
-private fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs>
-    Endpoint<P, Q, H, I, *, Draft>.withOutputs(
-        outputs: O
-    ): Endpoint<P, Q, H, I, O, Draft> =
-        Endpoint(
-            method = method,
-            uri = uri,
-            headers = headers,
-            input = input,
-            outputs = outputs,
-            documentation = documentation,
-            tags = tags,
-            state = state
-        )
+private fun <P : Paths, Q : Queries, H : Headers, I : Input, O : Outputs> Endpoint<P, Q, H, I, *, Draft>.withOutputs(
+    outputs: O
+): Endpoint<P, Q, H, I, O, Draft> =
+    Endpoint(
+        method = method,
+        uri = uri,
+        headers = headers,
+        input = input,
+        outputs = outputs,
+        documentation = documentation,
+        tags = tags,
+        state = state
+    )
 
 private fun Outputs.requireUnambiguous(output: Output<*, *, *>) {
     val existing = values.filterIsInstance<Output<*, *, *>>()
@@ -194,10 +188,15 @@ private fun StatusMatcher.validationDescription(): String =
  * @param output first explicit response alternative.
  * @return this endpoint with the explicit output.
  */
-fun <P : Paths, Q : Queries, H : Headers, I : Input, OutputType : Output<*, *, *>>
-    Endpoint<P, Q, H, I, DefaultOutput, Draft>.output(
-        output: OutputType
-    ): Endpoint<P, Q, H, I, Outputs1<OutputType>, Draft> = withOutputs(Outputs1(output))
+fun <
+    P : Paths,
+    Q : Queries,
+    H : Headers,
+    I : Input,
+    OutputType : Output<*, *, *>
+> Endpoint<P, Q, H, I, DefaultOutput, Draft>.output(
+    output: OutputType
+): Endpoint<P, Q, H, I, Outputs1<OutputType>, Draft> = withOutputs(Outputs1(output))
 
 /**
  * Appends a second explicit [output] after the first.
@@ -207,13 +206,19 @@ fun <P : Paths, Q : Queries, H : Headers, I : Input, OutputType : Output<*, *, *
  * @throws IllegalArgumentException when [output]'s matcher overlaps an existing matcher or throws during validation.
  */
 @JvmName("endpointWithOneOutputOutput")
-fun <P : Paths, Q : Queries, H : Headers, I : Input, Output1 : Output<*, *, *>, OutputType : Output<*, *, *>>
-    Endpoint<P, Q, H, I, Outputs1<Output1>, Draft>.output(
-        output: OutputType
-    ): Endpoint<P, Q, H, I, Outputs2<Output1, OutputType>, Draft> {
-        outputs.requireUnambiguous(output)
-        return withOutputs(Outputs2(outputs._1, output))
-    }
+fun <
+    P : Paths,
+    Q : Queries,
+    H : Headers,
+    I : Input,
+    Output1 : Output<*, *, *>,
+    OutputType : Output<*, *, *>
+> Endpoint<P, Q, H, I, Outputs1<Output1>, Draft>.output(
+    output: OutputType
+): Endpoint<P, Q, H, I, Outputs2<Output1, OutputType>, Draft> {
+    outputs.requireUnambiguous(output)
+    return withOutputs(Outputs2(outputs._1, output))
+}
 
 /**
  * Appends a third explicit [output] after the existing alternatives.

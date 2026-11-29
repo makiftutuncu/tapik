@@ -97,9 +97,10 @@ internal fun restClientApiModel(
 ): RestClientApiModel {
     val api = compiled.value
     val apiSimpleName = api.javaClass.simpleName
-    val apiType = requireNotNull(api.javaClass.canonicalName) {
-        "Spring RestClient generation requires a canonical API type for '${api.apiId}'"
-    }
+    val apiType =
+        requireNotNull(api.javaClass.canonicalName) {
+            "Spring RestClient generation requires a canonical API type for '${api.apiId}'"
+        }
     val apiProperty = apiSimpleName.lowerCamel("api") + "Api"
     val methodNames = mutableSetOf<String>()
     val endpointTypes = endpointTypeNames(compiled)
@@ -139,7 +140,9 @@ private fun CompiledEndpoint.toModel(
             val remaining = path is RemainingPath
             val pathType =
                 if (remaining) {
-                    require((compiledPathType.classifier as? KotlinClassClassifier)?.name == "dev.akif.tapik.RemainingPath") {
+                    require(
+                        (compiledPathType.classifier as? KotlinClassClassifier)?.name == "dev.akif.tapik.RemainingPath"
+                    ) {
                         "${value.id} remaining path '${path.name}' does not match its compiled type"
                     }
                     "kotlin.collections.List<kotlin.String>"
@@ -238,14 +241,34 @@ private fun CompiledEndpoint.toModel(
     val requiredParameters =
         buildList {
             addAll(paths.map(Pair<RestClientUriParameter, RestClientParameter>::second))
-            addAll(queries.map(Pair<RestClientUriParameter, RestClientParameter>::second).filter { it.defaultExpression == null })
-            addAll(headers.mapNotNull(Pair<RestClientHeader, RestClientParameter?>::second).filter { it.defaultExpression == null })
+            addAll(
+                queries.map(Pair<RestClientUriParameter, RestClientParameter>::second).filter {
+                    it.defaultExpression ==
+                        null
+                }
+            )
+            addAll(
+                headers.mapNotNull(Pair<RestClientHeader, RestClientParameter?>::second).filter {
+                    it.defaultExpression ==
+                        null
+                }
+            )
             body?.takeIf { !it.optional }?.let { add(RestClientParameter(it.parameterName, it.parameterType)) }
         }
     val optionalParameters =
         buildList {
-            addAll(queries.map(Pair<RestClientUriParameter, RestClientParameter>::second).filter { it.defaultExpression != null })
-            addAll(headers.mapNotNull(Pair<RestClientHeader, RestClientParameter?>::second).filter { it.defaultExpression != null })
+            addAll(
+                queries.map(Pair<RestClientUriParameter, RestClientParameter>::second).filter {
+                    it.defaultExpression !=
+                        null
+                }
+            )
+            addAll(
+                headers.mapNotNull(Pair<RestClientHeader, RestClientParameter?>::second).filter {
+                    it.defaultExpression !=
+                        null
+                }
+            )
             body?.takeIf(RestClientRequestBodyModel::optional)?.let {
                 add(RestClientParameter(it.parameterName, "${it.parameterType}?", "null"))
             }
@@ -263,7 +286,14 @@ private fun CompiledEndpoint.toModel(
         headers = headers.map(Pair<RestClientHeader, RestClientParameter?>::first),
         body = body,
         parameters = requiredParameters + optionalParameters,
-        outputs = outputs(type.argument(4, value.id), value.outputs, endpointAccess, value.id, typeNames.responseVariants)
+        outputs =
+            outputs(
+                type.argument(4, value.id),
+                value.outputs,
+                endpointAccess,
+                value.id,
+                typeNames.responseVariants
+            )
     )
 }
 
@@ -284,8 +314,11 @@ private fun outputs(
         "$endpointId compiled output types do not match its runtime outputs"
     }
     return outputs.values.mapIndexed { index, alternative ->
-        val output = alternative as? Output<*, *, *>
-            ?: throw IllegalArgumentException("$endpointId has unsupported output '${alternative::class.simpleName}'")
+        val output =
+            alternative as? Output<*, *, *>
+                ?: throw IllegalArgumentException(
+                    "$endpointId has unsupported output '${alternative::class.simpleName}'"
+                )
         val outputAccess =
             if (compiledTypes.isEmpty()) {
                 "($endpointAccess.outputs.values[$index] as dev.akif.tapik.Output<*, *, *>)"
@@ -293,14 +326,25 @@ private fun outputs(
                 "$endpointAccess.outputs._${index + 1}"
             }
         val outputType = compiledTypes.getOrNull(index)
-        val bodyTypes = outputType?.argument(1, "$endpointId output ${index + 1}")?.tupleElements("$endpointId output bodies")
-        val headerTypes = outputType?.argument(2, "$endpointId output ${index + 1}")?.tupleElements("$endpointId output headers")
+        val bodyTypes =
+            outputType
+                ?.argument(
+                    1,
+                    "$endpointId output ${index + 1}"
+                )?.tupleElements("$endpointId output bodies")
+        val headerTypes =
+            outputType
+                ?.argument(
+                    2,
+                    "$endpointId output ${index + 1}"
+                )?.tupleElements("$endpointId output headers")
         val bodies =
             output.bodies.values.mapIndexedNotNull { bodyIndex, body ->
                 if (body !is Body<*>) return@mapIndexedNotNull null
-                val bodyType = requireNotNull(bodyTypes?.getOrNull(bodyIndex)) {
-                    "$endpointId output ${index + 1} is missing its compiled body type"
-                }
+                val bodyType =
+                    requireNotNull(bodyTypes?.getOrNull(bodyIndex)) {
+                        "$endpointId output ${index + 1} is missing its compiled body type"
+                    }
                 RestClientOutputBody(
                     type =
                         bodyType
@@ -318,9 +362,10 @@ private fun outputs(
         val headers = mutableListOf<RestClientOutputHeader>()
         val fixedHeaders = mutableListOf<RestClientFixedOutputHeader>()
         output.headers.values.forEachIndexed { headerIndex, header ->
-            val headerType = requireNotNull(headerTypes?.getOrNull(headerIndex)) {
-                "$endpointId output ${index + 1} is missing its compiled header type"
-            }
+            val headerType =
+                requireNotNull(headerTypes?.getOrNull(headerIndex)) {
+                    "$endpointId output ${index + 1} is missing its compiled header type"
+                }
             val definitionAccess = "$outputAccess.headers._${headerIndex + 1}"
             if (header.presence is Fixed<*>) {
                 fixedHeaders += RestClientFixedOutputHeader(header.name, definitionAccess)
@@ -331,13 +376,14 @@ private fun outputs(
                         .toKotlinSourceType("$endpointId output header '${header.name}'")
                 val renderedType =
                     if (header.presence === Optional || header.presence is Default<*>) rawType.asNullable() else rawType
-                headers += RestClientOutputHeader(
-                    name = uniqueKotlinName(header.name.lowerCamel("header${headerIndex + 1}"), usedHeaderNames),
-                    wireName = header.name,
-                    type = renderedType,
-                    definitionAccess = definitionAccess,
-                    presence = header.presence
-                )
+                headers +=
+                    RestClientOutputHeader(
+                        name = uniqueKotlinName(header.name.lowerCamel("header${headerIndex + 1}"), usedHeaderNames),
+                        wireName = header.name,
+                        type = renderedType,
+                        definitionAccess = definitionAccess,
+                        presence = header.presence
+                    )
             }
         }
         RestClientOutput(

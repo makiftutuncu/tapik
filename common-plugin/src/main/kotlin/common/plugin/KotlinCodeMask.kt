@@ -65,5 +65,4 @@ private fun String.quotedEnd(
     return index
 }
 
-internal fun BooleanArray.containsOnlyCode(range: IntRange): Boolean =
-    range.all { index -> this[index] }
+internal fun BooleanArray.containsOnlyCode(range: IntRange): Boolean = range.all { index -> this[index] }

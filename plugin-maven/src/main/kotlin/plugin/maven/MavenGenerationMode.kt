@@ -4,7 +4,9 @@ import org.apache.maven.plugin.MojoExecution
 import java.nio.file.Files
 import java.nio.file.Path
 
-internal enum class MavenGenerationMode(val compileGeneratedSources: Boolean) {
+internal enum class MavenGenerationMode(
+    val compileGeneratedSources: Boolean
+) {
     COMPILED_API_DEPENDENCY(false),
     SAME_MODULE(true),
     DIRECT(true);

@@ -15,20 +15,19 @@ class OpenApiComponents(
     operator fun component1(): Map<String, OpenApiSchema> = schemas
 
     /** Returns a copy, snapshotting structural collection inputs. */
-    fun copy(
-        schemas: Map<String, OpenApiSchema> = this.schemas
-    ): OpenApiComponents = OpenApiComponents(schemas)
+    fun copy(schemas: Map<String, OpenApiSchema> = this.schemas): OpenApiComponents = OpenApiComponents(schemas)
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is OpenApiComponents &&
-                schemas == other.schemas)
+            (
+                other is OpenApiComponents &&
+                    schemas == other.schemas
+            )
 
     /** Returns a hash code consistent with [equals]. */
     override fun hashCode(): Int = schemas.hashCode()
 
     /** Returns a string representation of this value. */
-    override fun toString(): String =
-        "OpenApiComponents(schemas=$schemas)"
+    override fun toString(): String = "OpenApiComponents(schemas=$schemas)"
 }

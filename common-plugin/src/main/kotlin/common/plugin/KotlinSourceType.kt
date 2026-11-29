@@ -21,8 +21,7 @@ data class KotlinSourceType(
      * @param name fully qualified Kotlin class name.
      * @return `true` when the expanded type refers to this class.
      */
-    fun expandsTo(name: String): Boolean =
-        (expandedType.classifier as? KotlinClassClassifier)?.name == name
+    fun expandsTo(name: String): Boolean = (expandedType.classifier as? KotlinClassClassifier)?.name == name
 
     /** Returns the nullable source form of this type without losing its expanded identity. */
     fun asNullable(): KotlinSourceType =

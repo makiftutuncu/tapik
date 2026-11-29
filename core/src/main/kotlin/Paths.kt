@@ -111,8 +111,7 @@ data class PathVariable<Value : Any>(
             format: StringFormat<Value>,
             description: String? = null,
             deprecated: Boolean = false
-        ): PathVariable<Value> =
-            PathVariable(name, format, ParameterDocumentation(description, deprecated))
+        ): PathVariable<Value> = PathVariable(name, format, ParameterDocumentation(description, deprecated))
 
         /**
          * Builds a required path variable for enum [Value] using exact constant names.
@@ -125,23 +124,41 @@ data class PathVariable<Value : Any>(
             invoke(name, format.enumValue())
 
         override fun boolean(name: String): PathVariable<Boolean> = invoke(name, format.boolean)
+
         override fun byte(name: String): PathVariable<Byte> = invoke(name, format.byte)
+
         override fun short(name: String): PathVariable<Short> = invoke(name, format.short)
+
         override fun int(name: String): PathVariable<Int> = invoke(name, format.int)
+
         override fun long(name: String): PathVariable<Long> = invoke(name, format.long)
+
         override fun float(name: String): PathVariable<Float> = invoke(name, format.float)
+
         override fun double(name: String): PathVariable<Double> = invoke(name, format.double)
+
         override fun bigInteger(name: String): PathVariable<BigInteger> = invoke(name, format.bigInteger)
+
         override fun bigDecimal(name: String): PathVariable<BigDecimal> = invoke(name, format.bigDecimal)
+
         override fun string(name: String): PathVariable<String> = invoke(name, format.string)
+
         override fun uuid(name: String): PathVariable<UUID> = invoke(name, format.uuid)
+
         override fun localDate(name: String): PathVariable<LocalDate> = invoke(name, format.localDate)
+
         override fun localTime(name: String): PathVariable<LocalTime> = invoke(name, format.localTime)
+
         override fun localDateTime(name: String): PathVariable<LocalDateTime> = invoke(name, format.localDateTime)
+
         override fun offsetTime(name: String): PathVariable<OffsetTime> = invoke(name, format.offsetTime)
+
         override fun offsetDateTime(name: String): PathVariable<OffsetDateTime> = invoke(name, format.offsetDateTime)
+
         override fun instant(name: String): PathVariable<Instant> = invoke(name, format.instant)
+
         override fun duration(name: String): PathVariable<Duration> = invoke(name, format.duration)
+
         override fun period(name: String): PathVariable<Period> = invoke(name, format.period)
 
         /**
@@ -409,31 +426,53 @@ operator fun <Value1 : Any, Value2 : Any, Value3 : Any> Uri<Paths3<Value1, Value
 
 /** Appends an already-encoded [fragment] after four ordinary path variables. */
 @JvmName("uriWithFourPathsDivFragment")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any>
-    Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0>.div(
-        fragment: String
-    ): Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0> = appendFragment(fragment)
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any
+> Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0>.div(
+    fragment: String
+): Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0> = appendFragment(fragment)
 
 /** Appends an already-encoded [fragment] after five ordinary path variables. */
 @JvmName("uriWithFivePathsDivFragment")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value5 : Any>
-    Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0>.div(
-        fragment: String
-    ): Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0> = appendFragment(fragment)
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value5 : Any
+> Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0>.div(
+    fragment: String
+): Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0> = appendFragment(fragment)
 
 /** Appends an already-encoded [fragment] after six ordinary path variables. */
 @JvmName("uriWithSixPathsDivFragment")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value5 : Any, Value6 : Any>
-    Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0>.div(
-        fragment: String
-    ): Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0> = appendFragment(fragment)
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value5 : Any,
+    Value6 : Any
+> Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0>.div(
+    fragment: String
+): Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0> = appendFragment(fragment)
 
 /** Appends an already-encoded [fragment] after seven ordinary path variables. */
 @JvmName("uriWithSevenPathsDivFragment")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value5 : Any, Value6 : Any, Value7 : Any>
-    Uri<Paths7<Value1, Value2, Value3, Value4, Value5, Value6, Value7>, Queries0>.div(
-        fragment: String
-    ): Uri<Paths7<Value1, Value2, Value3, Value4, Value5, Value6, Value7>, Queries0> = appendFragment(fragment)
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value5 : Any,
+    Value6 : Any,
+    Value7 : Any
+> Uri<Paths7<Value1, Value2, Value3, Value4, Value5, Value6, Value7>, Queries0>.div(
+    fragment: String
+): Uri<Paths7<Value1, Value2, Value3, Value4, Value5, Value6, Value7>, Queries0> = appendFragment(fragment)
 
 /** Appends an already-encoded [fragment] after eight ordinary path variables. */
 @JvmName("uriWithEightPathsDivFragment")
@@ -467,9 +506,8 @@ private fun <P : Paths> Uri<*, Queries0>.append(
 
 /** Appends the first path [variable]. */
 @JvmName("uriWithNoPathsDivPathVariable")
-operator fun <Value : Any> Uri<Paths0, Queries0>.div(
-    variable: PathVariable<Value>
-): Uri<Paths1<Value>, Queries0> = append(variable, Paths1(variable))
+operator fun <Value : Any> Uri<Paths0, Queries0>.div(variable: PathVariable<Value>): Uri<Paths1<Value>, Queries0> =
+    append(variable, Paths1(variable))
 
 /** Appends a second path [variable]. */
 @JvmName("uriWithOnePathDivPathVariable")
@@ -479,43 +517,58 @@ operator fun <Value1 : Any, Value : Any> Uri<Paths1<Value1>, Queries0>.div(
 
 /** Appends a third path [variable]. */
 @JvmName("uriWithTwoPathsDivPathVariable")
-operator fun <Value1 : Any, Value2 : Any, Value : Any>
-    Uri<Paths2<Value1, Value2>, Queries0>.div(
-        variable: PathVariable<Value>
-    ): Uri<Paths3<Value1, Value2, Value>, Queries0> =
-        append(variable, Paths3(paths._1, paths._2, variable))
+operator fun <Value1 : Any, Value2 : Any, Value : Any> Uri<Paths2<Value1, Value2>, Queries0>.div(
+    variable: PathVariable<Value>
+): Uri<Paths3<Value1, Value2, Value>, Queries0> = append(variable, Paths3(paths._1, paths._2, variable))
 
 /** Appends a fourth path [variable]. */
 @JvmName("uriWithThreePathsDivPathVariable")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value : Any>
-    Uri<Paths3<Value1, Value2, Value3>, Queries0>.div(
-        variable: PathVariable<Value>
-    ): Uri<Paths4<Value1, Value2, Value3, Value>, Queries0> =
-        append(variable, Paths4(paths._1, paths._2, paths._3, variable))
+operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value : Any> Uri<Paths3<Value1, Value2, Value3>, Queries0>.div(
+    variable: PathVariable<Value>
+): Uri<Paths4<Value1, Value2, Value3, Value>, Queries0> =
+    append(variable, Paths4(paths._1, paths._2, paths._3, variable))
 
 /** Appends a fifth path [variable]. */
 @JvmName("uriWithFourPathsDivPathVariable")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value : Any>
-    Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0>.div(
-        variable: PathVariable<Value>
-    ): Uri<Paths5<Value1, Value2, Value3, Value4, Value>, Queries0> =
-        append(variable, Paths5(paths._1, paths._2, paths._3, paths._4, variable))
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value : Any
+> Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0>.div(
+    variable: PathVariable<Value>
+): Uri<Paths5<Value1, Value2, Value3, Value4, Value>, Queries0> =
+    append(variable, Paths5(paths._1, paths._2, paths._3, paths._4, variable))
 
 /** Appends a sixth path [variable]. */
 @JvmName("uriWithFivePathsDivPathVariable")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value5 : Any, Value : Any>
-    Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0>.div(
-        variable: PathVariable<Value>
-    ): Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value>, Queries0> =
-        append(variable, Paths6(paths._1, paths._2, paths._3, paths._4, paths._5, variable))
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value5 : Any,
+    Value : Any
+> Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0>.div(
+    variable: PathVariable<Value>
+): Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value>, Queries0> =
+    append(variable, Paths6(paths._1, paths._2, paths._3, paths._4, paths._5, variable))
 
 /** Appends a seventh path [variable]. */
 @JvmName("uriWithSixPathsDivPathVariable")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value5 : Any, Value6 : Any, Value : Any>
-    Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0>.div(
-        variable: PathVariable<Value>
-    ): Uri<Paths7<Value1, Value2, Value3, Value4, Value5, Value6, Value>, Queries0> =
-        append(variable, Paths7(paths._1, paths._2, paths._3, paths._4, paths._5, paths._6, variable))
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value5 : Any,
+    Value6 : Any,
+    Value : Any
+> Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0>.div(
+    variable: PathVariable<Value>
+): Uri<Paths7<Value1, Value2, Value3, Value4, Value5, Value6, Value>, Queries0> =
+    append(variable, Paths7(paths._1, paths._2, paths._3, paths._4, paths._5, paths._6, variable))
 
 /** Appends an eighth path [variable]. */
 @JvmName("uriWithSevenPathsDivPathVariable")
@@ -559,27 +612,42 @@ operator fun <Value1 : Any, Value2 : Any, Value3 : Any> Uri<Paths3<Value1, Value
 
 /** Appends a remaining path after four ordinary path variables. */
 @JvmName("uriWithFourPathsDivRemainingPath")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any>
-    Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0>.div(
-        variable: RemainingPath
-    ): Uri<RemainingPaths5<Value1, Value2, Value3, Value4>, Queries0> =
-        append(variable, RemainingPaths5(paths._1, paths._2, paths._3, paths._4, variable))
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any
+> Uri<Paths4<Value1, Value2, Value3, Value4>, Queries0>.div(
+    variable: RemainingPath
+): Uri<RemainingPaths5<Value1, Value2, Value3, Value4>, Queries0> =
+    append(variable, RemainingPaths5(paths._1, paths._2, paths._3, paths._4, variable))
 
 /** Appends a remaining path after five ordinary path variables. */
 @JvmName("uriWithFivePathsDivRemainingPath")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value5 : Any>
-    Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0>.div(
-        variable: RemainingPath
-    ): Uri<RemainingPaths6<Value1, Value2, Value3, Value4, Value5>, Queries0> =
-        append(variable, RemainingPaths6(paths._1, paths._2, paths._3, paths._4, paths._5, variable))
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value5 : Any
+> Uri<Paths5<Value1, Value2, Value3, Value4, Value5>, Queries0>.div(
+    variable: RemainingPath
+): Uri<RemainingPaths6<Value1, Value2, Value3, Value4, Value5>, Queries0> =
+    append(variable, RemainingPaths6(paths._1, paths._2, paths._3, paths._4, paths._5, variable))
 
 /** Appends a remaining path after six ordinary path variables. */
 @JvmName("uriWithSixPathsDivRemainingPath")
-operator fun <Value1 : Any, Value2 : Any, Value3 : Any, Value4 : Any, Value5 : Any, Value6 : Any>
-    Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0>.div(
-        variable: RemainingPath
-    ): Uri<RemainingPaths7<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0> =
-        append(variable, RemainingPaths7(paths._1, paths._2, paths._3, paths._4, paths._5, paths._6, variable))
+operator fun <
+    Value1 : Any,
+    Value2 : Any,
+    Value3 : Any,
+    Value4 : Any,
+    Value5 : Any,
+    Value6 : Any
+> Uri<Paths6<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0>.div(
+    variable: RemainingPath
+): Uri<RemainingPaths7<Value1, Value2, Value3, Value4, Value5, Value6>, Queries0> =
+    append(variable, RemainingPaths7(paths._1, paths._2, paths._3, paths._4, paths._5, paths._6, variable))
 
 /** Appends a remaining path after seven ordinary path variables. */
 @JvmName("uriWithSevenPathsDivRemainingPath")

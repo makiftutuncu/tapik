@@ -1,8 +1,8 @@
 package dev.akif.tapik.plugin.maven
 
-import dev.akif.tapik.common.plugin.ArtifactWriter
-import dev.akif.tapik.common.plugin.ArtifactKind
 import dev.akif.tapik.common.plugin.ApiSelection
+import dev.akif.tapik.common.plugin.ArtifactKind
+import dev.akif.tapik.common.plugin.ArtifactWriter
 import dev.akif.tapik.common.plugin.GenerationEngine
 import dev.akif.tapik.common.plugin.ScalarConfigurationValue
 import dev.akif.tapik.common.plugin.TargetConfiguration
@@ -47,7 +47,9 @@ internal class MavenGenerator {
                 sourcePaths =
                     result.artifacts
                         .filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
-                        .map { artifact -> outputDirectory.resolve(artifact.relativePath).toAbsolutePath().normalize() },
+                        .map { artifact ->
+                            outputDirectory.resolve(artifact.relativePath).toAbsolutePath().normalize()
+                        },
                 resourcePaths =
                     result.artifacts
                         .filter { artifact -> artifact.kind == ArtifactKind.RESOURCE }

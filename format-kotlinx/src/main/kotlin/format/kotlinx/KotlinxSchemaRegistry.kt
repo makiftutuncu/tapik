@@ -91,8 +91,7 @@ class KotlinxSchemaRegistry private constructor(
     inline fun <reified Value : Any> withSchemaProvider(provider: KotlinxSchemaProvider): KotlinxSchemaRegistry =
         withSchemaProvider(serializer<Value>(), provider)
 
-    internal fun schema(descriptor: SerialDescriptor): Schema? =
-        registry.schema(descriptor.schemaKey, descriptor)
+    internal fun schema(descriptor: SerialDescriptor): Schema? = registry.schema(descriptor.schemaKey, descriptor)
 
     /** Default Kotlin serialization schema registry. */
     companion object {

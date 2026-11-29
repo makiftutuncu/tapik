@@ -12,4 +12,9 @@ class TestApiRegistry : ApiRegistry {
 }
 
 internal val testApiClasspath: List<Path> =
-    listOf(Path.of(TestApiRegistry::class.java.protectionDomain.codeSource.location.toURI()))
+    listOf(
+        Path.of(
+            TestApiRegistry::class.java.protectionDomain.codeSource.location
+                .toURI()
+        )
+    )

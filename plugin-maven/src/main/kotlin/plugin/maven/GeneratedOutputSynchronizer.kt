@@ -44,10 +44,16 @@ internal object GeneratedOutputSynchronizer {
         }
 
         val pathsOwnedByOthers =
-            ownership.filterKeys { candidate -> candidate != owner }.values.flatten().toSet()
+            ownership
+                .filterKeys { candidate -> candidate != owner }
+                .values
+                .flatten()
+                .toSet()
         val unownedPaths =
             currentPaths.filter { path ->
-                path !in claimedPaths && path !in pathsOwnedByOthers && Files.exists(output.resolve(path), NOFOLLOW_LINKS)
+                path !in claimedPaths &&
+                    path !in pathsOwnedByOthers &&
+                    Files.exists(output.resolve(path), NOFOLLOW_LINKS)
             }
         check(unownedPaths.isEmpty()) {
             unownedPaths.joinToString(
@@ -113,12 +119,18 @@ internal object GeneratedOutputSynchronizer {
     }
 }
 
-private fun filesEqual(first: Path, second: Path): Boolean =
+private fun filesEqual(
+    first: Path,
+    second: Path
+): Boolean =
     Files.isRegularFile(first, NOFOLLOW_LINKS) &&
         Files.isRegularFile(second, NOFOLLOW_LINKS) &&
         Files.mismatch(first, second) == -1L
 
-private fun deleteEmptyParents(path: Path?, root: Path) {
+private fun deleteEmptyParents(
+    path: Path?,
+    root: Path
+) {
     var current = path
     while (current != null && current != root && current.isDirectory() && isEmpty(current)) {
         Files.delete(current)
@@ -128,7 +140,10 @@ private fun deleteEmptyParents(path: Path?, root: Path) {
 
 private fun isEmpty(directory: Path): Boolean = Files.list(directory).use { entries -> entries.findAny().isEmpty }
 
-private fun moveReplacing(source: Path, target: Path) {
+private fun moveReplacing(
+    source: Path,
+    target: Path
+) {
     try {
         Files.move(source, target, REPLACE_EXISTING, ATOMIC_MOVE)
     } catch (_: AtomicMoveNotSupportedException) {

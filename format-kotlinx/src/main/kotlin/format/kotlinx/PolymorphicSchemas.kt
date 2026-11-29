@@ -76,7 +76,9 @@ private fun KotlinxSchemaDeriver.requireObjectPolymorphism(descriptor: SerialDes
     }
     if (format.configuration.classDiscriminatorMode != ClassDiscriminatorMode.POLYMORPHIC) {
         throw SchemaDerivationException(
-            "Kotlin serialization polymorphism for '${schemaName(descriptor)}' requires ClassDiscriminatorMode.POLYMORPHIC"
+            "Kotlin serialization polymorphism for '${schemaName(
+                descriptor
+            )}' requires ClassDiscriminatorMode.POLYMORPHIC"
         )
     }
     if (format.configuration.namingStrategy != null) {
@@ -132,10 +134,11 @@ private fun KotlinxSchemaDeriver.deriveDiscriminatedAlternative(
             "Kotlin serialization polymorphic alternative '$serialName' must encode as an object"
         )
     }
-    val schema = derive(descriptor, activeSchemas) as? ObjectSchema
-        ?: throw SchemaDerivationException(
-            "Kotlin serialization polymorphic alternative '$serialName' must derive an object schema"
-        )
+    val schema =
+        derive(descriptor, activeSchemas) as? ObjectSchema
+            ?: throw SchemaDerivationException(
+                "Kotlin serialization polymorphic alternative '$serialName' must derive an object schema"
+            )
     if (discriminatorName in schema.properties) {
         throw SchemaDerivationException(
             "Kotlin serialization polymorphic alternative '$serialName' conflicts with discriminator '$discriminatorName'"

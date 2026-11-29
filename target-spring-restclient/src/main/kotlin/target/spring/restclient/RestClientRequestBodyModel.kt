@@ -42,7 +42,10 @@ internal fun restClientRequestBody(
     require(bodyTypes.size == input.bodies.values.size) {
         "$endpointId compiled input body types do not match its runtime bodies"
     }
-    val encoded = input.bodies.values.withIndex().filter { (_, alternative) -> alternative is Body<*> }
+    val encoded =
+        input.bodies.values
+            .withIndex()
+            .filter { (_, alternative) -> alternative is Body<*> }
     if (encoded.isEmpty()) return null
     val valueTypes =
         encoded.map { (index, _) ->

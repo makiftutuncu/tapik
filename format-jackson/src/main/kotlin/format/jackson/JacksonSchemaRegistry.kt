@@ -28,8 +28,10 @@ class JacksonSchemaRegistry private constructor(
      * @param schema caller-supplied schema.
      * @return a new registry with this registration.
      */
-    fun <Value : Any> withSchema(type: Class<Value>, schema: Schema): JacksonSchemaRegistry =
-        withSchemaProvider(type) { schema }
+    fun <Value : Any> withSchema(
+        type: Class<Value>,
+        schema: Schema
+    ): JacksonSchemaRegistry = withSchemaProvider(type) { schema }
 
     /**
      * Returns a registry that uses [schema] whenever [type] is encountered.
@@ -38,8 +40,10 @@ class JacksonSchemaRegistry private constructor(
      * @param schema caller-supplied schema.
      * @return a new registry with this registration.
      */
-    fun <Value : Any> withSchema(type: KClass<Value>, schema: Schema): JacksonSchemaRegistry =
-        withSchema(type.java, schema)
+    fun <Value : Any> withSchema(
+        type: KClass<Value>,
+        schema: Schema
+    ): JacksonSchemaRegistry = withSchema(type.java, schema)
 
     /**
      * Returns a registry that invokes [provider] whenever [type] is encountered.
@@ -87,7 +91,10 @@ class JacksonSchemaRegistry private constructor(
 
     internal fun schema(type: JavaType): Schema? = schema(type.rawClass, type)
 
-    internal fun schema(type: Class<*>, resolvedType: JavaType): Schema? = registry.schema(type, resolvedType)
+    internal fun schema(
+        type: Class<*>,
+        resolvedType: JavaType
+    ): Schema? = registry.schema(type, resolvedType)
 
     internal fun contains(type: JavaType): Boolean = registry.contains(type.rawClass)
 

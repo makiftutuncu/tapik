@@ -38,7 +38,12 @@ internal abstract class GradleGenerationWorkAction : WorkAction<GradleGeneration
                             includeApis = execution.includeApis,
                             excludeApis = execution.excludeApis
                         )
-                    val resultFile = parameters.resultDirectory.file(execution.resultFileName).get().asFile.toPath()
+                    val resultFile =
+                        parameters.resultDirectory
+                            .file(execution.resultFileName)
+                            .get()
+                            .asFile
+                            .toPath()
                     GradleGenerationResultCodec.write(resultFile, result)
                 } catch (failure: Exception) {
                     throw execution.failure(failure)
