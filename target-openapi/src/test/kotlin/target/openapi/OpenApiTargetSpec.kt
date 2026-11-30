@@ -18,7 +18,7 @@ class OpenApiTargetSpec :
                 OpenApiTarget.generate(
                     GenerationRequest(
                         apis = listOf(Books, Authors, Rentals, empty),
-                        configuration = targetConfigurationOf("version" to "0.6.0")
+                        configuration = targetConfigurationOf("version" to "1.2.3")
                     )
                 )
 
@@ -26,9 +26,9 @@ class OpenApiTargetSpec :
                 listOf("Books.openapi.yml", "Authors.openapi.yml", "Rentals.openapi.yml", "Empty.openapi.yml")
             result.artifacts.first().kind shouldBe ArtifactKind.DOCUMENTATION
             result.artifacts.first().mediaType shouldBe "application/yaml"
-            result.artifacts.first().content shouldBe OpenApi.from(Books, version = "0.6.0").toYaml()
-            result.artifacts[1].content shouldBe OpenApi.from(Authors, version = "0.6.0").toYaml()
-            result.artifacts[2].content shouldBe OpenApi.from(Rentals, version = "0.6.0").toYaml()
+            result.artifacts.first().content shouldBe OpenApi.from(Books, version = "1.2.3").toYaml()
+            result.artifacts[1].content shouldBe OpenApi.from(Authors, version = "1.2.3").toYaml()
+            result.artifacts[2].content shouldBe OpenApi.from(Rentals, version = "1.2.3").toYaml()
         }
 
         test("apply host-neutral OpenAPI target configuration") {

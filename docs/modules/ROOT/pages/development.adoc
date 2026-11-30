@@ -4,7 +4,7 @@
 tapik is built with Java 25, Kotlin 2.4.10, Maven, Gradle, and Kotest. The documentation toolchain additionally requires
 Node.js 20 or newer. Use the Maven Wrapper for the Maven reactor:
 
-[source,shell]
+[source,shell,subs="+attributes"]
 ----
 ./mvnw verify
 ----
@@ -16,20 +16,20 @@ The `plugin-gradle` build is intentionally standalone: Maven remains the release
 builds and publishes its plugin implementation and marker. It resolves tapik development artifacts only from an
 explicit repository, never implicitly from `mavenLocal()`. After staging matching Maven artifacts, run:
 
-[source,shell]
+[source,shell,subs="+attributes"]
 ----
 ./plugin-gradle/gradlew -p plugin-gradle check \
   -PtapikRepository=/absolute/path/to/staged-repository \
-  -PtapikVersion=0.6.0
+  -PtapikVersion={tapik-version}
 ----
 
 The same repository and version can run the source-backed example:
 
-[source,shell]
+[source,shell,subs="+attributes"]
 ----
 ./plugin-gradle/gradlew -p example-gradle clean check \
   -PtapikRepository=/absolute/path/to/staged-repository \
-  -PtapikVersion=0.6.0
+  -PtapikVersion={tapik-version}
 ----
 
 Run the complete standalone plugin suite and an external consumer from fresh, repository-local Maven and Gradle state
@@ -92,34 +92,29 @@ building. CI checks out complete tag history automatically.
 
 == Publishing a release
 
-For artifact packaging, the external-consumer rehearsal, signing, and Maven Central publication, follow the
-xref:releasing.adoc[release procedure]. The steps below cover documentation publication after the artifact release.
+Dispatch `Prepare release version` from `main` and enter the stable version to release. It updates project versions,
+checks the release candidate, runs the build, and opens a PR. Merging that PR starts GitHub Release creation, artifact
+publication, and documentation publication. After publishing succeeds, the workflow opens a PR for the next patch
+SNAPSHOT. See the xref:releasing.adoc[release procedure] for the full steps and recovery options.
 
-The `Publish release artifacts` GitHub Actions workflow runs from `main` in two manual stages. It publishes Maven
-artifacts first, waits for Central availability before publishing the Gradle plugin, and generates release notes. Publish
-the GitHub Release only after both stages succeed.
-
-The `Publish documentation` GitHub Actions workflow runs for a published,
-non-prerelease GitHub release, and it can be started manually with the latest stable release tag when its publication
-must be retried. It rejects an older, draft, or prerelease release so a retry cannot replace the latest API reference
-with mismatched output. In both cases it checks out that exact tag with complete tag history; pull requests and pushes
-to `main` only run the preview build.
+Pull requests and pushes to `main` run the documentation preview build. Release builds use the release tag and complete
+tag history.
 
 The release tag, root Maven version, and `docs/antora.yml` version must identify the same release. For example, tag
-`v0.6.0` requires Maven version `0.6.0` and Antora version `v0.6.0`. The workflow rejects a mismatch before building or
-publishing the site.
+`v{tapik-version}` requires Maven version `{tapik-version}` and Antora version `v{tapik-version}`. The workflow rejects
+a mismatch before building or publishing the site.
 
 The release build publishes the current guide and unified API reference at `/docs/` and `/docs/api/`. It also writes
-the same release to `/docs/v0.6.0/` and `/docs/v0.6.0/api/`, using the actual release version, so those explicit URLs
-remain available after a later release replaces the latest paths. Previously published versioned API references are
+the same release to `/docs/v{tapik-version}/` and `/docs/v{tapik-version}/api/`, using the actual release version, so
+those explicit URLs remain available after a later release replaces the latest paths. Previously published versioned API references are
 preserved during deployment.
 
 After the Maven site build has produced the unified API reference, the production documentation build can be rehearsed
 from a release checkout with:
 
-[source,shell]
+[source,shell,subs="+attributes"]
 ----
-TAPIK_RELEASE_TAG=v0.6.0 npm run docs:build
+TAPIK_RELEASE_TAG=v{tapik-version} npm run docs:build
 ----
 
 The command validates the three version identities, renders the tagged Antora history and explicit current version,

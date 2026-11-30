@@ -440,4 +440,5 @@ private fun expected(api: String): Any =
     Yaml().load(
         requireNotNull(MavenUsageSpec::class.java.getResource("/openapi/${api.lowercase()}.json"))
             .readText()
+            .replace("@TAPIK_VERSION@", checkNotNull(System.getProperty("tapik.project.version")))
     )

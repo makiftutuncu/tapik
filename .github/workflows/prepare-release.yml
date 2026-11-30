@@ -1,0 +1,121 @@
+name: Prepare release version
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Release version to use, for example 1.0.0
+        required: true
+        type: string
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prepare-release-${{ inputs.release_version }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Set the selected release version
+        id: version
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Enter a stable release version in x.y.z form, such as 1.0.0."
+            exit 1
+          fi
+          node scripts/set-version.mjs "$RELEASE_VERSION"
+          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "branch=release/version-$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Validate the release version
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: node site/scripts/validate-release-candidate.mjs "v${RELEASE_VERSION}"
+
+      - name: Create the version branch
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_BRANCH: ${{ steps.version.outputs.branch }}
+        run: |
+          if git ls-remote --exit-code --heads origin "$RELEASE_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$RELEASE_BRANCH"
+            git switch --detach FETCH_HEAD
+            current_version="$(node scripts/set-version.mjs --current-version)"
+            commit_subject="$(git log -1 --format=%s)"
+            if [[ "$current_version" != "$RELEASE_VERSION" || "$commit_subject" != "chore(release): prepare v${RELEASE_VERSION}" ]]; then
+              echo "Existing branch $RELEASE_BRANCH does not match the requested release version."
+              exit 1
+            fi
+          else
+            git switch -c "$RELEASE_BRANCH"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if git diff --cached --quiet; then
+              echo "The project is already at v${RELEASE_VERSION}; there is no version PR to create."
+              echo "Publish that current stable version to start the first next-SNAPSHOT PR."
+              exit 1
+            fi
+            git commit -m "chore(release): prepare v${RELEASE_VERSION}"
+            git push --set-upstream origin "$RELEASE_BRANCH"
+          fi
+
+      - name: Run the required build checks on the versioned tree
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BRANCH: ${{ steps.version.outputs.branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          commit_sha="$(git rev-parse HEAD)"
+          gh workflow run build.yml --repo "$REPOSITORY" --ref "$RELEASE_BRANCH"
+
+          run_id=""
+          for attempt in $(seq 1 60); do
+            run_id="$(gh run list --repo "$REPOSITORY" --workflow build.yml --branch "$RELEASE_BRANCH" \
+              --event workflow_dispatch --limit 20 --json databaseId,headSha \
+              --jq ".[] | select(.headSha == \"$commit_sha\") | .databaseId" | head -n 1)"
+            if [[ -n "$run_id" ]]; then break; fi
+            sleep 5
+          done
+          if [[ -z "$run_id" ]]; then
+            echo "Could not find the Build run for $commit_sha."
+            exit 1
+          fi
+
+          gh run watch "$run_id" --repo "$REPOSITORY" --exit-status
+
+      - name: Open the release-version PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_BRANCH: ${{ steps.version.outputs.branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          existing_pr="$(gh pr list --repo "$REPOSITORY" --base main --head "$RELEASE_BRANCH" --state open --json url --jq '.[0].url')"
+          if [[ -n "$existing_pr" ]]; then
+            echo "Release-version PR already exists: $existing_pr"
+          else
+            gh pr create --repo "$REPOSITORY" --base main --head "$RELEASE_BRANCH" \
+              --title "chore(release): prepare v${RELEASE_VERSION}" \
+              --body "Merging this version PR starts the release automatically. After artifact and documentation publishing succeed, automation opens a PR for the next patch SNAPSHOT."
+          fi

@@ -14,7 +14,7 @@ class ReleaseRehearsalSpec :
             val cache = Files.createTempDirectory("tapik-cache-test-")
             val repository = Files.createTempDirectory("tapik-repository-test-")
             listOf(
-                "dev/akif/tapik-core/0.6.0/core.jar",
+                "dev/akif/tapik-core/1.2.3/core.jar",
                 "org/example/library/1/library.jar",
                 "org/example/library/1/library.pom"
             ).forEach { name ->
@@ -34,7 +34,7 @@ class ReleaseRehearsalSpec :
             Files.writeString(
                 root.resolve("pom.xml"),
                 """
-                <project><groupId>dev.akif</groupId><artifactId>tapik-parent</artifactId><version>0.6.0</version>
+                <project><groupId>dev.akif</groupId><artifactId>tapik-parent</artifactId><version>1.2.3</version>
                 <modules><module>core</module></modules></project>
                 """.trimIndent()
             )

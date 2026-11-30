@@ -6,19 +6,21 @@ import io.kotest.matchers.string.shouldContain
 
 class TapikVersionCompatibilitySpec :
     FunSpec({
+        val tapikVersion = System.getProperty("tapik.project.version") ?: "1.2.3"
+
         test("accept an empty or aligned project tapik version set") {
-            TapikVersionCompatibility.requireCompatible("0.6.0", emptySet())
-            TapikVersionCompatibility.requireCompatible("0.6.0", setOf("0.6.0"))
+            TapikVersionCompatibility.requireCompatible(tapikVersion, emptySet())
+            TapikVersionCompatibility.requireCompatible(tapikVersion, setOf(tapikVersion))
         }
 
         test("reject project tapik versions different from the Maven plugin") {
             val error =
                 shouldThrow<IllegalArgumentException> {
-                    TapikVersionCompatibility.requireCompatible("0.6.0", setOf("0.5.0", "0.6.0"))
+                    TapikVersionCompatibility.requireCompatible(tapikVersion, setOf("0.5.0", tapikVersion))
                 }
 
-            error.message shouldContain "Maven plugin uses 0.6.0"
-            error.message shouldContain "project dependencies use 0.5.0, 0.6.0"
+            error.message shouldContain "Maven plugin uses $tapikVersion"
+            error.message shouldContain "project dependencies use 0.5.0, $tapikVersion"
             error.message shouldContain "Align all dev.akif:tapik-* dependencies"
         }
     })

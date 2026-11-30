@@ -1,0 +1,207 @@
+name: Release pipeline
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-pipeline-${{ github.event.release.tag_name || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  select-release:
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(release): prepare v'))
+    runs-on: ubuntu-latest
+    outputs:
+      release_version: ${{ steps.version.outputs.release_version }}
+      release_tag: ${{ steps.version.outputs.release_tag }}
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.release.tag_name || github.sha }}
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Validate the selected release version
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          version="$(node scripts/set-version.mjs --current-version)"
+          if [[ "$version" == *-SNAPSHOT ]]; then
+            echo "main must contain the selected stable release version, found $version."
+            exit 1
+          fi
+          tag="v${version}"
+
+          if [[ "$EVENT_NAME" == "release" && "$EVENT_TAG" != "$tag" ]]; then
+            echo "GitHub release $EVENT_TAG does not match the project version $version."
+            exit 1
+          fi
+          if [[ "$EVENT_NAME" == "push" && "$COMMIT_MESSAGE" != "chore(release): prepare $tag"* ]]; then
+            echo "The main push is not a tapik release-version commit."
+            exit 1
+          fi
+
+          node site/scripts/validate-release-candidate.mjs "$tag"
+          echo "release_version=$version" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$tag" >> "$GITHUB_OUTPUT"
+
+  create-github-release:
+    needs: select-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the release commit and tags
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.release.tag_name || github.sha }}
+
+      - name: Create the GitHub Release after the version PR merge
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.select-release.outputs.release_tag }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$REPOSITORY" >/dev/null 2>&1; then
+            tag_commit="$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}" 2>/dev/null || true)"
+            if [[ "$tag_commit" == "$RELEASE_SHA" ]]; then
+              echo "GitHub release $RELEASE_TAG already exists at $RELEASE_SHA."
+              exit 0
+            fi
+            echo "GitHub release $RELEASE_TAG already exists at a different commit."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" --repo "$REPOSITORY" --target "$RELEASE_SHA" \
+            --title "$RELEASE_TAG" --generate-notes
+
+      - name: Confirm the published GitHub Release
+        if: github.event_name == 'release'
+        run: echo "Using the already published release ${{ needs.select-release.outputs.release_tag }}."
+
+  publish-artifacts:
+    needs: [select-release, create-github-release]
+    uses: ./.github/workflows/publish-release.yml
+    with:
+      release_tag: ${{ needs.select-release.outputs.release_tag }}
+    secrets: inherit
+
+  publish-documentation:
+    needs: [select-release, create-github-release]
+    uses: ./.github/workflows/publish-documentation.yml
+    with:
+      release_tag: ${{ needs.select-release.outputs.release_tag }}
+    secrets: inherit
+
+  prepare-next-snapshot:
+    needs: [select-release, publish-artifacts, publish-documentation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Set the next patch SNAPSHOT
+        id: version
+        env:
+          RELEASE_VERSION: ${{ needs.select-release.outputs.release_version }}
+        run: |
+          current_version="$(node scripts/set-version.mjs --current-version)"
+          if [[ "$current_version" != "$RELEASE_VERSION" ]]; then
+            echo "main is at $current_version, not the just-published $RELEASE_VERSION."
+            echo "Refusing to create a snapshot PR from a different release state."
+            exit 1
+          fi
+          next_version="$(node scripts/set-version.mjs --next-snapshot "$RELEASE_VERSION")"
+          node scripts/set-version.mjs "$next_version"
+          echo "version=$next_version" >> "$GITHUB_OUTPUT"
+          echo "branch=snapshot/after-v${RELEASE_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Push the snapshot branch
+        env:
+          SNAPSHOT_VERSION: ${{ steps.version.outputs.version }}
+          SNAPSHOT_BRANCH: ${{ steps.version.outputs.branch }}
+        run: |
+          if git ls-remote --exit-code --heads origin "$SNAPSHOT_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$SNAPSHOT_BRANCH"
+            git switch --detach FETCH_HEAD
+            current_version="$(node scripts/set-version.mjs --current-version)"
+            commit_subject="$(git log -1 --format=%s)"
+            if [[ "$current_version" != "$SNAPSHOT_VERSION" || "$commit_subject" != "chore(release): prepare snapshot ${SNAPSHOT_VERSION}" ]]; then
+              echo "Existing branch $SNAPSHOT_BRANCH does not match the expected snapshot."
+              exit 1
+            fi
+          else
+            git switch -c "$SNAPSHOT_BRANCH"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(release): prepare snapshot ${SNAPSHOT_VERSION}"
+            git push --set-upstream origin "$SNAPSHOT_BRANCH"
+          fi
+
+      - name: Run the required build checks on the snapshot tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAPSHOT_BRANCH: ${{ steps.version.outputs.branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          commit_sha="$(git rev-parse HEAD)"
+          gh workflow run build.yml --repo "$REPOSITORY" --ref "$SNAPSHOT_BRANCH"
+
+          run_id=""
+          for attempt in $(seq 1 60); do
+            run_id="$(gh run list --repo "$REPOSITORY" --workflow build.yml --branch "$SNAPSHOT_BRANCH" \
+              --event workflow_dispatch --limit 20 --json databaseId,headSha \
+              --jq ".[] | select(.headSha == \"$commit_sha\") | .databaseId" | head -n 1)"
+            if [[ -n "$run_id" ]]; then break; fi
+            sleep 5
+          done
+          if [[ -z "$run_id" ]]; then
+            echo "Could not find the Build run for $commit_sha."
+            exit 1
+          fi
+
+          gh run watch "$run_id" --repo "$REPOSITORY" --exit-status
+
+      - name: Open the next-snapshot PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAPSHOT_VERSION: ${{ steps.version.outputs.version }}
+          SNAPSHOT_BRANCH: ${{ steps.version.outputs.branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          existing_pr="$(gh pr list --repo "$REPOSITORY" --base main --head "$SNAPSHOT_BRANCH" --state open --json url --jq '.[0].url')"
+          if [[ -n "$existing_pr" ]]; then
+            echo "Next-snapshot PR already exists: $existing_pr"
+          else
+            gh pr create --repo "$REPOSITORY" --base main --head "$SNAPSHOT_BRANCH" \
+              --title "chore(release): prepare snapshot ${SNAPSHOT_VERSION}" \
+              --body "The release published successfully. Merge this PR to return main to the next patch SNAPSHOT."
+          fi

@@ -117,7 +117,7 @@ class GenerateMojoSpec :
                         outputDirectory = output,
                         executionId = "direct-test",
                         parentClassLoader = withoutRegistries,
-                        pluginVersion = "0.6.0",
+                        pluginVersion = System.getProperty("tapik.project.version") ?: "1.2.3",
                         projectTapikVersions = emptySet(),
                         mode = MavenGenerationMode.DIRECT
                     )
@@ -173,7 +173,12 @@ private class GenerateMojoFixture(
             inject(
                 "mojoExecution",
                 MojoExecution(
-                    MojoDescriptor().apply { pluginDescriptor = PluginDescriptor().apply { version = "0.6.0" } },
+                    MojoDescriptor().apply {
+                        pluginDescriptor =
+                            PluginDescriptor().apply {
+                                version = System.getProperty("tapik.project.version") ?: "1.2.3"
+                            }
+                    },
                     "lifecycle-test",
                     source
                 ).apply { lifecyclePhase = phase }

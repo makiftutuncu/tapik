@@ -15,6 +15,9 @@ import java.nio.file.Files
 
 class MavenGeneratorSpec :
     FunSpec({
+        val tapikVersion = System.getProperty("tapik.project.version") ?: "1.2.3"
+        val apiVersion = "1.2.3"
+
         test("generate OpenAPI from every registered project API") {
             val output = Files.createTempDirectory("tapik-maven-").apply { toFile().deleteOnExit() }
 
@@ -22,12 +25,12 @@ class MavenGeneratorSpec :
                 MavenGenerator().generate(
                     classpath = testApiClasspath,
                     targetId = "openapi",
-                    targetConfiguration = mapOf("version" to "0.6.0"),
+                    targetConfiguration = mapOf("version" to apiVersion),
                     outputDirectory = output,
                     executionId = "openapi",
                     parentClassLoader = MavenGeneratorSpec::class.java.classLoader,
-                    pluginVersion = "0.6.0",
-                    projectTapikVersions = setOf("0.6.0")
+                    pluginVersion = tapikVersion,
+                    projectTapikVersions = setOf(tapikVersion)
                 )
 
             generation.containsSources shouldBe false
@@ -37,9 +40,12 @@ class MavenGeneratorSpec :
                     output.resolve("Books.openapi.yml"),
                     output.resolve("Rentals.openapi.yml")
                 )
-            Files.readString(generation.written[0]) shouldBe OpenApi.from(Authors, version = "0.6.0").toYaml()
-            Files.readString(generation.written[1]) shouldBe OpenApi.from(Books, version = "0.6.0").toYaml()
-            Files.readString(generation.written[2]) shouldBe OpenApi.from(Rentals, version = "0.6.0").toYaml()
+            Files.readString(generation.written[0]) shouldBe
+                OpenApi.from(Authors, version = apiVersion).toYaml()
+            Files.readString(generation.written[1]) shouldBe
+                OpenApi.from(Books, version = apiVersion).toYaml()
+            Files.readString(generation.written[2]) shouldBe
+                OpenApi.from(Rentals, version = apiVersion).toYaml()
         }
 
         test("apply API filters before generation") {
@@ -49,14 +55,14 @@ class MavenGeneratorSpec :
                 MavenGenerator().generate(
                     classpath = testApiClasspath,
                     targetId = "openapi",
-                    targetConfiguration = mapOf("version" to "0.6.0"),
+                    targetConfiguration = mapOf("version" to apiVersion),
                     includeApis = setOf("Authors", "Rentals"),
                     excludeApis = setOf("Rentals"),
                     outputDirectory = output,
                     executionId = "openapi-filtered",
                     parentClassLoader = MavenGeneratorSpec::class.java.classLoader,
-                    pluginVersion = "0.6.0",
-                    projectTapikVersions = setOf("0.6.0")
+                    pluginVersion = tapikVersion,
+                    projectTapikVersions = setOf(tapikVersion)
                 )
 
             generation.written shouldContainExactly listOf(output.resolve("Authors.openapi.yml"))
@@ -73,8 +79,8 @@ class MavenGeneratorSpec :
                     outputDirectory = output,
                     executionId = "webmvc",
                     parentClassLoader = MavenGeneratorSpec::class.java.classLoader,
-                    pluginVersion = "0.6.0",
-                    projectTapikVersions = setOf("0.6.0")
+                    pluginVersion = tapikVersion,
+                    projectTapikVersions = setOf(tapikVersion)
                 )
 
             generation.containsSources shouldBe true
@@ -118,23 +124,23 @@ class MavenGeneratorSpec :
                 classpath = testApiClasspath,
                 targetId = "openapi",
                 targetConfiguration =
-                    mapOf("version" to "0.6.0", "format" to "json", "output" to "old/{api}.json"),
+                    mapOf("version" to apiVersion, "format" to "json", "output" to "old/{api}.json"),
                 outputDirectory = output,
                 executionId = "documentation",
                 parentClassLoader = parentClassLoader,
-                pluginVersion = "0.6.0",
-                projectTapikVersions = setOf("0.6.0")
+                pluginVersion = tapikVersion,
+                projectTapikVersions = setOf(tapikVersion)
             )
             generator.generate(
                 classpath = testApiClasspath,
                 targetId = "openapi",
                 targetConfiguration =
-                    mapOf("version" to "0.6.0", "format" to "json", "output" to "new/{api}.json"),
+                    mapOf("version" to apiVersion, "format" to "json", "output" to "new/{api}.json"),
                 outputDirectory = output,
                 executionId = "documentation",
                 parentClassLoader = parentClassLoader,
-                pluginVersion = "0.6.0",
-                projectTapikVersions = setOf("0.6.0")
+                pluginVersion = tapikVersion,
+                projectTapikVersions = setOf(tapikVersion)
             )
 
             Files.exists(output.resolve("old/Books.json")) shouldBe false
@@ -153,7 +159,7 @@ class MavenGeneratorSpec :
                         outputDirectory = output,
                         executionId = "version-check",
                         parentClassLoader = MavenGeneratorSpec::class.java.classLoader,
-                        pluginVersion = "0.6.0",
+                        pluginVersion = tapikVersion,
                         projectTapikVersions = setOf("0.5.0")
                     )
                 }

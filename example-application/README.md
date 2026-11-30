@@ -19,7 +19,7 @@ The API module writes OpenAPI under `example-contract/target/generated/tapik/`. 
 To run the application after the build:
 
 ```shell
-java -jar example-application/target/tapik-example-application-0.6.0.jar
+java -jar example-application/target/tapik-example-application-*.jar
 ```
 
 Then request the books endpoint:

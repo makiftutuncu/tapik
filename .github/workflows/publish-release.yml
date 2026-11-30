@@ -1,12 +1,16 @@
 name: Publish release artifacts
 
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      release_tag:
+        description: Stable GitHub release tag to publish
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Stable Git tag already pushed to main, for example v0.6.0
+        description: Stable Git tag already pushed to main, for example v1.2.3
         required: true
         type: string
       stage:
@@ -26,7 +30,6 @@ concurrency:
 
 jobs:
   validate:
-    if: github.event_name != 'release' || github.event.release.prerelease == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -64,15 +67,15 @@ jobs:
           version="${RELEASE_TAG#v}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-          if [[ "$GITHUB_EVENT_NAME" == "release" || "${{ inputs.stage }}" == "maven-central" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_call" || "${{ inputs.stage }}" == "maven-central" ]]; then
             node site/scripts/check-maven-central.mjs --assert-absent "$version"
           fi
-          if [[ "$GITHUB_EVENT_NAME" == "release" || "${{ inputs.stage }}" == "maven-central" || "${{ inputs.stage }}" == "gradle-plugin" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_call" || "${{ inputs.stage }}" == "maven-central" || "${{ inputs.stage }}" == "gradle-plugin" ]]; then
             node site/scripts/check-maven-central.mjs --assert-gradle-plugin-absent "$version"
           fi
 
   publish-maven-central:
-    if: github.event_name == 'release' || inputs.stage == 'maven-central'
+    if: github.event_name == 'workflow_call' || inputs.stage == 'maven-central'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -138,7 +141,7 @@ jobs:
   publish-gradle-plugin:
     if: >-
       !cancelled() && needs.validate.result == 'success' &&
-      ((github.event_name == 'release' && needs.publish-maven-central.result == 'success') ||
+      ((github.event_name == 'workflow_call' && needs.publish-maven-central.result == 'success') ||
       (github.event_name == 'workflow_dispatch' && inputs.stage == 'gradle-plugin'))
     needs:
       - validate

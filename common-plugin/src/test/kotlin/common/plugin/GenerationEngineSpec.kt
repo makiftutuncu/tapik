@@ -12,7 +12,7 @@ class GenerationEngineSpec :
             val authors = object : Api("Authors") {}
             val books = object : Api("Books") {}
             val target = RecordingTarget()
-            val configuration = targetConfigurationOf("version" to "0.6.0")
+            val configuration = targetConfigurationOf("version" to "1.2.3")
 
             val result =
                 GenerationEngine(listOf(target)).generate(

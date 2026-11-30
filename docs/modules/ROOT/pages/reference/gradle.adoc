@@ -35,8 +35,8 @@ Applying the plugin automatically attaches `dev.akif:tapik-plugin-compiler` to e
 no separate compiler block, package scan, or registry task. The Kotlin compiler records eligible public `Api` types as
 an `ApiRegistry` service provider.
 
-Import `dev.akif:tapik-bom:0.6.0` for ordinary tapik dependencies. The Gradle plugin version is still explicit in the
-plugins block. All resolved `dev.akif:tapik-*` modules used during generation must match that plugin version; tapik
+Import `dev.akif:tapik-bom:{tapik-version}` for ordinary tapik dependencies. The Gradle plugin version is still explicit
+in the plugins block. All resolved `dev.akif:tapik-*` modules used during generation must match that plugin version; tapik
 reports every mismatched coordinate before loading providers or changing output.
 
 == Choose one explicit mode

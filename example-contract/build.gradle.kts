@@ -7,7 +7,12 @@ plugins {
     id("dev.akif.tapik.plugin.gradle")
 }
 
-val tapikVersion = providers.gradleProperty("tapikVersion").getOrElse("0.6.0")
+val tapikVersion = providers.gradleProperty("tapikVersion").orElse(providers.provider {
+    val rootPom = rootProject.file("../pom.xml").readText()
+    Regex("<artifactId>tapik-parent</artifactId>\\s*<version>([^<]+)</version>")
+        .find(rootPom)?.groupValues?.get(1)
+        ?: error("Could not read the tapik version from the root POM.")
+}).get()
 
 dependencies {
     implementation(platform("dev.akif:tapik-bom:$tapikVersion"))

@@ -42,25 +42,34 @@ The temporary workspace retains its consumer project, repository, and log after 
 specific directory manually when no longer needed. CI retains the small diagnostic files for seven days.
 Ordinary `./mvnw verify` runs the rehearsal helper tests but skips the expensive external build.
 
-== Approve the release candidate
+== Prepare and publish a release
 
-. Prepare the release version in a PR. The root Maven version, BOM, Antora version, and release tag must agree. The Gradle
-  plugin reads its version from the root Maven POM. Update migration notes and any other release-specific documentation.
-. Merge the PR into `main` using the repository's rebase merge option. Confirm the Build checks pass.
-. Optionally dispatch `Rehearse release` on the release commit and inspect its artifacts. The publishing workflow repeats
-  both consumer rehearsals before publishing, so this preflight is not required.
-. Create the matching stable tag on the release commit on `main`, then publish the GitHub Release for that tag. Publishing
-  the release starts the artifact and documentation workflows automatically. If GitHub creates the tag from the release
-  form, select `main` as its target.
+. Dispatch `Prepare release version` from `main` and enter the release version you chose, such as `1.0.0`. The workflow
+  updates the root POM, discovered project POMs, and Antora version, runs the Build checks, then opens a release-version
+  PR. Gradle examples and current-version documentation read the version from the root POM or Antora attribute.
+. Merge that PR into `main` using the repository's rebase merge option. This starts the release pipeline automatically; no
+  separate tag or GitHub Release action is needed.
+. The pipeline creates the matching GitHub Release, publishes Maven artifacts and the Gradle plugin to Central, then
+  publishes the versioned documentation. After both publishing workflows succeed, it prepares the next patch SNAPSHOT
+  and opens a PR to return `main` to development.
+. Merge the next-SNAPSHOT PR into `main` to resume development on that version.
+
+For the first release while `main` already contains a stable version, publish its GitHub Release once. The same release
+pipeline then opens the initial next-SNAPSHOT PR, provided that version has not already been published to Maven Central.
+If it has, start with `Prepare release version` and choose a version newer than the latest release. Later releases use the
+version PR flow above.
+
+GitHub Actions must be allowed to create pull requests in the repository settings. The workflows use the built-in
+`GITHUB_TOKEN`; they do not need a new secret.
 
 The automated rehearsal does not prove signing-key access or Central namespace permissions. Those are checked when the
 publishing jobs use the configured repository secrets.
 
-== Publish artifacts
+== Artifact publication
 
-The `Publish release artifacts` workflow starts when the stable GitHub Release is published. It checks that the tag points
-to a commit on `main`, matches the root Maven and Antora versions, is newer than the latest stable tag, and is not already
-published to Maven Central. It also checks that every reactor module inherits the release Maven version.
+The release pipeline checks that the tag points to a commit on `main`, matches the root Maven and Antora versions, is
+newer than the latest stable tag, and is not already published to Maven Central. It also checks that every reactor module
+inherits the release Maven version.
 
 It then runs these stages in order, without another manual dispatch:
 
@@ -81,11 +90,10 @@ Maven version. If a stage fails, use the `Publish release artifacts` workflow's 
 select the stage to retry. If a Central run times out or fails after upload, inspect the deployment in Central before
 retrying. Published versions cannot be overwritten.
 
-== Publish the GitHub Release
+== Recovery and verification
 
-Publishing the GitHub Release also starts the `Publish documentation` workflow. It validates the release, builds and
-checks the versioned guide and API reference, then publishes the site. It can also be dispatched manually to retry a
-failed documentation publication for the latest stable release.
+`Publish release artifacts` and `Publish documentation` can still be dispatched manually to recover a failed stage. The
+regular release path calls both workflows directly and waits for them before creating the next-SNAPSHOT PR.
 
 After the workflows finish, verify the public artifact coordinates, latest documentation, and immutable version URLs
 before announcing the release.

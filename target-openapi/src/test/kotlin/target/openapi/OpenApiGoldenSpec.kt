@@ -11,15 +11,16 @@ import org.yaml.snakeyaml.Yaml
 
 class OpenApiGoldenSpec :
     FunSpec({
+        val apiVersion = "1.2.3"
         val documents =
             linkedMapOf(
-                "books-api" to OpenApi.from(Books, version = "0.6.0"),
+                "books-api" to OpenApi.from(Books, version = apiVersion),
                 "coverage-api" to
                     OpenApi.from(
                         OpenApiCoverage,
                         OpenApiInfo(
                             "Coverage",
-                            "0.6.0",
+                            apiVersion,
                             summary = "OpenAPI 3.2 coverage",
                             description = "Complete DSL interpretation fixture"
                         )

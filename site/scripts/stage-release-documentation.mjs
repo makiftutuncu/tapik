@@ -6,7 +6,7 @@ const stableReleaseTag = /^v\d+\.\d+\.\d+$/
 
 export async function validateReleaseVersion(repository, releaseTag) {
   if (!stableReleaseTag.test(releaseTag ?? '')) {
-    throw new Error(`Expected a stable release tag such as v0.6.0, received ${releaseTag || 'nothing'}.`)
+    throw new Error(`Expected a stable release tag such as v1.2.3, received ${releaseTag || 'nothing'}.`)
   }
 
   const pom = await readFile(path.join(repository, 'pom.xml'), 'utf8')

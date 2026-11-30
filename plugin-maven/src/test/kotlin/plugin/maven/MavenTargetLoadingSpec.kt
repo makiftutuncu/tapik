@@ -11,6 +11,8 @@ import io.kotest.matchers.string.shouldContain
 import java.net.URLClassLoader
 import java.nio.file.Files
 
+private val tapikProjectVersion = System.getProperty("tapik.project.version") ?: "1.2.3"
+
 class MavenTargetLoadingSpec :
     FunSpec({
         test("diagnose a target provider present only on the project classpath") {
@@ -68,8 +70,8 @@ private fun generateWith(
         outputDirectory = output,
         executionId = "target-loading",
         parentClassLoader = parentClassLoader,
-        pluginVersion = "0.6.0",
-        projectTapikVersions = setOf("0.6.0")
+        pluginVersion = tapikProjectVersion,
+        projectTapikVersions = setOf(tapikProjectVersion)
     )
 }
 

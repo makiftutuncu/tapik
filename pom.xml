@@ -221,6 +221,9 @@
                     <version>${maven.surefire.version}</version>
                     <configuration>
                         <useModulePath>false</useModulePath>
+                        <systemPropertyVariables>
+                            <tapik.project.version>${project.version}</tapik.project.version>
+                        </systemPropertyVariables>
                         <includes>
                             <include>**/*Spec.*</include>
                         </includes>

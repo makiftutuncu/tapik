@@ -21,7 +21,7 @@ export function validateVersionOrder(releaseTag, existingTags) {
 
 function parseStableTag(tag) {
   const match = stableTagPattern.exec(tag ?? '')
-  if (!match) throw new Error(`Expected a stable release tag such as v0.6.0, received ${tag || 'nothing'}.`)
+  if (!match) throw new Error(`Expected a stable release tag such as v1.2.3, received ${tag || 'nothing'}.`)
   return match.slice(1).map(Number)
 }
 

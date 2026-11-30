@@ -69,13 +69,13 @@ class MavenProjectClasspathSpec :
             val project = MavenProject()
             project.artifacts =
                 setOf(
-                    artifact("dev.akif", "tapik-core", "0.6.0"),
+                    artifact("dev.akif", "tapik-core", "1.2.3"),
                     artifact("dev.akif", "tapik-format-kotlinx", "0.5.0"),
                     artifact("dev.akif", "unrelated", "1.0.0"),
                     artifact("example", "tapik-extension", "2.0.0")
                 )
 
-            project.tapikDependencyVersions() shouldContainExactly setOf("0.5.0", "0.6.0")
+            project.tapikDependencyVersions() shouldContainExactly setOf("0.5.0", "1.2.3")
         }
     })
 

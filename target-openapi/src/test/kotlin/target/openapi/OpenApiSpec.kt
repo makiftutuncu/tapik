@@ -14,7 +14,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 class OpenApiSpec :
     FunSpec({
-        val document = OpenApi.from(Books, version = "0.6.0")
+        val document = OpenApi.from(Books, version = "1.2.3")
 
         test("emit normalized concrete media types as JSON content keys") {
             val representation = body(MediaType("Text/Plain ; Charset=\"UTF-8\""), openApiDocumentedBody.format)
@@ -70,7 +70,7 @@ class OpenApiSpec :
 
         test("interpret API identity paths and operations") {
             document.specificationVersion shouldBe "3.2.0"
-            document.info shouldBe OpenApiInfo(title = "Books", version = "0.6.0")
+            document.info shouldBe OpenApiInfo(title = "Books", version = "1.2.3")
             document.paths.keys.toList() shouldContainExactly listOf("/books", "/books/{bookId}")
 
             val books = document.paths.getValue("/books")
@@ -86,7 +86,7 @@ class OpenApiSpec :
         }
 
         test("interpret composed APIs without changing endpoint identity or order") {
-            val composed = OpenApi.from(Library, version = "0.6.0")
+            val composed = OpenApi.from(Library, version = "1.2.3")
 
             composed.paths.keys.toList() shouldContainExactly
                 listOf(
@@ -553,7 +553,7 @@ class OpenApiSpec :
             val qualified =
                 OpenApi.from(
                     api = Books,
-                    version = "0.6.0",
+                    version = "1.2.3",
                     componentNaming = OpenApiComponentNaming.Qualified
                 )
 

@@ -4,7 +4,7 @@
         "title": "Coverage",
         "summary": "OpenAPI 3.2 coverage",
         "description": "Complete DSL interpretation fixture",
-        "version": "0.6.0"
+        "version": "1.2.3"
     },
     "paths": {
         "/records/{id}": {

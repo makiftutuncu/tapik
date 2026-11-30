@@ -46,13 +46,23 @@ GRADLE_USER_HOME="$GRADLE_HOME" "$GRADLE_COMMAND" \
     -p "$ROOT/plugin-gradle" \
     clean \
     check \
-    publishAllPublicationsToTapikVerificationRepository \
+    sourcesJar \
+    javadocJar \
+    generatePomFileForPluginMavenPublication \
+    generatePomFileForTapikPluginMarkerMavenPublication \
     -PtapikRepository="$MAVEN_REPOSITORY" \
-    -PtapikPublishRepository="$MAVEN_REPOSITORY" \
     -PtapikVersion="$VERSION"
 
 IMPLEMENTATION="$MAVEN_REPOSITORY/dev/akif/tapik-plugin-gradle/$VERSION"
 MARKER="$MAVEN_REPOSITORY/dev/akif/tapik/plugin/gradle/dev.akif.tapik.plugin.gradle.gradle.plugin/$VERSION"
+PUBLICATIONS="$ROOT/plugin-gradle/build/publications"
+mkdir -p "$IMPLEMENTATION" "$MARKER"
+cp "$ROOT/plugin-gradle/build/libs/tapik-plugin-gradle-$VERSION.jar" "$IMPLEMENTATION/"
+cp "$ROOT/plugin-gradle/build/libs/tapik-plugin-gradle-$VERSION-sources.jar" "$IMPLEMENTATION/"
+cp "$ROOT/plugin-gradle/build/libs/tapik-plugin-gradle-$VERSION-javadoc.jar" "$IMPLEMENTATION/"
+cp "$PUBLICATIONS/pluginMaven/pom-default.xml" "$IMPLEMENTATION/tapik-plugin-gradle-$VERSION.pom"
+cp "$PUBLICATIONS/tapikPluginMarkerMaven/pom-default.xml" \
+    "$MARKER/dev.akif.tapik.plugin.gradle.gradle.plugin-$VERSION.pom"
 for artifact in \
     "$IMPLEMENTATION/tapik-plugin-gradle-$VERSION.jar" \
     "$IMPLEMENTATION/tapik-plugin-gradle-$VERSION-sources.jar" \
