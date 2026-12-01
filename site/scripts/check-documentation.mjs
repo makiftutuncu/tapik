@@ -35,13 +35,20 @@ export async function checkDocumentation(directory, { expectedPages = [], releas
         continue
       }
       linksChecked++
-      if (!files.has(target)) errors.push(`${file}: Missing target: ${link.href}`)
+      if (!files.has(target) && !isUnstagedReleaseApiArchive(file, target)) {
+        errors.push(`${file}: Missing target: ${link.href}`)
+      }
       else if (fragment && pages.has(target) && !pages.get(target).anchors.has(fragment)) {
         errors.push(`${file}: Missing anchor: ${link.href}`)
       }
     }
   }
   return { pagesChecked: pages.size, linksChecked, errors: [...new Set(errors)].sort() }
+}
+
+function isUnstagedReleaseApiArchive(source, target) {
+  const archive = target.match(/^docs\/(v\d+\.\d+\.\d+)\/api(?:\/|$)/)
+  return archive !== null && source.startsWith(`docs/${archive[1]}/`)
 }
 
 function parsePage(html) {

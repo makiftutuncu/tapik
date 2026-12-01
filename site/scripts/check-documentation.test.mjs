@@ -56,6 +56,27 @@ test('allows local edit links in previews but rejects them in release output', a
   })
 })
 
+test('allows historical API archives that are published separately', async () => {
+  await withSite({
+    'docs/v1.0.0/index.html': '<a href="api/index.html">API</a><a href="guide.html">Guide</a>',
+    'docs/v1.0.0/guide.html': '<h1>Guide</h1>'
+  }, async site => {
+    const result = await checkDocumentation(site, { expectedPages: [] })
+    assert.deepEqual(result.errors, [])
+    assert.equal(result.linksChecked, 2)
+  })
+})
+
+test('checks historical API archives when they are staged locally', async () => {
+  await withSite({
+    'docs/v1.0.0/index.html': '<a href="api/index.html">API</a>',
+    'docs/v1.0.0/api/index.html': '<h1>API</h1>'
+  }, async site => {
+    const result = await checkDocumentation(site, { expectedPages: [] })
+    assert.deepEqual(result.errors, [])
+  })
+})
+
 async function withSite(files, action) {
   const site = await mkdtemp(path.join(tmpdir(), 'tapik-site-check-'))
   try {
