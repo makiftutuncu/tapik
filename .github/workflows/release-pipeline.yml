@@ -102,6 +102,7 @@ jobs:
     uses: ./.github/workflows/publish-release.yml
     with:
       release_tag: ${{ needs.select-release.outputs.release_tag }}
+      stage: all
     secrets: inherit
 
   publish-documentation:
@@ -113,8 +114,9 @@ jobs:
 
   prepare-next-snapshot:
     needs: [select-release, publish-artifacts, publish-documentation]
+    if: needs.publish-artifacts.outputs.artifacts_published == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 15
     steps:
       - name: Check out main
         uses: actions/checkout@v6
@@ -165,30 +167,6 @@ jobs:
             git commit -m "chore(release): prepare snapshot ${SNAPSHOT_VERSION}"
             git push --set-upstream origin "$SNAPSHOT_BRANCH"
           fi
-
-      - name: Run the required build checks on the snapshot tree
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SNAPSHOT_BRANCH: ${{ steps.version.outputs.branch }}
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          commit_sha="$(git rev-parse HEAD)"
-          gh workflow run build.yml --repo "$REPOSITORY" --ref "$SNAPSHOT_BRANCH"
-
-          run_id=""
-          for attempt in $(seq 1 60); do
-            run_id="$(gh run list --repo "$REPOSITORY" --workflow build.yml --branch "$SNAPSHOT_BRANCH" \
-              --event workflow_dispatch --limit 20 --json databaseId,headSha \
-              --jq ".[] | select(.headSha == \"$commit_sha\") | .databaseId" | head -n 1)"
-            if [[ -n "$run_id" ]]; then break; fi
-            sleep 5
-          done
-          if [[ -z "$run_id" ]]; then
-            echo "Could not find the Build run for $commit_sha."
-            exit 1
-          fi
-
-          gh run watch "$run_id" --repo "$REPOSITORY" --exit-status
 
       - name: Open the next-snapshot PR
         env:

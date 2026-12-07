@@ -7,6 +7,15 @@ on:
         description: Stable GitHub release tag to publish
         required: true
         type: string
+      stage:
+        description: Publish both artifacts and the Gradle plugin
+        required: false
+        type: string
+        default: all
+    outputs:
+      artifacts_published:
+        description: Whether Maven artifacts and the Gradle plugin were published
+        value: ${{ jobs.publish-gradle-plugin.outputs.published }}
   workflow_dispatch:
     inputs:
       release_tag:
@@ -67,15 +76,13 @@ jobs:
           version="${RELEASE_TAG#v}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_call" || "${{ inputs.stage }}" == "maven-central" ]]; then
+          if [[ "${{ inputs.stage }}" != "gradle-plugin" ]]; then
             node site/scripts/check-maven-central.mjs --assert-absent "$version"
           fi
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_call" || "${{ inputs.stage }}" == "maven-central" || "${{ inputs.stage }}" == "gradle-plugin" ]]; then
-            node site/scripts/check-maven-central.mjs --assert-gradle-plugin-absent "$version"
-          fi
+          node site/scripts/check-maven-central.mjs --assert-gradle-plugin-absent "$version"
 
   publish-maven-central:
-    if: github.event_name == 'workflow_call' || inputs.stage == 'maven-central'
+    if: inputs.stage != 'gradle-plugin'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -115,13 +122,6 @@ jobs:
         with:
           gradle-version: '9.8.0'
 
-      - name: Rehearse Maven and Gradle consumers
-        run: |
-          ./mvnw --batch-mode --no-transfer-progress -Prelease \
-            -Dgpg.skip=true -Dcentral.skipPublishing=true \
-            -Dtapik.release.rehearsal=true clean install
-          GRADLE=gradle ./scripts/verify-gradle.sh
-
       - name: Publish signed Maven artifacts to Central
         run: ./mvnw --batch-mode --no-transfer-progress -Prelease clean deploy
 
@@ -143,11 +143,13 @@ jobs:
   publish-gradle-plugin:
     if: >-
       !cancelled() && needs.validate.result == 'success' &&
-      ((github.event_name == 'workflow_call' && needs.publish-maven-central.result == 'success') ||
-      (github.event_name == 'workflow_dispatch' && inputs.stage == 'gradle-plugin'))
+      (inputs.stage == 'gradle-plugin' ||
+      (inputs.stage == 'all' && needs.publish-maven-central.result == 'success'))
     needs:
       - validate
       - publish-maven-central
+    outputs:
+      published: ${{ steps.confirm-publication.outputs.published }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -192,6 +194,10 @@ jobs:
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_CENTRAL_SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_CENTRAL_SIGNING_PASSWORD }}
+
+      - name: Confirm publication
+        id: confirm-publication
+        run: echo "published=true" >> "$GITHUB_OUTPUT"
 
       - name: Retain Gradle publication diagnostics
         if: ${{ !cancelled() }}

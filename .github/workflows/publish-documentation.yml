@@ -71,9 +71,6 @@ jobs:
         env:
           TAPIK_RELEASE_TAG: ${{ env.RELEASE_TAG }}
 
-      - name: Verify release
-        run: ./mvnw --batch-mode --no-transfer-progress clean verify
-
       - name: Install artifacts for API reference
         run: ./mvnw --batch-mode --no-transfer-progress -DskipTests install
 

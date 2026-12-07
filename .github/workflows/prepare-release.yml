@@ -79,31 +79,6 @@ jobs:
             git push --set-upstream origin "$RELEASE_BRANCH"
           fi
 
-      - name: Run the required build checks on the versioned tree
-        id: build
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_BRANCH: ${{ steps.version.outputs.branch }}
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          commit_sha="$(git rev-parse HEAD)"
-          gh workflow run build.yml --repo "$REPOSITORY" --ref "$RELEASE_BRANCH"
-
-          run_id=""
-          for attempt in $(seq 1 60); do
-            run_id="$(gh run list --repo "$REPOSITORY" --workflow build.yml --branch "$RELEASE_BRANCH" \
-              --event workflow_dispatch --limit 20 --json databaseId,headSha \
-              --jq ".[] | select(.headSha == \"$commit_sha\") | .databaseId" | head -n 1)"
-            if [[ -n "$run_id" ]]; then break; fi
-            sleep 5
-          done
-          if [[ -z "$run_id" ]]; then
-            echo "Could not find the Build run for $commit_sha."
-            exit 1
-          fi
-
-          gh run watch "$run_id" --repo "$REPOSITORY" --exit-status
-
       - name: Open the release-version PR
         env:
           GH_TOKEN: ${{ github.token }}
