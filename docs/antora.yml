@@ -1,10 +1,10 @@
 name: docs
 title: tapik
-version: v0.6.0
+version: v0.6.0-SNAPSHOT
 asciidoc:
   attributes:
     # This is kept in sync with the root POM by scripts/set-version.mjs.
-    tapik-version: 0.6.0
+    tapik-version: 0.6.0-SNAPSHOT
 nav:
   - modules/ROOT/nav.adoc
 ext:
