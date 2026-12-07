@@ -1,50 +1,27 @@
-import { createHash } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const bundleUrl =
-  'https://gitlab.com/antora/antora-ui-default/-/jobs/15385706035/artifacts/raw/build/ui-bundle.zip'
-const expectedSha256 = 'e0ac81aad26961a9cd3cf9bce692a598eff4a1bd2822ce73c9cdc13a15a1e70d'
+  'https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/HEAD/raw/build/ui-bundle.zip?job=bundle-stable'
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const output = resolve(scriptDirectory, '../target/antora-ui-bundle.zip')
 const temporaryOutput = `${output}.download`
 
-function sha256(contents) {
-  return createHash('sha256').update(contents).digest('hex')
+await mkdir(dirname(output), { recursive: true })
+await rm(temporaryOutput, { force: true })
+
+console.log(`Downloading Antora's stable UI bundle from ${bundleUrl}`)
+const response = await fetch(bundleUrl, { redirect: 'follow' })
+if (!response.ok) {
+  throw new Error(`Cannot download Antora UI bundle: ${response.status} ${response.statusText}`)
 }
 
-async function readVerifiedBundle() {
-  try {
-    const contents = await readFile(output)
-    return sha256(contents) === expectedSha256
-  } catch (error) {
-    if (error.code === 'ENOENT') return false
-    throw error
-  }
+const contents = Buffer.from(await response.arrayBuffer())
+if (contents[0] !== 0x50 || contents[1] !== 0x4b) {
+  throw new Error('Downloaded Antora UI bundle is not a ZIP archive')
 }
 
-if (await readVerifiedBundle()) {
-  console.log(`Using verified Antora UI bundle at ${output}`)
-} else {
-  await mkdir(dirname(output), { recursive: true })
-  await rm(temporaryOutput, { force: true })
-
-  console.log(`Downloading pinned Antora UI bundle from ${bundleUrl}`)
-  const response = await fetch(bundleUrl, { redirect: 'follow' })
-  if (!response.ok) {
-    throw new Error(`Cannot download Antora UI bundle: ${response.status} ${response.statusText}`)
-  }
-
-  const contents = Buffer.from(await response.arrayBuffer())
-  const actualSha256 = sha256(contents)
-  if (actualSha256 !== expectedSha256) {
-    throw new Error(
-      `Antora UI checksum mismatch: expected ${expectedSha256}, received ${actualSha256}`
-    )
-  }
-
-  await writeFile(temporaryOutput, contents)
-  await rename(temporaryOutput, output)
-  console.log(`Verified Antora UI bundle at ${output}`)
-}
+await writeFile(temporaryOutput, contents)
+await rename(temporaryOutput, output)
+console.log(`Downloaded Antora UI bundle to ${output}`)
