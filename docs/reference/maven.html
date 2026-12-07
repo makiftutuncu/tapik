@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Maven reference :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/reference/maven.html">
+    <meta name="description" content="Set up API registries and generate outputs with the tapik Maven plugin.">
+    <meta name="generator" content="Antora 3.2.0">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../_/css/site.css">
+<link rel="stylesheet" href="../../_/css/search.css">
+<link rel="stylesheet" href="../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.6.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.6.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Reference</li>
+    <li><a href="maven.html">Maven reference</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="maven.html">v0.6.0</a>
+    <a class="version" href="../v0.5.0/reference/configuration.html">v0.5.0</a>
+    <a class="version" href="../v0.4.1/reference/configuration.html">v0.4.1</a>
+    <a class="version" href="../v0.4.0/reference/configuration.html">v0.4.0</a>
+    <a class="version" href="../v0.3.0/reference/configuration.html">v0.3.0</a>
+    <a class="version is-missing" href="../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/reference/maven.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Maven reference</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>dev.akif:tapik-plugin-maven:0.6.0</code> is tapik&#8217;s Maven plugin. It activates the Kotlin compiler plugin and runs
+targets through its <code>generate</code> goal. Add one Maven execution for each target or configuration.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="artifacts.html" class="xref page">Artifacts and the BOM</a> for the roles of API, target, runtime, and plugin dependencies.</p>
+</div>
+<div class="paragraph">
+<p>Import <code>dev.akif:tapik-bom:0.6.0</code> to align ordinary tapik dependencies. Maven build plugins and dependencies nested
+inside a build plugin still require explicit versions.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_enable_registry_generation"><a class="anchor" href="#_enable_registry_generation"></a>Enable registry generation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A module that declares APIs adds tapik as a dependency of <code>kotlin-maven-plugin</code> and enables the <code>tapik</code> compiler plugin:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">            &lt;plugin&gt;
+                &lt;groupId&gt;org.jetbrains.kotlin&lt;/groupId&gt;
+                &lt;artifactId&gt;kotlin-maven-plugin&lt;/artifactId&gt;
+                &lt;version&gt;${kotlin.version}&lt;/version&gt;
+                &lt;configuration&gt;
+                    &lt;compilerPlugins&gt;
+                        &lt;plugin&gt;tapik&lt;/plugin&gt;
+                    &lt;/compilerPlugins&gt;
+                &lt;/configuration&gt;
+                &lt;dependencies&gt;
+                    &lt;dependency&gt;
+                        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+                        &lt;artifactId&gt;tapik-plugin-maven&lt;/artifactId&gt;
+                        &lt;version&gt;${project.version}&lt;/version&gt;
+                    &lt;/dependency&gt;
+                &lt;/dependencies&gt;
+            &lt;/plugin&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This step creates the <a href="compiler-registry.html" class="xref page">API registry</a>. A module that only consumes an API dependency
+with a compiled registry does not need the compiler plugin unless it declares APIs of its own.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configure_the_generate_goal"><a class="anchor" href="#_configure_the_generate_goal"></a>Configure the <code>generate</code> goal</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Each execution requires one target. This same-module OpenAPI execution relies on the goal&#8217;s default <code>process-classes</code>
+phase:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">            &lt;plugin&gt;
+                &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+                &lt;artifactId&gt;tapik-plugin-maven&lt;/artifactId&gt;
+                &lt;version&gt;${project.version}&lt;/version&gt;
+                &lt;executions&gt;
+                    &lt;execution&gt;
+                        &lt;id&gt;generate-openapi&lt;/id&gt;
+                        &lt;goals&gt;
+                            &lt;goal&gt;generate&lt;/goal&gt;
+                        &lt;/goals&gt;
+                        &lt;configuration&gt;
+                            &lt;target&gt;openapi&lt;/target&gt;
+                            &lt;targetConfiguration&gt;
+                                &lt;version&gt;${project.version}&lt;/version&gt;
+                            &lt;/targetConfiguration&gt;
+                        &lt;/configuration&gt;
+                    &lt;/execution&gt;
+                &lt;/executions&gt;
+            &lt;/plugin&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The execution-level parameters are:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>target</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stable generation target ID. Built-ins are <code>openapi</code>, <code>spring-restclient</code>, and <code>spring-webmvc</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>outputDirectory</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>${project.build.directory}/generated/tapik</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Base directory below which the execution&#8217;s relative artifact paths are written.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>includeApis</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Empty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exact API IDs eligible for generation. Empty means all visible APIs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>excludeApis</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Empty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Exact API IDs removed after inclusion; exclusions win.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>targetConfiguration</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Empty</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Flat string options parsed and validated by the selected target. Each value becomes a scalar configuration value;
+  Maven cannot pass structured lists or objects through this parameter. Unknown options fail generation.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>target</code> and <code>outputDirectory</code> can also be supplied as the <code>tapik.target</code> and <code>tapik.outputDirectory</code> Maven properties.
+Target-specific options are listed in <a href="generation-options.html" class="xref page">Targets and generated output</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_select_apis"><a class="anchor" href="#_select_apis"></a>Select APIs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Selection uses the exact <code>Api.apiId</code> values reported by the compiler registries. It does not use package or wildcard
+matching. This tested execution includes <code>Authors</code> and <code>Catalog</code>, then excludes <code>Authors</code>, so only <code>Catalog</code> remains:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
+                        &lt;id&gt;generate-filtered-openapi&lt;/id&gt;
+                        &lt;phase&gt;generate-sources&lt;/phase&gt;
+                        &lt;goals&gt;
+                            &lt;goal&gt;generate&lt;/goal&gt;
+                        &lt;/goals&gt;
+                        &lt;configuration&gt;
+                            &lt;target&gt;openapi&lt;/target&gt;
+                            &lt;includeApis&gt;
+                                &lt;includeApi&gt;Authors&lt;/includeApi&gt;
+                                &lt;includeApi&gt;Catalog&lt;/includeApi&gt;
+                            &lt;/includeApis&gt;
+                            &lt;excludeApis&gt;
+                                &lt;excludeApi&gt;Authors&lt;/excludeApi&gt;
+                            &lt;/excludeApis&gt;
+                            &lt;targetConfiguration&gt;
+                                &lt;version&gt;${project.version}&lt;/version&gt;
+                                &lt;output&gt;filtered/{api}.yml&lt;/output&gt;
+                            &lt;/targetConfiguration&gt;
+                        &lt;/configuration&gt;
+                    &lt;/execution&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With no includes, all visible APIs are selected. Every configured ID must exist, and at least one API must remain.
+Standalone and composed APIs are independently selectable; including an API inside another API does not hide either
+one from the catalog.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_choose_the_lifecycle"><a class="anchor" href="#_choose_the_lifecycle"></a>Choose the lifecycle</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">API location</th>
+<th class="tableblock halign-left valign-top">Execution phase</th>
+<th class="tableblock halign-left valign-top">Minimum lifecycle command</th>
+<th class="tableblock halign-left valign-top">Can main source use generated Kotlin?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Compiled dependency</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generate-sources</code> (explicit)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./mvnw compile</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current module</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>process-classes</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>./mvnw process-classes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No; main compilation has already finished</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>When generating from an API dependency, bind the execution to <code>generate-sources</code>. Its registry already exists, so
+generated client and server types are registered as source roots before ordinary Kotlin compilation.</p>
+</div>
+<div class="paragraph">
+<p>In same-module mode, leave the default <code>process-classes</code> phase or bind it explicitly. tapik first loads the registry
+from the current module, generates source, and compiles that late source into the main output. It does not recompile
+the module&#8217;s earlier user source, so that source cannot refer to the late-generated declarations. Put implementations
+that need those types in a downstream module, or use a separate API module.</p>
+</div>
+<div class="paragraph">
+<p>Only these two lifecycle bindings are supported. Binding <code>generate</code> to <code>process-sources</code>, <code>compile</code>, <code>test-compile</code>,
+<code>package</code>, or any other phase fails before generation and lists the two alternatives. This restriction concerns the
+execution&#8217;s binding, not the command: <code>./mvnw package</code>, <code>verify</code>, and <code>install</code> still reach either supported binding.</p>
+</div>
+<div class="sect2">
+<h3 id="_direct_invocation"><a class="anchor" href="#_direct_invocation"></a>Direct invocation</h3>
+<div class="paragraph">
+<p>Prefer the lifecycle commands above. For an already compiled project, <code>./mvnw tapik:generate@&lt;execution-id&gt;</code> explicitly
+selects an execution&#8217;s configuration. Plain <code>tapik:generate</code> instead needs goal-level configuration or Maven properties.
+Neither command runs user compilation or preceding lifecycle phases.</p>
+</div>
+<div class="paragraph">
+<p>Direct invocation is a separate mode, even if the selected execution is configured with <code>generate-sources</code>. It always
+performs late generated-source compilation and synchronizes generated classes and resources into the main output.
+It requires an existing main output directory (normally <code>target/classes</code>) and at least one API discoverable through
+compiled registries, either from that directory or a compiled API dependency. Missing prerequisites fail before
+artifacts are written. API selection validation remains the same as in lifecycle-bound executions.</p>
+</div>
+<div class="paragraph">
+<p>tapik logs that direct invocation reuses compiled output, which may be stale. Recompile changed API definitions first; this
+mode does not establish that compiled definitions match current source. For a fresh same-module build, run
+<code>./mvnw process-classes</code>; for an application using a compiled API dependency, use <code>./mvnw compile</code> with generation bound to
+<code>generate-sources</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_target_discovery_and_versions"><a class="anchor" href="#_target_discovery_and_versions"></a>Target discovery and versions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Built-in targets ship with <code>tapik-plugin-maven</code>. A custom target belongs in the tapik Maven plugin&#8217;s
+<code>&lt;dependencies&gt;</code>, because targets are loaded from the plugin realm. An ordinary project dependency is intentionally not
+executable as a target. Unknown-target diagnostics list the target IDs visible to the plugin and identify a target
+found only on the project classpath as misplaced. See <a href="../generation/custom-targets.html" class="xref page">Create a generation target</a>
+for the target SPI and provider registration.</p>
+</div>
+<div class="paragraph">
+<p>Before loading registries and targets, the plugin verifies that every resolved <code>dev.akif:tapik-*</code> project dependency
+uses exactly the plugin&#8217;s version. Version skew fails early; the BOM is the easiest way to keep project dependencies
+aligned.</p>
+</div>
+<div class="paragraph">
+<p>Registry service-provider and linkage failures are reported with project-classpath context and advice to check compiled
+API artifacts, runtime dependencies, and compatible tapik versions. Maven preserves the original failure in the
+exception cause chain. Target-loading failures retain their separate plugin/project-classpath diagnostics.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_generated_output_and_logs"><a class="anchor" href="#_generated_output_and_logs"></a>Generated output and logs</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Every successful execution logs each generated path at Maven <code>INFO</code> level, relative to the project when possible and
+as a normalized absolute path when it is on another filesystem root. A display failure cannot invalidate committed
+output. <code>SOURCE</code> artifacts are registered as compile source roots. <code>RESOURCE</code> artifacts are registered as project
+resources; during late <code>process-classes</code> generation or direct invocation they are also copied into the main output so
+packaging does not miss them.</p>
+</div>
+<div class="paragraph">
+<p>An execution owns only the paths it generated. A later successful run removes its stale paths while preserving files
+owned by another execution and files tapik does not own. Generated artifacts are exclusive by default. A target may
+mark an artifact as intentionally shared; several executions may then own its path only when all of them declare the
+same nonblank sharing key. A shared artifact remains until its final owner stops producing it. Spring RestClient and
+WebMVC use this mechanism for their common endpoint-types source, so both executions can use one output directory and
+produce one Kotlin type identity.</p>
+</div>
+<div class="paragraph">
+<p>Ordinary cross-execution collisions, different sharing keys, and existing files not owned by tapik fail before output
+or ownership state changes. During late same-module compilation, a new execution can join ownership of a compiled path
+only when its bytes equal the existing output. An execution that already owns a shared compiled path may refresh it
+during staggered regeneration; the output remains until every owner releases it. A failed generation does not replace
+or delete the last successful output.</p>
+</div>
+<div class="paragraph">
+<p>Continue with <a href="generation-options.html" class="xref page">the target option catalogue</a> or
+<a href="troubleshooting.html" class="xref page">troubleshooting</a>.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../_'</script>
+<script src="../../_/js/site.js"></script>
+<script src="../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../_/js/theme.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
+<script src="../../search-index.js"></script>
+  </body>
+</html>

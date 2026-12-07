@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Response outputs :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/v0.6.0/endpoints/responses.html">
+    <meta name="description" content="Define ordered, non-overlapping status and content alternatives in tapik.">
+    <meta name="generator" content="Antora 3.2.0">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../../_/css/site.css">
+<link rel="stylesheet" href="../../../_/css/search.css">
+<link rel="stylesheet" href="../../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.6.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="formats/jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.6.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Define endpoints</li>
+    <li><a href="responses.html">Response outputs</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="responses.html">v0.6.0</a>
+    <a class="version is-missing" href="../../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/endpoints/responses.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Response outputs</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Without an explicit output, an endpoint returns one empty <code>200 OK</code> response. The first <code>.output(&#8230;&#8203;)</code> replaces that
+default; later calls append alternatives in declaration order.</p>
+</div>
+<div class="paragraph">
+<p>The output grammar always reads status matcher, body or bodies, then headers:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">class BookResponses : Api() {
+    private val location = header.string("Location")
+
+    val create by
+        post(root / "books")
+            .output(
+                (Status.Created with jsonBody&lt;Book&gt;() with headersOf(location))
+                    .description("The created book.")
+            ).output(statusesIn(400..499) with noBody)
+            .output(
+                statusMatching("server error") { status -&gt; status.code in 500..599 } with noBody
+            )
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_status_matchers"><a class="anchor" href="#_status_matchers"></a>Status matchers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An exact <code>Status</code> is the common case. <code>Status</code> accepts every valid HTTP code from 100 through 599 and provides named
+values for the stable IANA catalog, grouped in API documentation by informational, success, redirection, client-error,
+and server-error status classes. This includes values such as <code>Status.EarlyHints</code>, <code>Status.Accepted</code>,
+<code>Status.PermanentRedirect</code>, <code>Status.UnprocessableContent</code>, and <code>Status.NetworkAuthenticationRequired</code>.</p>
+</div>
+<div class="paragraph">
+<p>Construct extension and temporarily registered statuses directly from their integer, such as <code>Status(299)</code>. Values
+below 100 or above 599 are rejected immediately, and two statuses with the same code are equal.</p>
+</div>
+<div class="paragraph">
+<p>Broader matchers are explicit:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">Status.Ok with noBody
+statusesOf(Status.Ok, Status.Created) with noBody
+statusesIn(400..499) with noBody
+statusMatching("server error") { status -&gt; status.code in 500..599 } with noBody</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A custom matcher requires a stable description because its predicate cannot be carried into every generated target.
+The predicate must be pure and deterministic.</p>
+</div>
+<div class="paragraph">
+<p>Response alternatives may not overlap. tapik checks their matchers across the HTTP status domain while the endpoint
+is defined and reports the first conflicting status. A target also fails generation when it cannot represent a valid
+matcher kind.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_bodies_and_headers"><a class="anchor" href="#_bodies_and_headers"></a>Bodies and headers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use <code>noBody</code>, one <code>Body&lt;Value&gt;</code>, or <code>bodiesOf(&#8230;&#8203;)</code> after the matcher. Multiple bodies are media alternatives for the
+same logical shape, and duplicate media types are rejected. A distinct shape for the same media type is a separate
+output alternative with a non-overlapping status matcher.
+Put <code>noBody</code> last after one or more body alternatives to make the response body optional. Spring response and handler
+types expose that body&#8217;s value as nullable, defaulting to <code>null</code>. Use <code>Status.NoContent with noBody</code> when the response
+has no body at all.</p>
+</div>
+<div class="paragraph">
+<p>Output headers follow the body group with another <code>with</code>, as in <code>Status.Created with jsonBody&lt;Book&gt;() with
+headersOf(location)</code>. Header types and order remain part of that output&#8217;s inferred type.</p>
+</div>
+<div class="paragraph">
+<p>The same neutral catalog used by requests is available for responses, including <code>Header.CacheControl</code>, <code>Header.ETag</code>,
+<code>Header.LastModified</code>, <code>Header.Location</code>, <code>Header.RetryAfter</code>, <code>Header.Server</code>, <code>Header.SetCookie</code>, and <code>Header.Vary</code>.
+These are ordinary immutable header definitions and may be made optional, fixed, documented, or deprecated.</p>
+</div>
+<div class="paragraph">
+<p><code>.description(&#8230;&#8203;)</code> on the complete output supplies its response description. When it is absent, documentation targets
+may use their standard description for an exact status.</p>
+</div>
+<div class="paragraph">
+<p>Endpoints retain between one and eight explicit output alternatives. The concrete matcher, body group, and headers of
+every alternative remain available to generators.</p>
+</div>
+<div class="paragraph">
+<p>Next, <a href="formats-and-schemas.html" class="xref page">connect Kotlin values to wire formats</a>.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../../_'</script>
+<script src="../../../_/js/site.js"></script>
+<script src="../../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../../_/js/theme.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../../.." data-snippet-length="120" src="../../../_/js/search-ui.js"></script>
+<script src="../../../search-index.js"></script>
+  </body>
+</html>

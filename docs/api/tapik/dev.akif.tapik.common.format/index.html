@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>dev.akif.tapik.common.format</title>
+    <link href="../../images/logo-icon.svg" rel="icon" type="image/svg">
+        <script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer="defer"></script>
+<link href="../../styles/tapik-integration.css" rel="Stylesheet">
+<script data-tapik-theme-bootstrap>(function(){try{var theme=localStorage.getItem('tapik-theme');if(theme==='light'||theme==='dark'){document.documentElement.classList.toggle('theme-dark',theme==='dark');localStorage.setItem('dokka-dark-mode',JSON.stringify(theme==='dark'))}}catch(e){}})()</script>
+<script defer src="../../styles/tapik-theme.js"></script>
+</head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+            <a class="library-name--link" href="../../index.html" tabindex="1">
+                    tapik
+            </a>
+        <a class="tapik-user-guide-link" href="../../../index.html" tabindex="1">User guide</a>
+        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle"
+                type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true"
+                        data-filter="tapik/JVM">JVM</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox"
+                        data-role="dropdown-toggle"
+                        aria-controls="platform-tags-listbox"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Toggle source sets"
+                ></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id="tapik/JVM"
+                                       data-filter="tapik/JVM"/>
+                                <span class="checkbox--icon"></span>
+                                JVM
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button"
+                    type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config='{"defaultSize": 280, "minSize": 200, "maxSize": 400}'>
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list"
+                    data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    tapik
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageIds="tapik::dev.akif.tapik.common.format////PointingToDeclaration//1822311385">
+  <div class="breadcrumbs"><a href="../../index.html">tapik</a><span class="delimiter">/</span><span class="current">dev.akif.tapik.common.format</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button><button class="section-tab" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="336429911%2FClasslikes%2F1822311385" anchor-label="FormatCacheKeyEquality" id="336429911%2FClasslikes%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-format-cache-key-equality/index.html"><span>Format</span><wbr></wbr><span>Cache</span><wbr></wbr><span>Key</span><wbr></wbr><span><span>Equality</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="336429911%2FClasslikes%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">enum </span><a href="-format-cache-key-equality/index.html">FormatCacheKeyEquality</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-format-cache-key-equality/index.html">FormatCacheKeyEquality</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Selects how a <a href="-weak-format-cache/index.html">WeakFormatCache</a> compares its type keys.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1318883194%2FClasslikes%2F1822311385" anchor-label="SchemaDerivationException" id="-1318883194%2FClasslikes%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-schema-derivation-exception/index.html"><span>Schema</span><wbr></wbr><span>Derivation</span><wbr></wbr><span><span>Exception</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1318883194%2FClasslikes%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">class </span><a href="-schema-derivation-exception/index.html">SchemaDerivationException</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">message<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/IllegalArgumentException.html">IllegalArgumentException</a></div><div class="brief "><p class="paragraph">A failure to derive a schema from format-integration metadata.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-774242605%2FClasslikes%2F1822311385" anchor-label="SchemaProvider" id="-774242605%2FClasslikes%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-schema-provider/index.html"><span>Schema</span><wbr></wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-774242605%2FClasslikes%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">fun </span><span class="token keyword">interface </span><a href="-schema-provider/index.html">SchemaProvider</a><span class="token operator">&lt;</span><span class="token keyword">in </span><a href="-schema-provider/index.html">Context</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Produces a schema from an integration-specific resolved <a href="-schema-provider/index.html">Context</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-750140921%2FClasslikes%2F1822311385" anchor-label="SchemaRegistry" id="-750140921%2FClasslikes%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-schema-registry/index.html"><span>Schema</span><wbr></wbr><span><span>Registry</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-750140921%2FClasslikes%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">class </span><a href="-schema-registry/index.html">SchemaRegistry</a><span class="token operator">&lt;</span><a href="-schema-registry/index.html">Key</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token punctuation">, </span><a href="-schema-registry/index.html">Context</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Immutable keyed collection of integration-specific <a href="-schema-provider/index.html">SchemaProvider</a> registrations.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1211844042%2FClasslikes%2F1822311385" anchor-label="WeakFormatCache" id="1211844042%2FClasslikes%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-weak-format-cache/index.html"><span>Weak</span><wbr></wbr><span>Format</span><wbr></wbr><span><span>Cache</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1211844042%2FClasslikes%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">class </span><a href="-weak-format-cache/index.html">WeakFormatCache</a><span class="token operator">&lt;</span><a href="-weak-format-cache/index.html">Configuration</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token punctuation">, </span><a href="-weak-format-cache/index.html">Type</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token punctuation">, </span><a href="-weak-format-cache/index.html">Value</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">typeKeyEquality<span class="token operator">: </span><a href="-format-cache-key-equality/index.html">FormatCacheKeyEquality</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Caches derived formats without retaining their configuration, type key, or value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1667536006%2FClasslikes%2F1822311385" anchor-label="WeakScopedFormatCache" id="-1667536006%2FClasslikes%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-weak-scoped-format-cache/index.html"><span>Weak</span><wbr></wbr><span>Scoped</span><wbr></wbr><span>Format</span><wbr></wbr><span><span>Cache</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1667536006%2FClasslikes%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">class </span><a href="-weak-scoped-format-cache/index.html">WeakScopedFormatCache</a><span class="token operator">&lt;</span><a href="-weak-scoped-format-cache/index.html">Scope</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token punctuation">, </span><a href="-weak-scoped-format-cache/index.html">Configuration</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token punctuation">, </span><a href="-weak-scoped-format-cache/index.html">Type</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token punctuation">, </span><a href="-weak-scoped-format-cache/index.html">Value</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">typeKeyEquality<span class="token operator">: </span><a href="-format-cache-key-equality/index.html">FormatCacheKeyEquality</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Adds a weak, identity-compared scope to <a href="-weak-format-cache/index.html">WeakFormatCache</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-2002732798%2FFunctions%2F1822311385" anchor-label="builtInSchema" id="-2002732798%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="built-in-schema.html"><span>built</span><wbr></wbr><span>In</span><wbr></wbr><span><span>Schema</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2002732798%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">fun </span><a href="built-in-schema.html"><span class="token function">builtInSchema</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Class.html">Class</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../dev.akif.tapik/-scalar-schema/index.html">ScalarSchema</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Returns tapik's scalar schema for the built-in JVM <a href="built-in-schema.html">type</a>, or <code class="lang-kotlin">null</code>.</p></div><div class="symbol monospace"><span class="token keyword">fun </span><a href="built-in-schema.html"><span class="token function">builtInSchema</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">typeName<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../dev.akif.tapik/-scalar-schema/index.html">ScalarSchema</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Returns tapik's scalar schema for the built-in JVM or Kotlin serialization <a href="built-in-schema.html">typeName</a>, or <code class="lang-kotlin">null</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1017526054%2FFunctions%2F1822311385" anchor-label="decodeCatching" id="1017526054%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="decode-catching.html"><span>decode</span><wbr></wbr><span><span>Catching</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1017526054%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">inline </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="decode-catching.html">Value</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt; </span><a href="decode-catching.html"><span class="token function">decodeCatching</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">fallbackMessage<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter ">decode<span class="token operator">: </span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="decode-catching.html">Value</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../dev.akif.tapik/-decode-result/index.html">DecodeResult</a><span class="token operator">&lt;</span><a href="decode-catching.html">Value</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Runs <a href="decode-catching.html">decode</a> and converts an exception into a decoding failure retaining its cause.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

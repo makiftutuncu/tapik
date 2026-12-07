@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generate OpenAPI :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/documentation/openapi.html">
+    <meta name="description" content="Produce OpenAPI 3.2 documents from tapik endpoints.">
+    <meta name="generator" content="Antora 3.2.0">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../_/css/site.css">
+<link rel="stylesheet" href="../../_/css/search.css">
+<link rel="stylesheet" href="../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.6.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html">Overview</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.6.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Generate documentation</li>
+    <li><a href="openapi.html">OpenAPI</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="openapi.html">v0.6.0</a>
+    <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/documentation/openapi.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Generate OpenAPI</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>openapi</code> target creates one OpenAPI 3.2 document for each selected API. OpenAPI is output: change endpoints in
+Kotlin, then generate the document again.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_before_you_start"><a class="anchor" href="#_before_you_start"></a>Before you start</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The module that declares the APIs must enable tapik&#8217;s Kotlin compiler plugin so the compiled artifact contains an API
+registry. Body formats must provide schemas for values that OpenAPI needs to describe. The example uses the Jackson
+integration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">package com.example.library.contract
+
+import dev.akif.tapik.*
+import dev.akif.tapik.format.jackson.jsonBody
+
+/** A book returned by the library API. */
+data class Book(
+    val isbn: String,
+    val title: String
+)
+
+/** Operations concerning books. */
+object Books : Api() {
+    val list by
+        get(root / "books")
+            .output(Status.Ok with jsonBody&lt;List&lt;Book&gt;&gt;())
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This definition supplies the method, path, success status, JSON media type, and derived <code>Book</code> schema. The target uses
+the API ID as the document title and the endpoint ID as <code>operationId</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_create_a_document_in_kotlin"><a class="anchor" href="#_create_a_document_in_kotlin"></a>Create a document in Kotlin</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Pass an <code>Api</code> value to <code>OpenApi.from(&#8230;&#8203;)</code> to create a document in Kotlin code. This direct call does not need the
+compiler-generated registry; the registry is used when a build plugin discovers APIs for generation. The function
+returns an <code>OpenApiDocument</code>, which you can render with <code>toJson()</code> or <code>toYaml()</code>. The <code>version</code> argument sets the API
+document version in <code>info</code>; it does not change the OpenAPI specification version. The <code>openapi</code> build target uses the
+same interpreter.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">import dev.akif.tapik.Api
+import dev.akif.tapik.target.openapi.OpenApi
+import dev.akif.tapik.target.openapi.toYaml
+
+fun renderOpenApi(api: Api): String {
+    val document = OpenApi.from(api, version = "1.0")
+    return document.toYaml()
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Add <code>dev.akif:tapik-target-openapi</code> as an application dependency when your code calls this API. The build plugin
+supplies the target when you generate a document through Maven or Gradle; a project that only consumes a generated
+document does not need the target at runtime. See the
+<a href="../api/tapik/dev.akif.tapik.target.openapi/index.html">OpenAPI Kotlin API reference</a> for the
+complete model and function signatures, and <a href="../reference/artifacts.html" class="xref page">Artifacts and the BOM</a> for dependency roles.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_generate_in_the_api_module"><a class="anchor" href="#_generate_in_the_api_module"></a>Generate in the API module</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Documentation does not need to be compiled into application source, so same-module generation is the shortest setup.
+Configure an <code>openapi</code> execution without a phase. The goal runs at <code>process-classes</code>, after the module and its registry
+have compiled:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">            &lt;plugin&gt;
+                &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+                &lt;artifactId&gt;tapik-plugin-maven&lt;/artifactId&gt;
+                &lt;version&gt;${project.version}&lt;/version&gt;
+                &lt;executions&gt;
+                    &lt;execution&gt;
+                        &lt;id&gt;generate-openapi&lt;/id&gt;
+                        &lt;goals&gt;
+                            &lt;goal&gt;generate&lt;/goal&gt;
+                        &lt;/goals&gt;
+                        &lt;configuration&gt;
+                            &lt;target&gt;openapi&lt;/target&gt;
+                            &lt;targetConfiguration&gt;
+                                &lt;version&gt;${project.version}&lt;/version&gt;
+                            &lt;/targetConfiguration&gt;
+                        &lt;/configuration&gt;
+                    &lt;/execution&gt;
+                &lt;/executions&gt;
+            &lt;/plugin&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Run a lifecycle that reaches <code>process-classes</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./mvnw -pl example-contract -am process-classes</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The example produces one default YAML document for each registered API:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">example-contract/target/generated/tapik/Authors.openapi.yml
+example-contract/target/generated/tapik/Books.openapi.yml
+example-contract/target/generated/tapik/Catalog.openapi.yml</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>compile</code> alone is too early in this mode. <code>package</code>, <code>verify</code>, and <code>install</code> also reach the configured execution.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_generate_from_an_api_dependency"><a class="anchor" href="#_generate_from_an_api_dependency"></a>Generate from an API dependency</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An application can depend on an API module that has already compiled and bind generation to <code>generate-sources</code>. This
+lets the consuming project generate documentation alongside its other outputs. See the
+<a href="../getting-started.html#_generate_from_a_compiled_api_dependency" class="xref page">quickstart</a> for the full setup.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_select_and_name_documents"><a class="anchor" href="#_select_and_name_documents"></a>Select and name documents</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>By default every visible API gets its own document. <code>includeApis</code> and <code>excludeApis</code> can select exact API IDs, while the
+target&#8217;s <code>output</code> template controls the relative path. This tested execution includes <code>Authors</code> and <code>Catalog</code>, excludes
+<code>Authors</code>, and therefore writes only <code>filtered/Catalog.yml</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
+                        &lt;id&gt;generate-filtered-openapi&lt;/id&gt;
+                        &lt;phase&gt;generate-sources&lt;/phase&gt;
+                        &lt;goals&gt;
+                            &lt;goal&gt;generate&lt;/goal&gt;
+                        &lt;/goals&gt;
+                        &lt;configuration&gt;
+                            &lt;target&gt;openapi&lt;/target&gt;
+                            &lt;includeApis&gt;
+                                &lt;includeApi&gt;Authors&lt;/includeApi&gt;
+                                &lt;includeApi&gt;Catalog&lt;/includeApi&gt;
+                            &lt;/includeApis&gt;
+                            &lt;excludeApis&gt;
+                                &lt;excludeApi&gt;Authors&lt;/excludeApi&gt;
+                            &lt;/excludeApis&gt;
+                            &lt;targetConfiguration&gt;
+                                &lt;version&gt;${project.version}&lt;/version&gt;
+                                &lt;output&gt;filtered/{api}.yml&lt;/output&gt;
+                            &lt;/targetConfiguration&gt;
+                        &lt;/configuration&gt;
+                    &lt;/execution&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>YAML with a <code>.yml</code> extension is the default. Set <code>format</code> to <code>json</code> for JSON, use <code>pretty</code> to control JSON formatting,
+and choose <code>simple</code> or <code>qualified</code> component naming. The <code>version</code> option is required and becomes <code>info.version</code>.
+See <a href="../reference/generation-options.html#_openapi" class="xref page">OpenAPI target options</a> for the complete table.</p>
+</div>
+<div class="paragraph">
+<p>The default <code>simple</code> naming keeps only the final part of each schema name, so different names can map to one component.
+Matching schemas share a component; different shapes fail with a conflict report instead of overwriting one. Choose
+<code>qualified</code> to keep the full schema names.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_what_the_target_translates"><a class="anchor" href="#_what_the_target_translates"></a>What the target translates</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The target preserves endpoint declaration order and interprets endpoint paths, methods, parameters, headers,
+request bodies, response alternatives, media representations, schemas, tags, and documentation. Schema references
+become reusable components. Optional and repeated query shapes, defaults, fixed values, unions, discriminators, and
+deprecation metadata are represented where OpenAPI supports them.</p>
+</div>
+<div class="paragraph">
+<p>Generation fails for unsupported mappings—for example, when schema references cannot be resolved,
+two endpoints become the same OpenAPI path and method, or a wildcard remaining path has no faithful representation.
+The diagnostic identifies the relevant path, component, or endpoint.</p>
+</div>
+<div class="paragraph">
+<p>Exact statuses and status sets become exact response-code entries. A range covering one full status class, such as
+<code>400..499</code>, becomes an OpenAPI <code>4XX</code> entry; other ranges expand into separate codes. Custom status predicates cannot
+be represented and fail generation with the endpoint ID and matcher description. See the
+<a href="../endpoints/responses.html" class="xref page">response guide</a> for the matcher forms.</p>
+</div>
+<div class="paragraph">
+<p>Named reference aliases remain separate components when their normalized names differ. Discriminated unions must
+provide <code>defaultMapping</code> if any alternative does not require the discriminator property; the target checks this after
+resolving schema references. Discriminators are selection hints: the underlying schemas must still distinguish the
+alternatives correctly.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_current_coverage_boundaries"><a class="anchor" href="#_current_coverage_boundaries"></a>Current coverage boundaries</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>OpenAPI 3.2 is the output version, not a claim that every OpenAPI feature has a tapik DSL equivalent. Servers, security
+schemes, callbacks, webhooks, links, examples, rich tag metadata, and extensions are not modeled yet. Nor are
+multipart/form encodings, streaming item schemas, or XML-specific schema metadata.</p>
+</div>
+<div class="paragraph">
+<p>Headers are translated literally. OpenAPI tooling may ignore request <code>Accept</code>, <code>Content-Type</code>, and <code>Authorization</code>
+parameters and response <code>Content-Type</code> headers; header declarations do not create security schemes. Define body
+media types through body formats. Unlike request bodies, OpenAPI responses have no body <code>required</code> flag, so an
+optional response body documents its possible media types without representing absence as JSON <code>null</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ownership_boundary"><a class="anchor" href="#_ownership_boundary"></a>Ownership boundary</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You own the Kotlin APIs, models, format configuration, documentation, and build-host execution. tapik owns generated
+documents below the configured output. They may be validated, packaged, or published by later build steps, but hand
+edits will be replaced on regeneration. Gradle users configure the same target with the typed <code>openApi</code> block described
+in <a href="../reference/gradle.html" class="xref page">Gradle reference</a>.</p>
+</div>
+<div class="paragraph">
+<p>Continue with the <a href="../reference/maven.html" class="xref page">Maven</a> or <a href="../reference/gradle.html" class="xref page">Gradle</a> reference for lifecycle and
+selection behavior, or
+<a href="../reference/troubleshooting.html" class="xref page">Troubleshooting</a> when generation fails.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../_'</script>
+<script src="../../_/js/site.js"></script>
+<script src="../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../_/js/theme.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
+<script src="../../search-index.js"></script>
+  </body>
+</html>

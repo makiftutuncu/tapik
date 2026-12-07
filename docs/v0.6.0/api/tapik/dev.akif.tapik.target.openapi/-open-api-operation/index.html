@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>OpenApiOperation</title>
+    <link href="../../../images/logo-icon.svg" rel="icon" type="image/svg">
+        <script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer="defer"></script>
+<link href="../../../styles/tapik-integration.css" rel="Stylesheet">
+<script data-tapik-theme-bootstrap>(function(){try{var theme=localStorage.getItem('tapik-theme');if(theme==='light'||theme==='dark'){document.documentElement.classList.toggle('theme-dark',theme==='dark');localStorage.setItem('dokka-dark-mode',JSON.stringify(theme==='dark'))}}catch(e){}})()</script>
+<script defer src="../../../styles/tapik-theme.js"></script>
+</head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+            <a class="library-name--link" href="../../../index.html" tabindex="1">
+                    tapik
+            </a>
+        <a class="tapik-user-guide-link" href="../../../../index.html" tabindex="1">User guide</a>
+        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle"
+                type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true"
+                        data-filter="tapik/JVM">JVM</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox"
+                        data-role="dropdown-toggle"
+                        aria-controls="platform-tags-listbox"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Toggle source sets"
+                ></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id="tapik/JVM"
+                                       data-filter="tapik/JVM"/>
+                                <span class="checkbox--icon"></span>
+                                JVM
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button"
+                    type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config='{"defaultSize": 280, "minSize": 200, "maxSize": 400}'>
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list"
+                    data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    tapik
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageIds="tapik::dev.akif.tapik.target.openapi/OpenApiOperation///PointingToDeclaration//1822311385">
+  <div class="breadcrumbs"><a href="../../../index.html">tapik</a><span class="delimiter">/</span><a href="../index.html">dev.akif.tapik.target.openapi</a><span class="delimiter">/</span><span class="current">OpenApiOperation</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Open</span><wbr></wbr><span>Api</span><wbr></wbr><span><span>Operation</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">OpenApiOperation</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>operationId<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter ">tags<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>summary<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>description<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">parameters<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-open-api-parameter/index.html">OpenApiParameter</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>requestBody<span class="token operator">: </span><a href="../-open-api-request-body/index.html">OpenApiRequestBody</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">responses<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/index.html">Map</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span><a href="../-open-api-response/index.html">OpenApiResponse</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div><p class="paragraph">One OpenAPI operation.</p><h4 class="tableheader">Parameters</h4><div class="table"><div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>tags</span></span></u></div></span></div><div><div class="title"><p class="paragraph">endpoint tags in supplied order.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>parameters</span></span></u></div></span></div><div><div class="title"><p class="paragraph">path, query, and request-header parameters in declaration order.</p></div></div></div></div><div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span><span>responses</span></span></u></div></span></div><div><div class="title"><p class="paragraph">response alternatives keyed by OpenAPI response code or status class in declaration order.</p></div></div></div></div></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="CONSTRUCTOR">
+        <h2 class="tableheader">Constructors</h2>
+        <div class="table"><a data-name="2116773915%2FConstructors%2F1822311385" anchor-label="OpenApiOperation" id="2116773915%2FConstructors%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-togglable="CONSTRUCTOR" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-open-api-operation.html"><span>Open</span><wbr></wbr><span>Api</span><wbr></wbr><span><span>Operation</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2116773915%2FConstructors%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">operationId<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter ">tags<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">summary<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">description<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">parameters<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-open-api-parameter/index.html">OpenApiParameter</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">requestBody<span class="token operator">: </span><a href="../-open-api-request-body/index.html">OpenApiRequestBody</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">responses<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/index.html">Map</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span><a href="../-open-api-response/index.html">OpenApiResponse</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="341064564%2FProperties%2F1822311385" anchor-label="description" id="341064564%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="description.html"><span><span>description</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="341064564%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="description.html">description</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Optional detailed description.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1386820274%2FProperties%2F1822311385" anchor-label="operationId" id="-1386820274%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="operation-id.html"><span>operation</span><wbr></wbr><span><span>Id</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1386820274%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="operation-id.html">operationId</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></div><div class="brief "><p class="paragraph">Unique identifier derived from the delegated endpoint property.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="600752768%2FProperties%2F1822311385" anchor-label="parameters" id="600752768%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="parameters.html"><span><span>parameters</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="600752768%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="parameters.html">parameters</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-open-api-parameter/index.html">OpenApiParameter</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Unmodifiable snapshot of ordered path, query, and request-header parameters.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-382556097%2FProperties%2F1822311385" anchor-label="requestBody" id="-382556097%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="request-body.html"><span>request</span><wbr></wbr><span><span>Body</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-382556097%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="request-body.html">requestBody</a><span class="token operator">: </span><a href="../-open-api-request-body/index.html">OpenApiRequestBody</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Optional request body.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="450930846%2FProperties%2F1822311385" anchor-label="responses" id="450930846%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="responses.html"><span><span>responses</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="450930846%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="responses.html">responses</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/index.html">Map</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span><a href="../-open-api-response/index.html">OpenApiResponse</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Unmodifiable snapshot of responses keyed by OpenAPI response code or status class, such as <code class="lang-kotlin">4XX</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1700510858%2FProperties%2F1822311385" anchor-label="summary" id="1700510858%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="summary.html"><span><span>summary</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1700510858%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="summary.html">summary</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Optional short summary.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-134043407%2FProperties%2F1822311385" anchor-label="tags" id="-134043407%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="tags.html"><span><span>tags</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-134043407%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="tags.html">tags</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Unmodifiable snapshot of endpoint tags.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-61866794%2FFunctions%2F1822311385" anchor-label="component1" id="-61866794%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component1.html"><span><span>component1</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-61866794%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="component1.html"><span class="token function">component1</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></div><div class="brief "><p class="paragraph">Returns <span data-unresolved-link="dev.akif.tapik.target.openapi/OpenApiOperation//#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.String?#kotlin.collections.List[dev.akif.tapik.target.openapi.OpenApiParameter]#dev.akif.tapik.target.openapi.OpenApiRequestBody?#kotlin.collections.Map[kotlin.String,dev.akif.tapik.target.openapi.OpenApiResponse]/PointingToCallableParameters(0)/">operationId</span> for destructuring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-30846987%2FFunctions%2F1822311385" anchor-label="component2" id="-30846987%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component2.html"><span><span>component2</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-30846987%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="component2.html"><span class="token function">component2</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns <span data-unresolved-link="dev.akif.tapik.target.openapi/OpenApiOperation//#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.String?#kotlin.collections.List[dev.akif.tapik.target.openapi.OpenApiParameter]#dev.akif.tapik.target.openapi.OpenApiRequestBody?#kotlin.collections.Map[kotlin.String,dev.akif.tapik.target.openapi.OpenApiResponse]/PointingToCallableParameters(1)/">tags</span> for destructuring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="172820%2FFunctions%2F1822311385" anchor-label="component3" id="172820%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component3.html"><span><span>component3</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="172820%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="component3.html"><span class="token function">component3</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Returns <span data-unresolved-link="dev.akif.tapik.target.openapi/OpenApiOperation//#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.String?#kotlin.collections.List[dev.akif.tapik.target.openapi.OpenApiParameter]#dev.akif.tapik.target.openapi.OpenApiRequestBody?#kotlin.collections.Map[kotlin.String,dev.akif.tapik.target.openapi.OpenApiResponse]/PointingToCallableParameters(2)/">summary</span> for destructuring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="31192627%2FFunctions%2F1822311385" anchor-label="component4" id="31192627%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component4.html"><span><span>component4</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="31192627%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="component4.html"><span class="token function">component4</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Returns <span data-unresolved-link="dev.akif.tapik.target.openapi/OpenApiOperation//#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.String?#kotlin.collections.List[dev.akif.tapik.target.openapi.OpenApiParameter]#dev.akif.tapik.target.openapi.OpenApiRequestBody?#kotlin.collections.Map[kotlin.String,dev.akif.tapik.target.openapi.OpenApiResponse]/PointingToCallableParameters(3)/">description</span> for destructuring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="62212434%2FFunctions%2F1822311385" anchor-label="component5" id="62212434%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component5.html"><span><span>component5</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="62212434%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="component5.html"><span class="token function">component5</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-open-api-parameter/index.html">OpenApiParameter</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns <span data-unresolved-link="dev.akif.tapik.target.openapi/OpenApiOperation//#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.String?#kotlin.collections.List[dev.akif.tapik.target.openapi.OpenApiParameter]#dev.akif.tapik.target.openapi.OpenApiRequestBody?#kotlin.collections.Map[kotlin.String,dev.akif.tapik.target.openapi.OpenApiResponse]/PointingToCallableParameters(4)/">parameters</span> for destructuring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="93232241%2FFunctions%2F1822311385" anchor-label="component6" id="93232241%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component6.html"><span><span>component6</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="93232241%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="component6.html"><span class="token function">component6</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../-open-api-request-body/index.html">OpenApiRequestBody</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Returns <span data-unresolved-link="dev.akif.tapik.target.openapi/OpenApiOperation//#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.String?#kotlin.collections.List[dev.akif.tapik.target.openapi.OpenApiParameter]#dev.akif.tapik.target.openapi.OpenApiRequestBody?#kotlin.collections.Map[kotlin.String,dev.akif.tapik.target.openapi.OpenApiResponse]/PointingToCallableParameters(5)/">requestBody</span> for destructuring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="124252048%2FFunctions%2F1822311385" anchor-label="component7" id="124252048%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component7.html"><span><span>component7</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="124252048%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">operator </span><span class="token keyword">fun </span><a href="component7.html"><span class="token function">component7</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/index.html">Map</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span><a href="../-open-api-response/index.html">OpenApiResponse</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns <span data-unresolved-link="dev.akif.tapik.target.openapi/OpenApiOperation//#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.String?#kotlin.collections.List[dev.akif.tapik.target.openapi.OpenApiParameter]#dev.akif.tapik.target.openapi.OpenApiRequestBody?#kotlin.collections.Map[kotlin.String,dev.akif.tapik.target.openapi.OpenApiResponse]/PointingToCallableParameters(6)/">responses</span> for destructuring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="148696541%2FFunctions%2F1822311385" anchor-label="copy" id="148696541%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="copy.html"><span><span>copy</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="148696541%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">fun </span><a href="copy.html"><span class="token function">copy</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">operationId<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator"> = </span>this.operationId<span class="token punctuation">, </span></span><span class="parameter ">tags<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span><span class="token operator"> = </span>this.tags<span class="token punctuation">, </span></span><span class="parameter ">summary<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span><span class="token operator"> = </span>this.summary<span class="token punctuation">, </span></span><span class="parameter ">description<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span><span class="token operator"> = </span>this.description<span class="token punctuation">, </span></span><span class="parameter ">parameters<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-open-api-parameter/index.html">OpenApiParameter</a><span class="token operator">&gt;</span><span class="token operator"> = </span>this.parameters<span class="token punctuation">, </span></span><span class="parameter ">requestBody<span class="token operator">: </span><a href="../-open-api-request-body/index.html">OpenApiRequestBody</a><span class="token operator">?</span><span class="token operator"> = </span>this.requestBody<span class="token punctuation">, </span></span><span class="parameter ">responses<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/index.html">Map</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span><a href="../-open-api-response/index.html">OpenApiResponse</a><span class="token operator">&gt;</span><span class="token operator"> = </span>this.responses</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">OpenApiOperation</a></div><div class="brief "><p class="paragraph">Returns a copy, snapshotting structural collection inputs.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-144874921%2FFunctions%2F1822311385" anchor-label="equals" id="-144874921%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="equals.html"><span><span>equals</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-144874921%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator override </span><span class="token keyword">fun </span><a href="equals.html"><span class="token function">equals</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Compares this value with <a href="equals.html">other</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1708558161%2FFunctions%2F1822311385" anchor-label="hashCode" id="-1708558161%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="hash-code.html"><span>hash</span><wbr></wbr><span><span>Code</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1708558161%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="hash-code.html"><span class="token function">hashCode</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></div><div class="brief "><p class="paragraph">Returns a hash code consistent with <a href="equals.html">equals</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1886724226%2FFunctions%2F1822311385" anchor-label="toString" id="-1886724226%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="to-string.html"><span>to</span><wbr></wbr><span><span>String</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1886724226%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="to-string.html"><span class="token function">toString</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></div><div class="brief "><p class="paragraph">Returns a string representation of this value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

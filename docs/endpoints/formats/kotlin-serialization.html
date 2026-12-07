@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Kotlin serialization :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/endpoints/formats/kotlin-serialization.html">
+    <meta name="description" content="Configure tapik JSON formats and schema derivation for Kotlin serialization.">
+    <meta name="generator" content="Antora 3.2.0">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../../_/css/site.css">
+<link rel="stylesheet" href="../../../_/css/search.css">
+<link rel="stylesheet" href="../../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../../index.html">Documentation</a>
+        <a class="navbar-item" href="../../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.6.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.6.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../../index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">tapik</a></li>
+    <li>Define endpoints</li>
+    <li><a href="../formats-and-schemas.html">Formats and schemas</a></li>
+    <li><a href="kotlin-serialization.html">Kotlin serialization</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="kotlin-serialization.html">v0.6.0</a>
+    <a class="version is-missing" href="../../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/endpoints/formats/kotlin-serialization.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Kotlin serialization</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>dev.akif:tapik-format-kotlinx</code> artifact provides JSON formats backed by Kotlin serialization. Use
+<code>jsonBody&lt;Value&gt;()</code> from <code>dev.akif.tapik.format.kotlinx</code> for request and response bodies. Pass the configured
+<code>kotlinx.serialization.json.Json</code> instance as <code>format</code> when you need custom serializer settings.</p>
+</div>
+<div class="paragraph">
+<p>Mark ordinary model classes with <code>@Serializable</code> to generate their serializers:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Serializable
+internal data class BookMessage(
+    val text: String
+)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If your models use <code>@Serializable</code>, apply Kotlin&#8217;s serialization compiler plugin at the same version as Kotlin. In
+Maven, add <code>kotlin-maven-serialization</code> to <code>kotlin-maven-plugin</code> and enable its <code>kotlinx-serialization</code> compiler
+plugin. Keep tapik&#8217;s <code>tapik</code> compiler plugin enabled in the same project. In Gradle, apply
+<code>org.jetbrains.kotlin.plugin.serialization</code> alongside Kotlin/JVM. These plugins generate serializers; tapik uses them
+to encode values and derive schemas. See the <a href="../../reference/maven.html" class="xref page">Maven</a> and <a href="../../reference/gradle.html" class="xref page">Gradle</a>
+references for tapik&#8217;s compiler-plugin setup.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_schema_derivation"><a class="anchor" href="#_schema_derivation"></a>Schema derivation</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>tapik derives neutral schemas from serializer descriptors. The same built-in scalar catalog handles primitive values
+and standard Java time values wherever they appear. For example, <code>LocalDate</code> derives a <code>string</code> schema with <code>date</code>
+format, while <code>Instant</code>, <code>OffsetDateTime</code>, and <code>ZonedDateTime</code> use <code>date-time</code>, including in nullable properties,
+collections, and maps.</p>
+</div>
+<div class="paragraph">
+<p>Some <code>Json</code> settings change the wire shape without changing the derived schema:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Json.namingStrategy</code> changes object property names, but tapik uses the names in the serializer descriptor.</p>
+</li>
+<li>
+<p><code>Json.explicitNulls = false</code> omits null-valued properties and accepts absent nullable properties without defaults,
+but derived <code>required</code> flags still follow descriptor defaults.</p>
+</li>
+<li>
+<p><code>Json.allowStructuredMapKeys = true</code> encodes maps with structured keys as arrays of key-value pairs, but tapik still
+derives a map schema.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For these cases, supply an explicit schema to <code>jsonFormat</code> or <code>jsonBody</code> when generated documentation must describe the
+wire shape.</p>
+</div>
+<div class="paragraph">
+<p>Schema derivation does not create a codec. For Java time values, provide an actual serializer whose descriptor
+identifies the Java type.
+Contextual descriptors do not derive automatically; register a schema for the descriptor or supply an explicit root
+schema.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_register_schemas_for_custom_types"><a class="anchor" href="#_register_schemas_for_custom_types"></a>Register schemas for custom types</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>KotlinxSchemaRegistry</code> removes a trailing <code>?</code> from descriptor names before matching registrations. It passes the
+resolved <code>SerialDescriptor</code> to schema providers. Registrations apply recursively to matching root values, object
+properties, nullable values, collection elements, and map keys or values. For nullable values, tapik wraps the
+registered schema in a nullable schema. Use <code>withSchemaProvider</code> when a schema depends on the resolved descriptor.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">            val registry =
+                KotlinxSchemaRegistry.Default
+                    .withSchema&lt;BookId&gt;(ScalarSchema(SchemaType.STRING, name = "BookId"))
+
+            val bookBody = jsonBody&lt;Book&gt;(format = Json.Default, registry = registry)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Reuse one registry instance to reuse inferred formats. Format caches include registry identity, so formats derived
+with different registries remain separate.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_polymorphic_values"><a class="anchor" href="#_polymorphic_values"></a>Polymorphic values</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>tapik derives a <code>UnionSchema</code> for sealed and open polymorphic types with at least two alternatives. Sealed alternatives
+come from the serializer and keep its declaration order. Open alternatives come from the finite list of registered
+subtypes and are sorted by serialized name so generated schemas remain stable, regardless of registration order. Each
+subtype must serialize as an object. tapik adds the configured discriminator as a required enum property to each
+subtype schema and records the discriminator mapping on the union. <code>@JsonClassDiscriminator</code> sets the discriminator for
+a sealed type; otherwise tapik uses <code>Json.classDiscriminator</code>.</p>
+</div>
+<div class="paragraph">
+<p>The JSON format must use object polymorphism with <code>ClassDiscriminatorMode.POLYMORPHIC</code>. Array polymorphism, another
+discriminator mode, a naming strategy on a polymorphic type, or a default provider for open polymorphism cannot be
+represented and causes schema derivation to fail. A subtype also cannot declare its own property with the discriminator
+name. <code>ClassDiscriminatorMode.ALL_JSON_OBJECTS</code> also prevents derivation of ordinary object schemas.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_supply_a_schema_directly"><a class="anchor" href="#_supply_a_schema_directly"></a>Supply a schema directly</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Pass <code>schema</code> to <code>jsonFormat</code> or <code>jsonBody</code> when an integration cannot derive the wire schema. The supplied schema
+describes the entire root value, including nested custom behavior. It bypasses derivation and the registry but does not
+configure or validate the codec. You are responsible for matching the schema to the serializer and deserializer.
+Formats with an explicit schema are not stored in inferred-format caches.</p>
+</div>
+<div class="paragraph">
+<p>See <a href="../formats-and-schemas.html" class="xref page">Formats and schemas</a> for shared format behavior and neutral schema types.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../../_'</script>
+<script src="../../../_/js/site.js"></script>
+<script src="../../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../../_/js/theme.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../../.." data-snippet-length="120" src="../../../_/js/search-ui.js"></script>
+<script src="../../../search-index.js"></script>
+  </body>
+</html>

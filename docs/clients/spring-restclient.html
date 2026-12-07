@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generate a Spring RestClient client :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/clients/spring-restclient.html">
+    <meta name="description" content="Generate a typed Spring RestClient interface from tapik endpoints.">
+    <meta name="generator" content="Antora 3.2.0">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../_/css/site.css">
+<link rel="stylesheet" href="../../_/css/search.css">
+<link rel="stylesheet" href="../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.6.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html">Overview</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="spring-restclient.html">Spring RestClient</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.6.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Generate clients</li>
+    <li><a href="spring-restclient.html">Spring RestClient</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="spring-restclient.html">v0.6.0</a>
+    <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/clients/spring-restclient.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Generate a Spring RestClient client</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>spring-restclient</code> target generates a Kotlin client interface for each selected API. Each method takes the Kotlin
+values declared by an endpoint, sends an HTTP request through Spring <code>RestClient</code>, and returns a typed response.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_generate_from_a_compiled_api_module"><a class="anchor" href="#_generate_from_a_compiled_api_module"></a>Generate from a compiled API module</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Application code must be able to import the generated client before it compiles. Put endpoints in an API module, then
+bind generation in the application to <code>generate-sources</code>. Add the API dependency, client runtime, and Spring starter.
+The example imports dependency versions through the tapik BOM:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+        &lt;artifactId&gt;tapik-example-contract&lt;/artifactId&gt;
+        &lt;version&gt;${project.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+        &lt;artifactId&gt;tapik-target-spring-restclient&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-restclient&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The RestClient target accepts every HTTP method in tapik&#8217;s DSL, including <code>CONNECT</code> and <code>QUERY</code>. Sending either method
+still depends on the configured Spring request transport.</p>
+</div>
+<div class="paragraph">
+<p>Configure the target in <code>tapik-plugin-maven</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
+                        &lt;id&gt;generate-restclient&lt;/id&gt;
+                        &lt;phase&gt;generate-sources&lt;/phase&gt;
+                        &lt;goals&gt;
+                            &lt;goal&gt;generate&lt;/goal&gt;
+                        &lt;/goals&gt;
+                        &lt;configuration&gt;
+                            &lt;target&gt;spring-restclient&lt;/target&gt;
+                            &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
+                            &lt;targetConfiguration&gt;
+                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+                            &lt;/targetConfiguration&gt;
+                        &lt;/configuration&gt;
+                    &lt;/execution&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then run at least <code>compile</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./mvnw -pl example-application -am compile</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The example writes <code>AuthorsClient.kt</code>, <code>BooksClient.kt</code>, and <code>CatalogClient.kt</code> plus one shared <code>Endpoints</code> source per
+API below <code>target/generated-sources/tapik-spring/com/example/library/generated/</code> and registers that directory as a
+compile source root.</p>
+</div>
+<div class="paragraph">
+<p>In Gradle, declare the API dependency on both <code>implementation</code> and <code>tapikApiDependency</code>, choose
+<code>Mode.COMPILED_API_DEPENDENCY</code>, and configure <code>springRestClient { &#8230;&#8203; }</code>. Generated source under
+<code>build/generated/tapik/sources</code> is a main Kotlin source directory automatically. See
+<a href="../reference/gradle.html" class="xref page">Gradle reference</a> for the tested build.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_supply_the_runtime_client"><a class="anchor" href="#_supply_the_runtime_client"></a>Supply the runtime client</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For <code>Books</code>, tapik generates a <code>BooksClient</code> interface with:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a <code>booksApi</code> property containing the API value;</p>
+</li>
+<li>
+<p>a <code>restClientTransport</code> property containing the configured Spring transport;</p>
+</li>
+<li>
+<p>a <code>list()</code> implementation that constructs, sends, and decodes the request;</p>
+</li>
+<li>
+<p>a top-level shared <code>ListResponse</code> hierarchy containing <code>ListResponse.Ok(body: List&lt;Book&gt;)</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Application code supplies the actual API instance and transport. The runnable example wraps them in a normal Spring
+component:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">package com.example.library.application
+
+import com.example.library.contract.Books
+import com.example.library.generated.contract.Books.BooksClient
+import dev.akif.tapik.target.spring.restclient.RestClientTransport
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Component
+import org.springframework.web.client.RestClient
+
+@Component
+class BooksRestClient(
+    builder: RestClient.Builder,
+    @Value("\${library.books.base-url:http://localhost:8080}") baseUrl: String
+) : BooksClient {
+    override val booksApi: Books = Books
+
+    override val restClientTransport: RestClientTransport =
+        RestClientTransport(builder.baseUrl(baseUrl).build())
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Inject <code>BooksRestClient</code> and call <code>list()</code> like an ordinary typed function. The generated implementation encodes path,
+query, header, and body arguments with their endpoint formats; then it matches the response status, checks fixed
+headers and media type, decodes values, and returns the corresponding sealed response. An undeclared status or invalid
+wire value fails at the client boundary rather than becoming an untyped response.</p>
+</div>
+<div class="paragraph">
+<p><code>MediaType(&#8230;&#8203;)</code> checks syntax but does not verify that a named charset is supported. Spring parses request media types
+before sending and response media types while matching, so an unknown charset can fail at either point.</p>
+</div>
+<div class="paragraph">
+<p>Literal URI fragments in the DSL are already encoded: <code>root / "a%20b"</code> requests <code>/a%20b</code>. Pass ordinary Kotlin
+values for path and query arguments; the client applies their formats and percent-encodes the resulting data once.
+For example, a path-variable value <code>%20</code> is sent as <code>%2520</code>, because its percent sign is part of the value. Remaining
+path elements are encoded separately, and repeated query values keep their order. The endpoint path is appended to
+the configured base URI path, retaining its query and fragment.</p>
+</div>
+<div class="paragraph">
+<p>For a request body with multiple media representations, the generated method requires the caller to select the
+representation explicitly. A single representation remains a direct Kotlin body parameter.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ownership_boundary"><a class="anchor" href="#_ownership_boundary"></a>Ownership boundary</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>tapik generates the interface, endpoint method implementations, shared endpoint types, and wire conversion. Your
+application owns how the client is exposed, the <code>RestClient.Builder</code>, base URL, authentication, interceptors, timeouts,
+observability, and Spring bean lifecycle. Regeneration may replace generated source; place application behavior in the
+user-owned component.</p>
+</div>
+<div class="paragraph">
+<p>The default generated package prefix is <code>dev.akif.tapik.generated</code>, and the default type suffix is <code>Client</code>. Each API
+gets its own namespace under that prefix based on its class name relative to the prefix&#8217;s parent package. The example
+configures only <code>packageName</code>. See
+<a href="../reference/generation-options.html#_spring_restclient" class="xref page">Spring RestClient target options</a> for naming configuration.</p>
+</div>
+<div class="paragraph">
+<p>Same-module generation at <code>process-classes</code> can package generated clients for downstream consumers, but source in that
+same module has already compiled and cannot implement or call them. Use the compiled API layout above when the current
+application needs the generated client.</p>
+</div>
+<div class="paragraph">
+<p>Continue with <a href="../reference/troubleshooting.html#a_generated_type_is_missing_during_kotlin_compilation" class="xref page">generated type
+troubleshooting</a> if the interface is unavailable during compilation.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../_'</script>
+<script src="../../_/js/site.js"></script>
+<script src="../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../_/js/theme.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
+<script src="../../search-index.js"></script>
+  </body>
+</html>

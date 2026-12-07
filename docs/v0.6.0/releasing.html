@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Release procedure :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/v0.6.0/releasing.html">
+    <meta name="description" content="Rehearse packaging, verify an external consumer, and publish an approved tapik release.">
+    <meta name="generator" content="Antora 3.2.0">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../_/css/site.css">
+<link rel="stylesheet" href="../../_/css/search.css">
+<link rel="stylesheet" href="../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="index.html">Documentation</a>
+        <a class="navbar-item" href="api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.6.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="endpoints/formats/jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="development.html">Development guide</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.6.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="index.html">tapik</a></li>
+    <li>Contribute</li>
+    <li><a href="releasing.html">Release procedure</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="releasing.html">v0.6.0</a>
+    <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/releasing.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Release procedure</h1>
+<div class="sect1">
+<h2 id="_rehearse_without_publication_credentials"><a class="anchor" href="#_rehearse_without_publication_credentials"></a>Rehearse without publication credentials</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use Java 25 and run from the repository root:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./mvnw -Prelease -Dgpg.skip=true -Dcentral.skipPublishing=true -Dtapik.release.rehearsal=true clean install
+./scripts/verify-gradle.sh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This runs the Maven suite, builds production source and Dokka HTML <code>javadoc</code> JARs, and installs the reactor locally.
+Gradle verification additionally builds the standalone plugin, its marker, and the Gradle external-consumer example
+from an isolated repository with Gradle 9.8, the latest supported version, and configuration-cache failures enabled.
+Neither path signs, deploys, creates tags, or publishes a GitHub release. The manually dispatched
+<code>Rehearse release</code> workflow runs the same credential-free rehearsal on the selected branch. It is an optional preflight,
+not a step in the automatic release workflow.</p>
+</div>
+<div class="paragraph">
+<p>The final example module stages only production artifacts into a fresh temporary Maven repository. It copies cached
+third-party POMs/JARs to reduce downloads, excluding every artifact under <code>dev/akif</code>, then adds this build&#8217;s artifacts.
+Allow several gigabytes of temporary disk space. A custom local repository is taken from Maven settings; uncached
+dependencies still require network access.</p>
+</div>
+<div class="paragraph">
+<p>The external consumer copies the runnable example&#8217;s source and tests, not its <code>target</code> directories. Its independent
+parent POM supplies Kotlin/Spring/Kotest configuration without inheriting tapik&#8217;s development build. The nested Maven
+build verifies registries, OpenAPI generation, generated servers and clients, and their Spring behavior. <code>test-</code> and
+<code>example-</code> tapik artifacts are not staged or needed by that consumer.</p>
+</div>
+<div class="paragraph">
+<p>Inspect these files before approving the release:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>example-application/target/release-rehearsal.txt</code>: temporary workspace location.</p>
+</li>
+<li>
+<p><code>example-application/target/release-staged-artifacts.txt</code>: exact staged artifact inventory.</p>
+</li>
+<li>
+<p><code>example-application/target/release-consumer.log</code>: external Maven output and test results.</p>
+</li>
+<li>
+<p><code>target/gradle-verification/external-consumer.log</code>: external Gradle output and test results.</p>
+</li>
+<li>
+<p><code>target/gradle-verification/external-consumer.txt</code>: retained external Gradle workspace location.</p>
+</li>
+<li>
+<p><code>target/gradle-verification/repository/dev/akif/tapik-plugin-gradle</code>: staged Gradle implementation, sources, HTML
+API documentation, and POM.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The temporary workspace retains its consumer project, repository, and log after either success or failure; remove that
+specific directory manually when no longer needed. CI retains the small diagnostic files for seven days.
+Ordinary <code>./mvnw verify</code> runs the rehearsal helper tests but skips the expensive external build.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_prepare_and_publish_a_release"><a class="anchor" href="#_prepare_and_publish_a_release"></a>Prepare and publish a release</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Dispatch <code>Prepare release version</code> from <code>main</code> and enter the release version you chose, such as <code>1.0.0</code>. The workflow
+updates the root POM, discovered project POMs, and Antora version, runs the Build checks, then opens a release-version
+PR. Gradle examples and current-version documentation read the version from the root POM or Antora attribute.</p>
+</li>
+<li>
+<p>Merge that PR into <code>main</code> using the repository&#8217;s rebase merge option. This starts the release pipeline automatically; no
+separate tag or GitHub Release action is needed.</p>
+</li>
+<li>
+<p>The pipeline creates the matching GitHub Release, publishes Maven artifacts and the Gradle plugin to Central, then
+publishes the versioned documentation. After both publishing workflows succeed, it prepares the next patch SNAPSHOT
+and opens a PR to return <code>main</code> to development.</p>
+</li>
+<li>
+<p>Merge the next-SNAPSHOT PR into <code>main</code> to resume development on that version.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>For the first release while <code>main</code> already contains a stable version, publish its GitHub Release once. The same release
+pipeline then opens the initial next-SNAPSHOT PR, provided that version has not already been published to Maven Central.
+If it has, start with <code>Prepare release version</code> and choose a version newer than the latest release. Later releases use the
+version PR flow above.</p>
+</div>
+<div class="paragraph">
+<p>GitHub Actions must be allowed to create pull requests in the repository settings. The workflows use the built-in
+<code>GITHUB_TOKEN</code>; they do not need a new secret.</p>
+</div>
+<div class="paragraph">
+<p>The automated rehearsal does not prove signing-key access or Central namespace permissions. Those are checked when the
+publishing jobs use the configured repository secrets.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_artifact_publication"><a class="anchor" href="#_artifact_publication"></a>Artifact publication</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The release pipeline checks that the tag points to a commit on <code>main</code>, matches the root Maven and Antora versions, is
+newer than the latest stable tag, and is not already published to Maven Central. It also checks that every reactor module
+inherits the release Maven version.</p>
+</div>
+<div class="paragraph">
+<p>It then runs these stages in order, without another manual dispatch:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Maven: rehearse the Maven and Gradle consumers, sign the artifacts, and publish them to Central.</p>
+</li>
+<li>
+<p>Gradle: wait until every Maven artifact is visible, check that the plugin implementation and marker are unused, verify
+an isolated consumer, and publish both to Maven Central. The workflow also generates release notes.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The Maven Central secrets use the same names as the existing release workflow on <code>main</code>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>MAVEN_CENTRAL_USERNAME</code> and <code>MAVEN_CENTRAL_PASSWORD</code>: the Central Portal user token.</p>
+</li>
+<li>
+<p><code>MAVEN_CENTRAL_SIGNING_KEY</code> and <code>MAVEN_CENTRAL_SIGNING_PASSWORD</code>: the armored GPG private key and its passphrase.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The Maven workflow uses a private, temporary GPG keyring and a generated Maven settings file. Keep these values in GitHub
+secrets; never add them to the repository.</p>
+</div>
+<div class="paragraph">
+<p>The stages are separate so a failed Gradle plugin publication can be retried without uploading an already published
+Maven version. If a stage fails, use the <code>Publish release artifacts</code> workflow&#8217;s manual recovery option from <code>main</code> and
+select the stage to retry. If a Central run times out or fails after upload, inspect the deployment in Central before
+retrying. Published versions cannot be overwritten.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_recovery_and_verification"><a class="anchor" href="#_recovery_and_verification"></a>Recovery and verification</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>Publish release artifacts</code> and <code>Publish documentation</code> can still be dispatched manually to recover a failed stage. The
+regular release path calls both workflows directly and waits for them before creating the next-SNAPSHOT PR.</p>
+</div>
+<div class="paragraph">
+<p>After the workflows finish, verify the public artifact coordinates, latest documentation, and immutable version URLs
+before announcing the release.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../_'</script>
+<script src="../../_/js/site.js"></script>
+<script src="../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../_/js/theme.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
+<script src="../../search-index.js"></script>
+  </body>
+</html>

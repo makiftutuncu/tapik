@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Migrate to 0.6 :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/migration.html">
+    <meta name="description" content="Move an earlier tapik project to version 0.6 with Maven or Gradle.">
+    <meta name="generator" content="Antora 3.2.0">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../_/css/site.css">
+<link rel="stylesheet" href="../_/css/search.css">
+<link rel="stylesheet" href="../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="index.html">Documentation</a>
+        <a class="navbar-item" href="api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.6.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="endpoints/formats/jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.6.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="index.html">tapik</a></li>
+    <li>Start here</li>
+    <li><a href="migration.html">Migrate to 0.6</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="migration.html">v0.6.0</a>
+    <a class="version is-missing" href="v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/migration.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Migrate to 0.6</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>tapik 0.6 is not source- or binary-compatible with earlier releases. The 0.5 repository supported Gradle only; 0.6
+adds Maven support. There is no automatic converter. The Gradle plugin keeps its historical ID but replaces package
+scanning and the earlier generator DSL with compiler-generated registries, explicit generation modes, and named target
+executions. Migrate one small API first and keep the previous build until the new setup works. After migration, follow
+the <a href="compatibility.html" class="xref page">compatibility policy</a>.</p>
+</div>
+<div class="paragraph">
+<p>The names below appeared in an early 0.6 preview, not in the released 0.5 Gradle plugin. If you used that preview, rename
+<code>tapikContract</code> to <code>tapikApiDependency</code>, its classpath name from <code>tapikContractClasspath</code> to
+<code>tapikApiDependencyClasspath</code>, and <code>Mode.COMPILED_CONTRACT</code> to <code>Mode.COMPILED_API_DEPENDENCY</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_move_from_the_previous_gradle_dsl"><a class="anchor" href="#_move_from_the_previous_gradle_dsl"></a>Move from the previous Gradle DSL</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugin ID remains <code>dev.akif.tapik.plugin.gradle</code>, but the old scanner configuration is not supported. Apply the
+current plugin and migrate its settings as follows:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Previous setting</th>
+<th class="tableblock halign-left valign-top">0.6 migration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>basePackage(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remove it. Declare eligible <code>Api</code> values in compiled source. Use <code>includeApis(&#8230;&#8203;)</code> or <code>excludeApis(&#8230;&#8203;)</code> on a named
+  execution when you need to select API IDs.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generatedPackageName(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Set <code>packageName(&#8230;&#8203;)</code> inside each target execution. The old value was appended to the source package; the new value
+  is the complete package prefix, for example <code>packageName("com.example.library.generated")</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>endpointsSuffix(&#8230;&#8203;)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Remove it. The 0.6 targets do not expose this option; shared endpoint type names are derived from the API structure.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Generated output directories</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The old plugin wrote output under <code>build/generated</code> and Kotlin sources under
+  <code>build/generated/sources/tapik/main/kotlin</code>. The new default root is <code>build/generated/tapik</code>, with <code>sources/</code>,
+  <code>resources/</code>, and <code>documentation/</code> subdirectories. Use <code>outputRoot(&#8230;&#8203;)</code> to change it. Remove manual source
+  registration; the plugin wires generated Kotlin for the selected mode.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>springRestClient { &#8230;&#8203; }</code> and <code>springWebMvc { &#8230;&#8203; }</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Register named executions, for example <code>springRestClient("client") { &#8230;&#8203; }</code>. Move <code>clientSuffix(&#8230;&#8203;)</code> and
+  <code>serverSuffix(&#8230;&#8203;)</code> into the matching execution. Set <code>controllerSuffix(&#8230;&#8203;)</code> there if you want to customize the
+  generated controller name.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>markdownDocumentation { &#8230;&#8203; }</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">There is no built-in Markdown target in 0.6. Use a named <code>openApi</code> execution when OpenAPI meets your needs, and set its
+  required version. Otherwise, implement a custom target.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Move to Java 25 and Kotlin 2.4.10. Use Maven 3.9+ or a supported Gradle 9.1-9.8 release. Start with the
+<a href="getting-started.html" class="xref page">Maven quickstart</a>, the <a href="gradle-quickstart.html" class="xref page">Gradle quickstart</a>, or copy the
+<a href="runnable-example.html" class="xref page">runnable example</a>'s layout.</p>
+</li>
+<li>
+<p>Import <code>dev.akif:tapik-bom:0.6.0</code>. Replace old dependencies with the current <code>tapik-core</code>, chosen <code>tapik-format-<strong></code>,
+and required <code>tapik-target-</strong></code> artifacts. Build-plugin versions still need to be explicit.</p>
+</li>
+<li>
+<p>With Maven, enable <code>tapik-plugin-maven</code> as the Kotlin compiler extension and configure its target executions. With
+Gradle, apply <code>dev.akif.tapik.plugin.gradle</code>; it attaches the compiler plugin automatically. Remove old
+discovery/reflection setup; the compiler now produces the registry. See the <a href="reference/maven.html" class="xref page">Maven</a> or
+<a href="reference/gradle.html" class="xref page">Gradle</a> reference.</p>
+</li>
+<li>
+<p>Re-express endpoints as delegated properties of a public <code>Api</code> object or constructible class. Keep user-owned models
+and explicitly attach their formats. Review paths, parameter presence, body alternatives, and outputs against the
+<a href="endpoints/index.html" class="xref page">DSL guide</a>; do not assume previous DSL spelling or generated names still apply.</p>
+</li>
+<li>
+<p>If migrating from the early 0.6 preview, replace reads of <code>Api.id</code> with <code>Api.apiId</code> and named constructor arguments
+from <code>id =</code> to <code>apiId =</code>. This rename does not apply to released 0.5, which had no <code>Api</code> base type.</p>
+</li>
+<li>
+<p>Choose the lifecycle deliberately. Maven same-module output uses <code>process-classes</code>; Gradle uses
+<code>Mode.SAME_PROJECT</code>. Main source implementing generated interfaces should consume a compiled API dependency and use
+Maven <code>generate-sources</code> or Gradle <code>Mode.COMPILED_API_DEPENDENCY</code>.</p>
+</li>
+<li>
+<p>Regenerate everything in a clean build. Implement generated <code>*Server</code> interfaces in handlers, let generated
+<code>*GeneratedController</code> classes handle Spring mappings, and use the generated client interfaces with a transport.</p>
+</li>
+<li>
+<p>Compare generated OpenAPI documents and run request/response tests against the previous application. Check status
+alternatives, headers, defaults, content negotiation, and wire serialization before switching consumers.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Publish the new API artifact and update its consumers together. Compile-time feedback protects typed usage after
+regeneration; it is not a semantic compatibility check against a previously deployed API. API versioning and rollout
+remain application responsibilities.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../_'</script>
+<script src="../_/js/site.js"></script>
+<script src="../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../_/js/theme.js"></script>
+<script src="../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path=".." data-snippet-length="120" src="../_/js/search-ui.js"></script>
+<script src="../search-index.js"></script>
+  </body>
+</html>
