@@ -153,8 +153,8 @@ publishing {
     }
 }
 
-tasks.named("generateMetadataFileForPluginMavenPublication") {
-    dependsOn(tasks.named("dokkaJavadocJar"))
+tasks.matching { it.name == "generateMetadataFileForPluginMavenPublication" }.configureEach {
+    dependsOn("dokkaJavadocJar")
 }
 
 tasks.test {
