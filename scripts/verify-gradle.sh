@@ -49,6 +49,7 @@ GRADLE_USER_HOME="$GRADLE_HOME" "$GRADLE_COMMAND" \
     sourcesJar \
     javadocJar \
     generatePomFileForPluginMavenPublication \
+    generateMetadataFileForPluginMavenPublication \
     generatePomFileForTapikPluginMarkerMavenPublication \
     -PtapikRepository="$MAVEN_REPOSITORY" \
     -PtapikVersion="$VERSION"

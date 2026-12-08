@@ -160,10 +160,19 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-          ref: ${{ env.RELEASE_TAG }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.stage == 'gradle-plugin' && github.sha || env.RELEASE_TAG }}
 
       - name: Set Gradle user home
         run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/gradle-user-home" >> "$GITHUB_ENV"
+
+      - name: Ensure the plugin source matches the release version
+        run: |
+          source_version="$(grep -m 1 '<version>' pom.xml | sed -E 's/.*<version>([^<]+)<\/version>.*/\1/')"
+          if [[ "$source_version" != "$RELEASE_VERSION" ]]; then
+            echo "Checked out source version $source_version, expected $RELEASE_VERSION."
+            echo "For a manual Gradle publication, run from main before merging the next-SNAPSHOT PR."
+            exit 1
+          fi
 
       - name: Wait for Maven Central artifacts to become available
         run: node site/scripts/check-maven-central.mjs --wait "${RELEASE_VERSION}"

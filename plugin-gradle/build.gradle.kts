@@ -153,6 +153,10 @@ publishing {
     }
 }
 
+tasks.named("generateMetadataFileForPluginMavenPublication") {
+    dependsOn(tasks.named("dokkaJavadocJar"))
+}
+
 tasks.test {
     useJUnitPlatform()
     systemProperty("tapik.repository", tapikRepository)
