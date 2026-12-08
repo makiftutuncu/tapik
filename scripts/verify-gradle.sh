@@ -38,7 +38,7 @@ mv "$STAGING_MAVEN_HOME" "$MAVEN_HOME"
 rmdir "$STAGING_ROOT"
 mkdir -p "$GRADLE_HOME"
 
-echo "Checking and publishing the Gradle plugin with $GRADLE_COMMAND"
+echo "Checking the Gradle plugin with $GRADLE_COMMAND"
 GRADLE_USER_HOME="$GRADLE_HOME" "$GRADLE_COMMAND" \
     --no-daemon \
     --configuration-cache \
@@ -47,7 +47,7 @@ GRADLE_USER_HOME="$GRADLE_HOME" "$GRADLE_COMMAND" \
     clean \
     check \
     sourcesJar \
-    javadocJar \
+    dokkaJavadocJar \
     generatePomFileForPluginMavenPublication \
     generateMetadataFileForPluginMavenPublication \
     generatePomFileForTapikPluginMarkerMavenPublication \

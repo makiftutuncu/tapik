@@ -4,7 +4,6 @@ import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import com.vanniktech.maven.publish.SourcesJar
 import java.net.URI
 import org.gradle.api.tasks.WriteProperties
-import org.gradle.jvm.tasks.Jar
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -57,7 +56,6 @@ java {
         languageVersion.set(JavaLanguageVersion.of(25))
     }
     withSourcesJar()
-    withJavadocJar()
 }
 
 kotlin {
@@ -102,11 +100,6 @@ extensions.configure<MavenPublishBaseExtension>("mavenPublishing") {
             sourcesJar = SourcesJar.Sources()
         )
     )
-}
-
-tasks.named<Jar>("javadocJar") {
-    dependsOn(tasks.named("dokkaGeneratePublicationHtml"))
-    from(layout.buildDirectory.dir("dokka/html"))
 }
 
 publishing {
