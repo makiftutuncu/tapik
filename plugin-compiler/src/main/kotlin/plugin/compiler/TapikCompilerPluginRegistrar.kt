@@ -2,12 +2,13 @@ package dev.akif.tapik.plugin.compiler
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.cli.common.config.kotlinSourceRoots
-import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
+import org.jetbrains.kotlin.config.MessageCollectorAccess
+import org.jetbrains.kotlin.config.messageCollector
 import java.nio.file.Path
 
 /** Registers tapik's JVM API-registry generation with the Kotlin compiler. */
@@ -21,7 +22,8 @@ class TapikCompilerPluginRegistrar : CompilerPluginRegistrar() {
 
     /** Registers API-registry generation for this compilation. */
     override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
-        val messages = configuration.get(CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY, MessageCollector.NONE)
+        @OptIn(MessageCollectorAccess::class)
+        val messages = configuration.messageCollector
         val outputDirectory = configuration[JVMConfigurationKeys.OUTPUT_DIRECTORY] ?: return
         val configuredSourceRoots = configuration.getList(SOURCE_ROOTS).map(Path::of)
         IrGenerationExtension.registerExtension(
