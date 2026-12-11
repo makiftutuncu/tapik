@@ -154,7 +154,7 @@ abstract class TapikGenerateTask
                     "tapik Gradle generation supports Kotlin/JVM projects only; detected ${projectType.get()}"
                 }
                 require(isSupportedGradleVersion(gradleVersion.get())) {
-                    "tapik Gradle generation supports Gradle 9.1 through 9.8; detected ${gradleVersion.get()}"
+                    "tapik Gradle generation supports Gradle 9.1 through 9.9; detected ${gradleVersion.get()}"
                 }
                 require(javaVersion.get() == "25") {
                     "tapik Gradle generation supports Java 25; detected Java ${javaVersion.get()}"

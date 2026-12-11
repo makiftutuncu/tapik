@@ -10,10 +10,10 @@ class GradleCompatibilitySpec :
         test("generate with the latest supported Gradle, Java 25, and the supported Kotlin version") {
             val fixture = CacheableGenerationFixture.create()
 
-            val first = fixture.run("9.8.0")
+            val first = fixture.run("9.9.4")
             first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
 
-            val second = fixture.run("9.8.0")
+            val second = fixture.run("9.9.4")
             second.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
             second.output shouldContain "Reusing configuration cache."
         }

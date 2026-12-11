@@ -221,9 +221,13 @@ class TapikExtensionSpec :
             task.projectType.set("Kotlin/JVM")
             task.gradleVersion.set("9.0.0")
             shouldThrow<GradleException> { task.validateEnvironment() }.message shouldContain
-                "supports Gradle 9.1 through 9.8"
+                "supports Gradle 9.1 through 9.9"
 
-            task.gradleVersion.set("9.8.0")
+            task.gradleVersion.set("9.10.0")
+            shouldThrow<GradleException> { task.validateEnvironment() }.message shouldContain
+                "supports Gradle 9.1 through 9.9"
+
+            task.gradleVersion.set("9.9.4")
             task.javaVersion.set("24")
             shouldThrow<GradleException> { task.validateEnvironment() }.message shouldContain
                 "supports Java 25"
