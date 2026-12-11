@@ -37,5 +37,5 @@ internal fun Project.configureTapikEnvironment(generation: TaskProvider<TapikGen
 
 internal fun isSupportedGradleVersion(version: String): Boolean {
     val candidate = GradleVersion.version(version).baseVersion
-    return candidate >= GradleVersion.version("9.1") && candidate < GradleVersion.version("9.9")
+    return candidate >= GradleVersion.version("9.1") && candidate < GradleVersion.version("9.10")
 }

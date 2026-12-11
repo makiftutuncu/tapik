@@ -9,7 +9,7 @@ continue with the xref:reference/gradle.adoc[Gradle reference].
 
 * Java 25
 * Kotlin 2.5.0
-* Gradle 9.1 through 9.8
+* Gradle 9.1 through 9.9
 
 == Run the example
 

@@ -13,7 +13,7 @@ Use Java 25 and run from the repository root:
 
 This runs the Maven suite, builds production source and Dokka HTML `javadoc` JARs, and installs the reactor locally.
 Gradle verification additionally builds the standalone plugin, its marker, and the Gradle external-consumer example
-from an isolated repository with Gradle 9.8, the latest supported version, and configuration-cache failures enabled.
+from an isolated repository with Gradle 9.9, the latest supported version, and configuration-cache failures enabled.
 Neither path signs, deploys, creates tags, or publishes a GitHub release. The manually dispatched
 `Rehearse release` workflow runs the same credential-free rehearsal on the selected branch. It is an optional preflight,
 not a step in the automatic release workflow.

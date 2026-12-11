@@ -117,10 +117,10 @@ jobs:
           gpg-private-key: ${{ secrets.MAVEN_CENTRAL_SIGNING_KEY }}
           gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
 
-      - name: Set up Gradle 9.8
+      - name: Set up Gradle 9.9
         uses: gradle/actions/setup-gradle@v6.4.1
         with:
-          gradle-version: '9.8.0'
+          gradle-version: '9.9.4'
 
       - name: Publish signed Maven artifacts to Central
         run: ./mvnw --batch-mode --no-transfer-progress -Prelease clean deploy
@@ -183,10 +183,10 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Set up Gradle 9.8
+      - name: Set up Gradle 9.9
         uses: gradle/actions/setup-gradle@v6.4.1
         with:
-          gradle-version: '9.8.0'
+          gradle-version: '9.9.4'
 
       - name: Verify the release plugin with an isolated consumer
         run: ./scripts/verify-gradle.sh

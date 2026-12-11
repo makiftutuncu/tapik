@@ -7,8 +7,8 @@ selection rules, configuration tree, and generated artifacts used by other tapik
 `dev.akif:tapik-plugin-gradle` and preserves the public Gradle plugin ID `dev.akif.tapik.plugin.gradle`.
 
 The initial supported project type is Kotlin/JVM. Its supported toolchain intersection is Java 25, Kotlin 2.5.0, and
-Gradle 9.1 through 9.8 inclusive. Compatibility coverage runs the complete Gradle functional suite against both Gradle
-9.1 and 9.8 with that Java and Kotlin version; every version in that range is supported.
+Gradle 9.1 through 9.9 inclusive. Compatibility coverage runs the complete Gradle functional suite against both Gradle
+9.1 and 9.9 with that Java and Kotlin version; every version in that range is supported.
 The tapik plugin does not turn a Java-only, Android, or Kotlin Multiplatform project into a Kotlin/JVM project. Android
 and Kotlin Multiplatform integration are explicitly deferred; their compilations, variants, source sets, and packaging
 rules are outside the initial adapter scope.
@@ -373,7 +373,7 @@ Applying the plugin before Kotlin/JVM is supported; compatibility validation wai
 configuration have had the opportunity to observe it. Running a tapik task without `org.jetbrains.kotlin.jvm`, or in
 an Android or Kotlin Multiplatform project, fails with the detected project type and states that the initial adapter
 supports Kotlin/JVM only. An unsupported Gradle, Java, or Kotlin version reports the detected and supported versions.
-The compatibility suite treats Gradle 9.1 and 9.8 as separate required endpoints rather than testing only the build's
+The compatibility suite treats Gradle 9.1 and 9.9 as separate required endpoints rather than testing only the build's
 default wrapper version.
 
 The detected project type and the Gradle, Java, and Kotlin versions that govern compatibility are stable task inputs,

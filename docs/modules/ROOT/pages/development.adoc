@@ -41,7 +41,7 @@ with:
 ----
 
 Set `GRADLE=gradle` to use a Gradle installation selected by a version manager or CI instead of the plugin wrapper.
-Run the script with the latest supported Gradle version, 9.8. Every Gradle invocation enables configuration cache and
+Run the script with the latest supported Gradle version, 9.9. Every Gradle invocation enables configuration cache and
 treats cache problems as failures. The command installs Maven-built tapik dependencies
 into `target/gradle-verification/repository`, checks and publishes the plugin implementation and marker there,
 validates its source and Dokka HTML archives, and builds a copied consumer through the published marker. It does not

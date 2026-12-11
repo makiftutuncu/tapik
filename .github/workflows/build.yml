@@ -88,10 +88,10 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Set up Gradle 9.8
+      - name: Set up Gradle 9.9
         uses: gradle/actions/setup-gradle@v6.4.1
         with:
-          gradle-version: '9.8.0'
+          gradle-version: '9.9.4'
 
       - name: Verify the plugin and external consumer
         run: ./scripts/verify-gradle.sh
