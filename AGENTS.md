@@ -7,7 +7,7 @@ types and favor compile-time feedback. OpenAPI is a generated target, never the 
 
 ## Development
 
-- Use Java 25, the Maven Wrapper, Kotlin 2.4+, and Kotest.
+- Use Java 25, the Maven Wrapper, the Kotlin version pinned in the root POM, and Kotest.
 - Run `./mvnw verify` for the complete build.
 - Write or update the relevant file under `specification/` before changing public behavior.
 - Follow red-green-refactor: add a failing Kotest specification, implement the smallest coherent behavior, then

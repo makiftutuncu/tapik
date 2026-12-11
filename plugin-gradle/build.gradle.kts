@@ -170,6 +170,7 @@ val generatePluginProperties = tasks.register<WriteProperties>("generatePluginPr
             .file("dev/akif/tapik/plugin/gradle/plugin.properties")
             .asFile
     property("version", tapikVersion)
+    property("kotlinVersion", kotlinVersion)
 }
 
 sourceSets.main {
