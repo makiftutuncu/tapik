@@ -19,7 +19,7 @@ pluginManagement {
     }
     // tag::plugin-versions[]
     plugins {
-        id("org.jetbrains.kotlin.jvm") version "2.4.10"
+        id("org.jetbrains.kotlin.jvm") version "2.5.0"
         id("dev.akif.tapik.plugin.gradle") version
             providers.gradleProperty("tapikVersion").orElse(providers.provider {
                 val rootPom = settingsDir.parentFile.resolve("pom.xml").readText()

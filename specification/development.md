@@ -4,7 +4,7 @@
 
 - Java 25
 - Maven 3.9+ through the included wrapper
-- Kotlin 2.4.10 or a later compatible 2.4 release
+- Kotlin 2.5.0
 - Kotest 6.2
 
 The build fails outside the supported Java and Maven ranges.
