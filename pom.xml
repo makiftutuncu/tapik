@@ -70,6 +70,7 @@
         <kotest.version>6.2.4</kotest.version>
         <kotlinx-serialization.version>1.11.0</kotlinx-serialization.version>
         <spring-boot.version>4.0.8</spring-boot.version>
+        <jackson.version>3.3.0</jackson.version>
         <jakarta-servlet.version>6.1.0</jakarta-servlet.version>
         <maven.enforcer.version>3.6.2</maven.enforcer.version>
         <maven.exec.version>3.5.0</maven.exec.version>
@@ -94,6 +95,14 @@
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-bom</artifactId>
                 <version>${kotlin.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Import Jackson before Spring Boot so all Jackson 3 modules use the same release. -->
+            <dependency>
+                <groupId>tools.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
