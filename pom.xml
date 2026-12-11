@@ -69,7 +69,7 @@
         <kotlin.version>2.4.10</kotlin.version>
         <kotest.version>6.2.4</kotest.version>
         <kotlinx-serialization.version>1.11.0</kotlinx-serialization.version>
-        <spring-boot.version>4.0.8</spring-boot.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
         <jakarta-servlet.version>6.1.0</jakarta-servlet.version>
         <maven.enforcer.version>3.6.2</maven.enforcer.version>
         <maven.exec.version>3.5.0</maven.exec.version>

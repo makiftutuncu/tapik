@@ -17,7 +17,7 @@ val tapikVersion = providers.gradleProperty("tapikVersion").orElse(providers.pro
 
 dependencies {
     implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
-    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.0.8"))
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
     testImplementation(platform("io.kotest:kotest-bom:6.2.4"))
 
     // tag::compiled-api-dependencies[]
