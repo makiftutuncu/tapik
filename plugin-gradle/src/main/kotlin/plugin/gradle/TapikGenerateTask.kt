@@ -159,8 +159,8 @@ abstract class TapikGenerateTask
                 require(javaVersion.get() == "25") {
                     "tapik Gradle generation supports Java 25; detected Java ${javaVersion.get()}"
                 }
-                require(kotlinVersion.get() == "2.4.10") {
-                    "tapik Gradle generation supports Kotlin 2.4.10; detected Kotlin ${kotlinVersion.get()}"
+                require(kotlinVersion.get() == "2.5.0") {
+                    "tapik Gradle generation supports Kotlin 2.5.0; detected Kotlin ${kotlinVersion.get()}"
                 }
             } catch (failure: IllegalArgumentException) {
                 throw GradleException(failure.message ?: "Unsupported tapik Gradle environment", failure)

@@ -7,7 +7,7 @@ import org.gradle.testkit.runner.TaskOutcome
 
 class GradleCompatibilitySpec :
     FunSpec({
-        test("generate with the latest supported Gradle, Java 25, and Kotlin 2.4.10") {
+        test("generate with the latest supported Gradle, Java 25, and Kotlin 2.5.0") {
             val fixture = CacheableGenerationFixture.create()
 
             val first = fixture.run("9.8.0")
@@ -25,12 +25,12 @@ class GradleCompatibilitySpec :
             val generated = fixture.generatedFiles()
 
             fixture.configure { configuration ->
-                configuration.copy(kotlinInputVersion = "2.4.0")
+                configuration.copy(kotlinInputVersion = "2.4.10")
             }
             val failure = fixture.runAndFail()
 
             failure.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.FAILED
-            failure.output shouldContain "tapik Gradle generation supports Kotlin 2.4.10; detected Kotlin 2.4.0"
+            failure.output shouldContain "tapik Gradle generation supports Kotlin 2.5.0; detected Kotlin 2.4.10"
             fixture.generatedFiles() shouldBe generated
         }
 

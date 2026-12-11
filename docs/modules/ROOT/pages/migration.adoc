@@ -47,7 +47,7 @@ current plugin and migrate its settings as follows:
   required version. Otherwise, implement a custom target.
 |===
 
-. Move to Java 25 and Kotlin 2.4.10. Use Maven 3.9+ or a supported Gradle 9.1-9.8 release. Start with the
+. Move to Java 25 and Kotlin 2.5.0. Use Maven 3.9+ or a supported Gradle 9.1-9.8 release. Start with the
   xref:getting-started.adoc[Maven quickstart], the xref:gradle-quickstart.adoc[Gradle quickstart], or copy the
   xref:runnable-example.adoc[runnable example]'s layout.
 . Import `dev.akif:tapik-bom:{tapik-version}`. Replace old dependencies with the current `tapik-core`, chosen `tapik-format-*`,

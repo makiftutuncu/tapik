@@ -6,7 +6,7 @@ The Gradle adapter is a host for the same compiler-generated API registries, hos
 selection rules, configuration tree, and generated artifacts used by other tapik hosts. It is published as
 `dev.akif:tapik-plugin-gradle` and preserves the public Gradle plugin ID `dev.akif.tapik.plugin.gradle`.
 
-The initial supported project type is Kotlin/JVM. Its supported toolchain intersection is Java 25, Kotlin 2.4.10, and
+The initial supported project type is Kotlin/JVM. Its supported toolchain intersection is Java 25, Kotlin 2.5.0, and
 Gradle 9.1 through 9.8 inclusive. Compatibility coverage runs the complete Gradle functional suite against both Gradle
 9.1 and 9.8 with that Java and Kotlin version; every version in that range is supported.
 The tapik plugin does not turn a Java-only, Android, or Kotlin Multiplatform project into a Kotlin/JVM project. Android
@@ -421,7 +421,7 @@ All target executions in one project remain nested inputs of its single `tapikGe
 output root. The adapter never creates one output-owning task per execution. Distinct projects retain distinct default
 output roots and may run generation in parallel without overlapping output ownership. Every functional lifecycle is
 exercised twice with the configuration cache, and the supported Gradle endpoints are exercised with Java 25 and Kotlin
-2.4.10.
+2.5.0.
 
 ## Diagnostics
 

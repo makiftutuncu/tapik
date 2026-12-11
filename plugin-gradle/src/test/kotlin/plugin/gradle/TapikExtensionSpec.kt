@@ -229,11 +229,11 @@ class TapikExtensionSpec :
                 "supports Java 25"
 
             task.javaVersion.set("25")
-            task.kotlinVersion.set("2.4.0")
-            shouldThrow<GradleException> { task.validateEnvironment() }.message shouldContain
-                "supports Kotlin 2.4.10"
-
             task.kotlinVersion.set("2.4.10")
+            shouldThrow<GradleException> { task.validateEnvironment() }.message shouldContain
+                "supports Kotlin 2.5.0"
+
+            task.kotlinVersion.set("2.5.0")
             task.validateEnvironment()
         }
 
