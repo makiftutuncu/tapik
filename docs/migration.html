@@ -6,7 +6,7 @@
     <title>Migrate to 0.6 :: tapik</title>
     <link rel="canonical" href="https://tapik.akif.dev/docs/migration.html">
     <meta name="description" content="Move an earlier tapik project to version 0.6 with Maven or Gradle.">
-    <meta name="generator" content="Antora 3.2.0">
+    <meta name="generator" content="Antora 3.2.3">
 <script>
   (() => {
     try {
@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.6.0">
+<div class="nav-container" data-component="docs" data-version="v0.6.1">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -236,14 +236,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.6.0</span>
+    <span class="version">v0.6.1</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="index.html">v0.6.0</a>
+          <a href="index.html">v0.6.1</a>
+        </li>
+        <li class="version">
+          <a href="v0.6.0/index.html">v0.6.0</a>
         </li>
         <li class="version">
           <a href="v0.5.0/index.html">v0.5.0</a>
@@ -296,9 +299,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.6.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.6.1</button>
   <div class="version-menu">
-    <a class="version is-current" href="migration.html">v0.6.0</a>
+    <a class="version is-current" href="migration.html">v0.6.1</a>
+    <a class="version" href="v0.6.0/migration.html">v0.6.0</a>
     <a class="version is-missing" href="v0.5.0/index.html">v0.5.0</a>
     <a class="version is-missing" href="v0.4.1/index.html">v0.4.1</a>
     <a class="version is-missing" href="v0.4.0/index.html">v0.4.0</a>
@@ -312,7 +316,7 @@
     <a class="version is-missing" href="v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.0/docs/modules/ROOT/pages/migration.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.6.1/docs/modules/ROOT/pages/migration.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -392,12 +396,12 @@ current plugin and migrate its settings as follows:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Move to Java 25 and Kotlin 2.4.10. Use Maven 3.9+ or a supported Gradle 9.1-9.8 release. Start with the
+<p>Move to Java 25 and Kotlin 2.5.0. Use Maven 3.9+ or a supported Gradle 9.1-9.9 release. Start with the
 <a href="getting-started.html" class="xref page">Maven quickstart</a>, the <a href="gradle-quickstart.html" class="xref page">Gradle quickstart</a>, or copy the
 <a href="runnable-example.html" class="xref page">runnable example</a>'s layout.</p>
 </li>
 <li>
-<p>Import <code>dev.akif:tapik-bom:0.6.0</code>. Replace old dependencies with the current <code>tapik-core</code>, chosen <code>tapik-format-<strong></code>,
+<p>Import <code>dev.akif:tapik-bom:0.6.1</code>. Replace old dependencies with the current <code>tapik-core</code>, chosen <code>tapik-format-<strong></code>,
 and required <code>tapik-target-</strong></code> artifacts. Build-plugin versions still need to be explicit.</p>
 </li>
 <li>
