@@ -90,6 +90,11 @@ screenshots and traces; CI uploads those diagnostics and requires the suite to p
 The historical documentation is read from local Git tags, so a shallow checkout must fetch the release tags before
 building. CI checks out complete tag history automatically.
 
+== AI use disclaimer
+
+AI tools have assisted with tapik's development and documentation. The maintainers are responsible for the changes
+they accept.
+
 == Publishing a release
 
 Dispatch `Prepare release version` from `main` and enter the stable version to release. It updates project versions,

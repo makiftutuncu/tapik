@@ -102,6 +102,8 @@ details, and DSL explanations belong in the website guides and references. Any R
 tested runnable source example and link to that source. Example-module READMEs explain how to run their example and link
 to the published shared guides; repository development instructions may link to local source documentation.
 
+The root README and the development guide disclose the use of AI tools in tapik's development and documentation.
+
 The narrative documentation is organized around user goals rather than tapik's internal modules:
 
 1. Start here: product overview, choose a goal, quickstart, and runnable example.

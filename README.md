@@ -77,6 +77,11 @@ The repository contains the [behavioral specifications](specification/README.md)
 [source-backed documentation](docs/modules/ROOT/pages/index.adoc), and runnable examples. Start with the
 [development guide](https://tapik.akif.dev/docs/development.html) before changing public behavior.
 
+## AI use disclaimer
+
+AI tools have assisted with tapik's development and documentation. The maintainers are responsible for the changes
+they accept.
+
 ## License
 
 tapik is available under the [MIT License](LICENSE).
