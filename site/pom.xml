@@ -95,6 +95,15 @@
             <artifactId>ktor-server-core-jvm</artifactId>
         </dependency>
         <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-target-ktor-client</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Optional in tapik-target-ktor-client; the API reference still needs its public signatures. -->
+            <groupId>io.ktor</groupId>
+            <artifactId>ktor-client-core-jvm</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-core</artifactId>
             <scope>provided</scope>
@@ -174,6 +183,7 @@
                         <dir>${project.basedir}/../target-spring-restclient/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-spring-webmvc/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-ktor-server/src/main/kotlin</dir>
+                        <dir>${project.basedir}/../target-ktor-client/src/main/kotlin</dir>
                     </sourceDirectories>
                 </configuration>
             </plugin>

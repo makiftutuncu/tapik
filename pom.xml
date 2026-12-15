@@ -59,6 +59,7 @@
         <module>target-spring-restclient</module>
         <module>target-spring-webmvc</module>
         <module>target-ktor-server</module>
+        <module>target-ktor-client</module>
         <module>target-openapi</module>
         <module>plugin-maven</module>
         <module>example-contract</module>
