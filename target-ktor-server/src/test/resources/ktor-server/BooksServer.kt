@@ -5,7 +5,10 @@ import dev.akif.tapik.common.server.matchesRequestMediaType
 import dev.akif.tapik.common.server.selectResponseMediaType
 import dev.akif.tapik.target.ktor.server.decodeRequest
 import dev.akif.tapik.target.ktor.server.handleTapikCall
+import dev.akif.tapik.target.ktor.server.ktorAccept
+import dev.akif.tapik.target.ktor.server.ktorContentType
 import dev.akif.tapik.target.ktor.server.ktorNotAcceptable
+import dev.akif.tapik.target.ktor.server.ktorQueryValues
 import dev.akif.tapik.target.ktor.server.ktorUnsupportedMediaType
 import dev.akif.tapik.target.ktor.server.receiveTapikBody
 import dev.akif.tapik.target.ktor.server.requireKtorInput
@@ -14,10 +17,9 @@ import dev.akif.tapik.test.fixtures.library.AuthorId
 import dev.akif.tapik.test.fixtures.library.BookId
 import dev.akif.tapik.test.fixtures.library.Books
 import dev.akif.tapik.test.fixtures.library.CreateBook
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
-import io.ktor.server.application.ApplicationCall
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.RoutingCall
 import io.ktor.server.routing.route
 import java.util.UUID
 
@@ -60,13 +62,13 @@ public fun Route.booksRoutes(handler: BooksServer) {
 
 private suspend fun handleList(
     handler: BooksServer,
-    call: ApplicationCall
+    call: RoutingCall
 ) = handleTapikCall(call) {
     val booksApi: Books = handler.booksApi
-    val pageRaw = call.request.queryParameters["page"]
-    val authorIdRaw = call.request.queryParameters.getAll("authorId")
+    val pageRaw = call.request.ktorQueryValues("page")?.first()
+    val authorIdRaw = call.request.ktorQueryValues("authorId")
     val xRequestIdRaw = requireKtorInput(call.request.headers["X-Request-Id"], "Books.list", "header", "X-Request-Id")
-    val accept = call.request.headers[HttpHeaders.Accept]
+    val accept = ktorAccept(call.request.headers)
     val page = pageRaw?.let { raw -> decodeRequest(booksApi.list.uri.queries._1.format, raw, "Books.list query page") } ?: booksApi.list.uri.queries._1.presence.value
     val authorId = authorIdRaw?.let { raw -> decodeRequest(booksApi.list.uri.queries._2.format, raw, "Books.list query authorId") }
     val xRequestId = decodeRequest(booksApi.list.headers._1.format, xRequestIdRaw, "Books.list header X-Request-Id")
@@ -92,12 +94,12 @@ private suspend fun handleList(
 
 private suspend fun handleGet(
     handler: BooksServer,
-    call: ApplicationCall
+    call: RoutingCall
 ) = handleTapikCall(call) {
     val booksApi: Books = handler.booksApi
-    val bookIdRaw = requireKtorInput(call.parameters["bookId"], "Books.get", "path", "bookId")
+    val bookIdRaw = requireKtorInput(call.pathParameters["bookId"], "Books.get", "path", "bookId")
     val xRequestIdRaw = requireKtorInput(call.request.headers["X-Request-Id"], "Books.get", "header", "X-Request-Id")
-    val accept = call.request.headers[HttpHeaders.Accept]
+    val accept = ktorAccept(call.request.headers)
     val bookId = decodeRequest(booksApi.get.uri.paths._1.format, bookIdRaw, "Books.get path bookId")
     val xRequestId = decodeRequest(booksApi.get.headers._1.format, xRequestIdRaw, "Books.get header X-Request-Id")
     val response =
@@ -126,17 +128,17 @@ private suspend fun handleGet(
 
 private suspend fun handleCreate(
     handler: BooksServer,
-    call: ApplicationCall
+    call: RoutingCall
 ) = handleTapikCall(call) {
     val booksApi: Books = handler.booksApi
     val xRequestIdRaw = requireKtorInput(call.request.headers["X-Request-Id"], "Books.create", "header", "X-Request-Id")
-    val contentType = call.request.headers[HttpHeaders.ContentType]
-    val bodyBytes = call.receiveTapikBody()
-    val accept = call.request.headers[HttpHeaders.Accept]
+    val accept = ktorAccept(call.request.headers)
     val xRequestId = decodeRequest(booksApi.create.headers._1.format, xRequestIdRaw, "Books.create header X-Request-Id")
+    val contentType = ktorContentType(call.request.headers, "Books.create")
     val body =
         when {
-            matchesRequestMediaType(contentType, booksApi.create.input.bodies._1.mediaType) -> decodeRequest(booksApi.create.input.bodies._1.format, bodyBytes, "Books.create body")
+            matchesRequestMediaType(contentType, booksApi.create.input.bodies._1.mediaType) ->
+                decodeRequest(booksApi.create.input.bodies._1.format, call.receiveTapikBody(), "Books.create body")
             else -> ktorUnsupportedMediaType(contentType, "Books.create")
         }
     val response =

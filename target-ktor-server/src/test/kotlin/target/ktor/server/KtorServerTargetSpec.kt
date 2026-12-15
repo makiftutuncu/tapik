@@ -155,6 +155,65 @@ class KtorServerTargetSpec :
 
             withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
         }
+
+        test("compile when queries collide with adapter temporaries and the API property") {
+            val result = KtorServerTarget.generate(GenerationRequest(apis = listOf(KtorRawNameCollisions)))
+            val source = result.serverSource()
+            val compilation = compileKotlin(*result.artifacts.map(GeneratedArtifact::content).toTypedArray())
+
+            withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
+            source shouldContain "accept: String,"
+            source shouldContain "pageRaw: String,"
+        }
+
+        test("escape summaries and endpoint IDs in generated source") {
+            val result = KtorServerTarget.generate(GenerationRequest(apis = listOf(KtorEscapes)))
+            val compilation = compileKotlin(*result.artifacts.map(GeneratedArtifact::content).toTypedArray())
+
+            withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
+        }
+
+        test("register root endpoints without a trailing-slash selector") {
+            val source = KtorServerTarget.generate(GenerationRequest(apis = listOf(KtorEscapes))).serverSource()
+
+            source shouldContain "method(HttpMethod.Get) {"
+            source shouldNotContain "route(\"/\","
+        }
+
+        test("reject path segments that Ktor's route syntax reinterprets") {
+            listOf(
+                KtorWildcardLiteral to "KtorWildcardLiteral.any literal path segment '*'",
+                KtorBraceLiteral to "KtorBraceLiteral.braces literal path segment '{id}'",
+                KtorPercentLiteral to "KtorPercentLiteral.percent literal path segment '%zz'",
+                KtorTailcardName to "KtorTailcardName.tail path variable 'rest...'",
+                KtorCaseNames to "KtorCaseNames.cases path variables 'id' and 'ID' differ only by case"
+            ).forEach { (api, expected) ->
+                shouldThrow<IllegalArgumentException> {
+                    KtorServerTarget.generate(GenerationRequest(apis = listOf(api)))
+                }.message shouldContain expected
+            }
+        }
+
+        test("reject a serverSuffix colliding with shared endpoint types") {
+            shouldThrow<IllegalArgumentException> {
+                KtorServerTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books),
+                        configuration = targetConfigurationOf("serverSuffix" to "Endpoints")
+                    )
+                )
+            }.message shouldContain
+                "'serverSuffix' Endpoints gives BooksEndpoints the source path of the shared endpoint types"
+            shouldThrow<IllegalArgumentException> {
+                KtorServerTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(KtorSuffix),
+                        configuration = targetConfigurationOf("serverSuffix" to "HandlerResponse")
+                    )
+                )
+            }.message shouldContain
+                "'serverSuffix' HandlerResponse gives KtorSuffixHandlerResponse the name of a shared endpoint type"
+        }
     })
 
 private fun GenerationResult.serverSource(): String =
@@ -233,3 +292,47 @@ private val textFormat: ByteArrayFormat<String> =
             ),
         schema = ScalarSchema(SchemaType.STRING)
     )
+
+public object KtorRawNameCollisions : Api() {
+    public val search by
+        post(
+            root / "search" +
+                query.string("accept") +
+                query.string("pageRaw") +
+                query.string("page").optional() +
+                query.string("ktorRawNameCollisionsApi").optional() +
+                query.string("contentType").optional() +
+                query.string("bodyBytes").optional()
+        ).input(body(MediaType.PlainText, textFormat))
+            .output(Status.Ok with body(MediaType.PlainText, textFormat))
+}
+
+public object KtorEscapes : Api(apiId = "Ktor\"Escapes${'$'}{x}") {
+    public val home by
+        get(root, summary = "Accepts application/* and text/*")
+            .output(statusesOf(Status.Ok, Status.Accepted) with noBody)
+}
+
+public object KtorWildcardLiteral : Api() {
+    public val any by get(root / "*")
+}
+
+public object KtorBraceLiteral : Api() {
+    public val braces by get(root / "{id}")
+}
+
+public object KtorPercentLiteral : Api() {
+    public val percent by get(root / "%zz")
+}
+
+public object KtorTailcardName : Api() {
+    public val tail by get(root / "files" / path.string("rest..."))
+}
+
+public object KtorCaseNames : Api() {
+    public val cases by get(root / path.string("id") / path.string("ID"))
+}
+
+public object KtorSuffix : Api() {
+    public val ktorSuffixHandler by get(root / "handler")
+}

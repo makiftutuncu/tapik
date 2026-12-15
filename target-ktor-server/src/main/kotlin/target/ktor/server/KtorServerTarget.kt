@@ -28,10 +28,25 @@ object KtorServerTarget : GenerationTarget {
                 val serverName = apiTypeName + configuration.serverSuffix
                 val routesName = apiTypeName.replaceFirstChar(Char::lowercaseChar) + configuration.routesSuffix
                 val compiled = CompiledApiReader.read(api)
+                val endpointTypes = endpointTypesArtifact(compiled, packageName)
+                val serverPath = packageName.replace('.', '/') + "/$serverName.kt"
+                val suffix = configuration.serverSuffix
+                require(!serverPath.equals(endpointTypes.relativePath, ignoreCase = true)) {
+                    "Ktor server target 'serverSuffix' $suffix gives $serverName the source path of the shared " +
+                        "endpoint types"
+                }
+                require(
+                    endpointTypeNames(compiled).none { names ->
+                        serverName == names.response ||
+                            serverName == names.requestBody
+                    }
+                ) {
+                    "Ktor server target 'serverSuffix' $suffix gives $serverName the name of a shared endpoint type"
+                }
                 listOf(
-                    endpointTypesArtifact(compiled, packageName),
+                    endpointTypes,
                     GeneratedArtifact(
-                        relativePath = packageName.replace('.', '/') + "/$serverName.kt",
+                        relativePath = serverPath,
                         mediaType = "text/x-kotlin",
                         kind = ArtifactKind.SOURCE,
                         content = KtorServerGenerator(packageName, serverName, routesName).generate(compiled)

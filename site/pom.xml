@@ -86,6 +86,11 @@
             <artifactId>tapik-target-ktor-server</artifactId>
         </dependency>
         <dependency>
+            <!-- Optional in tapik-target-ktor-server; the API reference still needs its public signatures. -->
+            <groupId>io.ktor</groupId>
+            <artifactId>ktor-server-core-jvm</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.apache.maven</groupId>
             <artifactId>maven-core</artifactId>
             <scope>provided</scope>
