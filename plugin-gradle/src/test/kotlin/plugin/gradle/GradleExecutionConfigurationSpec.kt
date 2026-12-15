@@ -71,4 +71,27 @@ class GradleExecutionConfigurationSpec :
                     "controllerSuffix" to ScalarGradleConfigurationValue("Controller")
                 )
         }
+
+        test("translate Ktor server values and omit unset ones") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+            extension.ktorServer("defaults", Action {})
+            extension.ktorServer(
+                "explicit",
+                Action { execution ->
+                    execution.packageName("com.example.ktor")
+                    execution.serverSuffix("Handler")
+                    execution.routesSuffix("Endpoints")
+                }
+            )
+
+            extension.orderedExecutions.get()[0].generationConfiguration() shouldContainExactly emptyMap()
+            extension.orderedExecutions.get()[1].generationConfiguration() shouldContainExactly
+                linkedMapOf(
+                    "packageName" to ScalarGradleConfigurationValue("com.example.ktor"),
+                    "serverSuffix" to ScalarGradleConfigurationValue("Handler"),
+                    "routesSuffix" to ScalarGradleConfigurationValue("Endpoints")
+                )
+        }
     })

@@ -2,6 +2,7 @@ package dev.akif.tapik.plugin.gradle
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.maps.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -269,5 +270,33 @@ class TapikExtensionSpec :
             generationTasks
                 .single()
                 .outputs.files.singleFile shouldBe extension.outputRoot.get().asFile
+        }
+
+        test("register Ktor server executions with the target ID as the default name") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+
+            extension.ktorServer(Action {})
+            extension.ktorServer("named", Action { execution -> execution.routesSuffix("Endpoints") })
+
+            val executions = extension.orderedExecutions.get()
+            executions.map { execution -> execution.name } shouldContainExactly listOf("ktor-server", "named")
+            val defaults = executions[0] as KtorServerExecution
+            defaults.targetId shouldBe "ktor-server"
+            defaults.packageName.isPresent shouldBe false
+            defaults.serverSuffix.isPresent shouldBe false
+            defaults.routesSuffix.isPresent shouldBe false
+            (executions[1] as KtorServerExecution).routesSuffix.get() shouldBe "Endpoints"
+        }
+
+        test("add the built-in Ktor server target to the target classpath") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+
+            project.configurations
+                .getByName("tapikTarget")
+                .dependencies
+                .map { dependency -> dependency.name } shouldContain "tapik-target-ktor-server"
         }
     })

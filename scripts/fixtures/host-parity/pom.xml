@@ -101,6 +101,32 @@
                             </targetConfiguration>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>ktor-default</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>ktor-server</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity.ktor</packageName>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>ktor-explicit</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>ktor-server</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity</packageName>
+                                <serverSuffix>KtorHandler</serverSuffix>
+                                <routesSuffix>Endpoints</routesSuffix>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>

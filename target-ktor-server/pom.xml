@@ -37,6 +37,7 @@
         <dependency>
             <groupId>io.ktor</groupId>
             <artifactId>ktor-server-core-jvm</artifactId>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>

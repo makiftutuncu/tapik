@@ -33,6 +33,13 @@ tapik {
         clientSuffix("Client")
     }
 
+    ktorServer("catalogKtorServer") {
+        includeApis("Catalog")
+        packageName("com.example.generated")
+        serverSuffix("Server")
+        routesSuffix("Routes")
+    }
+
     target("companyDocs", "company-docs") {
         value("audience", "public")
         list("formats", "html", "markdown")

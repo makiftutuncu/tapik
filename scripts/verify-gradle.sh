@@ -105,11 +105,14 @@ grep -q '^index[.]html$' "$WORK_ROOT/plugin-documentation.txt" || {
 EXTERNAL_WORKSPACE="$(mktemp -d "${TMPDIR:-/tmp}/tapik-gradle-consumer.XXXXXX")"
 CONSUMER="$EXTERNAL_WORKSPACE/consumer"
 printf '%s\n' "$EXTERNAL_WORKSPACE" > "$WORK_ROOT/external-consumer.txt"
-mkdir -p "$CONSUMER/example-gradle" "$CONSUMER/example-contract" "$CONSUMER/example-application"
+mkdir -p "$CONSUMER/example-gradle" "$CONSUMER/example-contract" "$CONSUMER/example-application" \
+    "$CONSUMER/example-ktor"
 cp "$ROOT/example-gradle/settings.gradle.kts" "$ROOT/example-gradle/build.gradle.kts" \
     "$ROOT/example-gradle/gradle.properties" "$CONSUMER/example-gradle/"
 cp "$ROOT/example-contract/build.gradle.kts" "$CONSUMER/example-contract/"
 cp "$ROOT/example-application/build.gradle.kts" "$CONSUMER/example-application/"
+cp "$ROOT/example-ktor/build.gradle.kts" "$CONSUMER/example-ktor/"
+cp -R "$ROOT/example-ktor/src" "$CONSUMER/example-ktor/src"
 cp -R "$ROOT/example-contract/src" "$CONSUMER/example-contract/src"
 mkdir -p "$CONSUMER/example-application/src"
 cp -R "$ROOT/example-application/src/main" "$CONSUMER/example-application/src/main"
@@ -195,7 +198,9 @@ for expected in \
     'sources/dev/akif/tapik/generated/_external/com/example/library/contract/Authors/AuthorsClient.kt' \
     'sources/com/example/parity/library/contract/Authors/AuthorsHttpClient.kt' \
     'resources/META-INF/tapik/spring/webmvc/dev.akif.tapik.generated._external.com.example.library.contract.Authors.AuthorsGeneratedController.properties' \
-    'resources/META-INF/tapik/spring/webmvc/com.example.parity.library.contract.Authors.AuthorsController.properties'
+    'resources/META-INF/tapik/spring/webmvc/com.example.parity.library.contract.Authors.AuthorsController.properties' \
+    'sources/com/example/parity/ktor/_external/com/example/library/contract/Authors/AuthorsServer.kt' \
+    'sources/com/example/parity/library/contract/Authors/AuthorsKtorHandler.kt'
 do
     test -f "$PARITY_NORMALIZED/maven/$expected" || {
         echo "Missing Maven host-parity artifact: $expected" >&2
