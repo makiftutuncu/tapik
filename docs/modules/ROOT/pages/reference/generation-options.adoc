@@ -139,6 +139,34 @@ The Ktor target follows the same namespace rules as the Spring targets below and
 `BooksEndpoints.kt` path, so it can share an output directory and `packageName` with Spring RestClient. Use a different
 `serverSuffix` or `packageName` when it generates next to Spring WebMVC for the same API.
 
+== Ktor client
+
+Target ID: `ktor-client`
+
+The target produces Kotlin `SOURCE` artifacts only. The runnable Ktor example uses:
+
+[source,xml]
+----
+include::example$ktor/pom.xml[tag=ktor-client-execution]
+----
+
+[cols="2,2,4", options="header"]
+|===
+|Option |Default |Meaning
+
+|`packageName`
+|`dev.akif.tapik.generated`
+|Valid Kotlin package prefix for per-API type namespaces.
+
+|`clientSuffix`
+|`Client`
+|Valid Kotlin identifier appended to the API type name for the client interface, such as `BooksClient`.
+|===
+
+The Ktor client target follows the same namespace rules and claims the same shareable `BooksEndpoints.kt` path, so it
+can share an output directory and `packageName` with the Ktor server and Spring targets. Use a different
+`clientSuffix` or `packageName` when it generates next to Spring RestClient for the same API.
+
 == Naming and collisions
 
 Spring targets keep readable simple names such as `BooksClient` and `BooksServer`. Each API gets its own namespace

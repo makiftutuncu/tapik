@@ -45,6 +45,21 @@
             <artifactId>ktor-server-netty-jvm</artifactId>
         </dependency>
         <!-- end::ktor-dependencies[] -->
+        <!-- tag::ktor-client-dependencies[] -->
+        <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-target-ktor-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.ktor</groupId>
+            <artifactId>ktor-client-cio-jvm</artifactId>
+        </dependency>
+        <!-- end::ktor-client-dependencies[] -->
+        <dependency>
+            <groupId>io.ktor</groupId>
+            <artifactId>ktor-client-mock-jvm</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>io.ktor</groupId>
             <artifactId>ktor-server-test-host-jvm</artifactId>
@@ -89,6 +104,21 @@
                         </configuration>
                     </execution>
                     <!-- end::ktor-execution[] -->
+                    <!-- tag::ktor-client-execution[] -->
+                    <execution>
+                        <id>generate-ktor-client</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <target>ktor-client</target>
+                            <targetConfiguration>
+                                <packageName>com.example.library.generated</packageName>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <!-- end::ktor-client-execution[] -->
                 </executions>
             </plugin>
             <plugin>

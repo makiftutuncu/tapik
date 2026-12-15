@@ -154,6 +154,28 @@ abstract class TapikExtension
         }
 
         /**
+         * Registers a Ktor client execution named `ktor-client`.
+         *
+         * @param action configures the Ktor client execution.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun ktorClient(action: Action<in KtorClientExecution>) = ktorClient("ktor-client", action)
+
+        /**
+         * Registers a Ktor client execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the Ktor client execution.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun ktorClient(
+            name: String,
+            action: Action<in KtorClientExecution>
+        ) {
+            register(name, objects.newInstance(KtorClientExecution::class.java, name), action)
+        }
+
+        /**
          * Registers a custom service-loaded [targetId] under the execution [name].
          *
          * @param name unique name used to identify this execution.

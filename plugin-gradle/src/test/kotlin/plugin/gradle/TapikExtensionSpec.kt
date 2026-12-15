@@ -299,4 +299,31 @@ class TapikExtensionSpec :
                 .dependencies
                 .map { dependency -> dependency.name } shouldContain "tapik-target-ktor-server"
         }
+
+        test("register Ktor client executions with the target ID as the default name") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+
+            extension.ktorClient(Action {})
+            extension.ktorClient("named", Action { execution -> execution.clientSuffix("KtorClient") })
+
+            val executions = extension.orderedExecutions.get()
+            executions.map { execution -> execution.name } shouldContainExactly listOf("ktor-client", "named")
+            val defaults = executions[0] as KtorClientExecution
+            defaults.targetId shouldBe "ktor-client"
+            defaults.packageName.isPresent shouldBe false
+            defaults.clientSuffix.isPresent shouldBe false
+            (executions[1] as KtorClientExecution).clientSuffix.get() shouldBe "KtorClient"
+        }
+
+        test("add the built-in Ktor client target to the target classpath") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+
+            project.configurations
+                .getByName("tapikTarget")
+                .dependencies
+                .map { dependency -> dependency.name } shouldContain "tapik-target-ktor-client"
+        }
     })

@@ -77,7 +77,7 @@ include::example$gradle/contract/build.gradle.kts[tag=same-project]
 
 == Configure named executions
 
-Each `openApi`, `springRestClient`, `springWebMvc`, `ktorServer`, or `target` block registers one execution. Its optional argument is
+Each `openApi`, `springRestClient`, `springWebMvc`, `ktorServer`, `ktorClient`, or `target` block registers one execution. Its optional argument is
 the execution's unique diagnostic name, not a target ID or output filename. Omitting the method means that target does
 not run. Omitting the name uses the target ID, so additional executions of the same target need explicit names.
 Declarations run in source order.
@@ -98,6 +98,7 @@ Built-in target options are typed:
 `springRestClient`:: Accepts `packageName(String)` and `clientSuffix(String)`.
 `springWebMvc`:: Accepts `packageName(String)`, `serverSuffix(String)`, and `controllerSuffix(String)`.
 `ktorServer`:: Accepts `packageName(String)`, `serverSuffix(String)`, and `routesSuffix(String)`.
+`ktorClient`:: Accepts `packageName(String)` and `clientSuffix(String)`.
 
 The xref:reference/generation-options.adoc[target reference] describes defaults and generated declarations.
 

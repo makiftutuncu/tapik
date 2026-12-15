@@ -200,7 +200,9 @@ for expected in \
     'resources/META-INF/tapik/spring/webmvc/dev.akif.tapik.generated._external.com.example.library.contract.Authors.AuthorsGeneratedController.properties' \
     'resources/META-INF/tapik/spring/webmvc/com.example.parity.library.contract.Authors.AuthorsController.properties' \
     'sources/com/example/parity/ktor/_external/com/example/library/contract/Authors/AuthorsServer.kt' \
-    'sources/com/example/parity/library/contract/Authors/AuthorsKtorHandler.kt'
+    'sources/com/example/parity/library/contract/Authors/AuthorsKtorHandler.kt' \
+    'sources/com/example/parity/ktor/_external/com/example/library/contract/Authors/AuthorsClient.kt' \
+    'sources/com/example/parity/library/contract/Authors/AuthorsKtorClient.kt'
 do
     test -f "$PARITY_NORMALIZED/maven/$expected" || {
         echo "Missing Maven host-parity artifact: $expected" >&2

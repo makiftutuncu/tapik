@@ -35,6 +35,12 @@ internal fun TapikExecution.generationConfiguration(): Map<String, GradleConfigu
                 routesSuffix.orNull?.let { value -> put("routesSuffix", value.scalar()) }
             }
 
+        is KtorClientExecution ->
+            linkedMapOf<String, GradleConfigurationValue>().apply {
+                packageName.orNull?.let { value -> put("packageName", value.scalar()) }
+                clientSuffix.orNull?.let { value -> put("clientSuffix", value.scalar()) }
+            }
+
         is CustomTargetExecution -> configuration.get()
         else -> error("Unsupported tapik Gradle execution type '${javaClass.name}'")
     }
