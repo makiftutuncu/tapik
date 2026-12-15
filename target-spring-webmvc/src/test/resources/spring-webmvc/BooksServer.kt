@@ -1,9 +1,9 @@
 package dev.akif.tapik.generated.test.fixtures.library.Books
 
 import dev.akif.tapik.MediaType
-import dev.akif.tapik.common.spring.selectResponseMediaType
+import dev.akif.tapik.common.server.matchesRequestMediaType
+import dev.akif.tapik.common.server.selectResponseMediaType
 import dev.akif.tapik.target.spring.webmvc.decodeRequest
-import dev.akif.tapik.target.spring.webmvc.matchesRequestMediaType
 import dev.akif.tapik.target.spring.webmvc.webMvcNotAcceptable
 import dev.akif.tapik.target.spring.webmvc.webMvcResponse
 import dev.akif.tapik.target.spring.webmvc.webMvcUnsupportedMediaType
