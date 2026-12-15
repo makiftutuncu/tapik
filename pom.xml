@@ -62,6 +62,7 @@
         <module>plugin-maven</module>
         <module>example-contract</module>
         <module>example-application</module>
+        <module>example-ktor</module>
     </modules>
 
     <properties>
@@ -422,6 +423,7 @@
                                 <excludeArtifact>tapik-test-fixtures</excludeArtifact>
                                 <excludeArtifact>tapik-example-contract</excludeArtifact>
                                 <excludeArtifact>tapik-example-application</excludeArtifact>
+                                <excludeArtifact>tapik-example-ktor</excludeArtifact>
                             </excludeArtifacts>
                         </configuration>
                     </plugin>

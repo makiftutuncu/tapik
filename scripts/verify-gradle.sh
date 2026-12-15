@@ -28,7 +28,7 @@ MAVEN_USER_HOME="$STAGING_MAVEN_HOME" "$ROOT/mvnw" \
     --no-transfer-progress \
     -Dmaven.repo.local="$STAGING_REPOSITORY" \
     -DskipTests \
-    --projects '!example-application' \
+    --projects '!example-application,!example-ktor' \
     clean \
     install
 
