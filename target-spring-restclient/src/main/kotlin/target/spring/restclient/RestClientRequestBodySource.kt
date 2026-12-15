@@ -1,6 +1,9 @@
 package dev.akif.tapik.target.spring.restclient
 
-internal fun StringBuilder.appendRequestBodyArgument(body: RestClientRequestBodyModel?) {
+import dev.akif.tapik.common.client.ClientBodyAlternative
+import dev.akif.tapik.common.client.ClientRequestBody
+
+internal fun StringBuilder.appendRequestBodyArgument(body: ClientRequestBody?) {
     when {
         body == null -> append("                body = null")
         body.choiceTypeName == null -> appendSingleRequestBody(body)
@@ -8,11 +11,11 @@ internal fun StringBuilder.appendRequestBodyArgument(body: RestClientRequestBody
     }
 }
 
-private fun StringBuilder.appendSingleRequestBody(body: RestClientRequestBodyModel) {
+private fun StringBuilder.appendSingleRequestBody(body: ClientRequestBody) {
     val alternative = body.alternatives.single()
     if (body.optional) {
         append(
-            "                body = ${body.parameterName}?.let { value -> " +
+            "                body = ${body.name}?.let { value -> " +
                 "dev.akif.tapik.target.spring.restclient.RestClientRequestBody(" +
                 "${alternative.definitionAccess}.mediaType, ${alternative.definitionAccess}.format.encode(value)) }"
         )
@@ -20,16 +23,16 @@ private fun StringBuilder.appendSingleRequestBody(body: RestClientRequestBodyMod
         append(
             "                body = dev.akif.tapik.target.spring.restclient.RestClientRequestBody(" +
                 "${alternative.definitionAccess}.mediaType, " +
-                "${alternative.definitionAccess}.format.encode(${body.parameterName}))"
+                "${alternative.definitionAccess}.format.encode(${body.name}))"
         )
     }
 }
 
-private fun StringBuilder.appendRequestBodyChoice(body: RestClientRequestBodyModel) {
+private fun StringBuilder.appendRequestBodyChoice(body: ClientRequestBody) {
     val choiceTypeName = requireNotNull(body.choiceTypeName)
     appendLine("                body =")
     if (body.optional) {
-        appendLine("                    ${body.parameterName}?.let { requestBody ->")
+        appendLine("                    ${body.name}?.let { requestBody ->")
         appendLine("                        when (requestBody) {")
         body.alternatives.forEach { alternative ->
             appendChoiceBranch(choiceTypeName, alternative, "requestBody", "                            ")
@@ -37,9 +40,9 @@ private fun StringBuilder.appendRequestBodyChoice(body: RestClientRequestBodyMod
         appendLine("                        }")
         append("                    }")
     } else {
-        appendLine("                    when (${body.parameterName}) {")
+        appendLine("                    when (${body.name}) {")
         body.alternatives.forEach { alternative ->
-            appendChoiceBranch(choiceTypeName, alternative, body.parameterName, "                        ")
+            appendChoiceBranch(choiceTypeName, alternative, body.name, "                        ")
         }
         append("                    }")
     }
@@ -47,7 +50,7 @@ private fun StringBuilder.appendRequestBodyChoice(body: RestClientRequestBodyMod
 
 private fun StringBuilder.appendChoiceBranch(
     choiceTypeName: String,
-    alternative: RestClientRequestBodyAlternative,
+    alternative: ClientBodyAlternative,
     valueName: String,
     indentation: String
 ) {
