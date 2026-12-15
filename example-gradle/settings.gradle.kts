@@ -49,6 +49,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "tapik-example-gradle"
-include("contract", "application")
+include("contract", "application", "ktor")
 project(":contract").projectDir = file("../example-contract")
 project(":application").projectDir = file("../example-application")
+project(":ktor").projectDir = file("../example-ktor")

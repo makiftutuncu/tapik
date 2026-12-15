@@ -38,4 +38,12 @@ tapik {
         serverSuffix("HttpServer")
         controllerSuffix("Controller")
     }
+    ktorServer("ktor-default") {
+        packageName("com.example.parity.ktor")
+    }
+    ktorServer("ktor-explicit") {
+        packageName("com.example.parity")
+        serverSuffix("KtorHandler")
+        routesSuffix("Endpoints")
+    }
 }

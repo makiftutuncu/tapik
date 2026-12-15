@@ -1,0 +1,129 @@
+= Generate Ktor server routes
+:description: Generate Kotlin handler interfaces and Ktor routes from tapik endpoints.
+
+For each selected API, the `ktor-server` target generates:
+
+* a pure Kotlin `Server` interface with one `suspend` method per endpoint, implemented by application handlers;
+* a public `Route` extension function, such as `Route.booksRoutes(handler)`, that registers every endpoint's path and
+  method and converts between HTTP and the handler's Kotlin values.
+
+The handler interface has no Ktor types. The routes function owns paths, methods, decoding, encoding, and content
+negotiation, so your application never repeats them.
+
+Every HTTP method in the DSL is registered, including `CONNECT` and `QUERY`. Whether a request with such a method
+reaches the route depends on the Ktor engine.
+
+== Generate from a compiled API module
+
+Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
+then generate from that module during `generate-sources`. Add the API dependency, the Ktor server target, and a Ktor
+engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated routes run
+against. The runnable example imports tapik versions through the tapik BOM and Ktor versions through the Ktor BOM:
+
+[source,xml]
+----
+<dependencies>
+include::example$ktor/pom.xml[tag=ktor-dependencies,indent=4]
+</dependencies>
+----
+
+Configure the target:
+
+[source,xml]
+----
+include::example$ktor/pom.xml[tag=ktor-execution]
+----
+
+Run at least `compile`:
+
+[,shell]
+----
+./mvnw -pl example-ktor -am compile
+----
+
+For `Authors`, generation writes `AuthorsEndpoints.kt` and `AuthorsServer.kt` below the configured package. The first
+source owns the shared endpoint response types; the second contains the public `AuthorsServer` interface, the public
+`Route.authorsRoutes` function, and private adapters.
+
+In Gradle, declare the API dependency on both `implementation` and `tapikApiDependency`, choose
+`Mode.COMPILED_API_DEPENDENCY`, and configure `ktorServer { ... }`:
+
+[source,kotlin]
+----
+include::example$gradle/ktor/build.gradle.kts[tag=ktor-dependencies]
+
+include::example$gradle/ktor/build.gradle.kts[tag=ktor-execution]
+----
+
+The plugin adds generated source to the ordinary main lifecycle. See xref:reference/gradle.adoc[Gradle reference] for
+the tested build.
+
+== Implement the handler
+
+The generated interface exposes the original API value and one `suspend` method per endpoint. Each method receives the
+decoded path, query, header, and body inputs and returns a top-level sealed response type from the shared endpoint-types
+source:
+
+[source,kotlin]
+----
+include::example$ktor/Handlers.kt[tag=authors-handler]
+----
+
+The handler chooses one generated response alternative and supplies its body and headers. It cannot return a status or
+body shape outside the generated sealed hierarchy. Because the methods suspend, a handler can call other suspending
+code, such as a database driver or a generated client, without blocking a Ktor thread.
+
+== Install the routes
+
+Call the generated function inside any Ktor `Route`, typically in `routing { ... }`, and pass a handler:
+
+[source,kotlin]
+----
+include::example$ktor/LibraryKtorApplication.kt[tag=install-routes]
+----
+
+There is no discovery step: the handler is an ordinary constructor argument. The routes can be installed under a parent
+route, next to hand-written routes, or behind Ktor plugins such as authentication. The routes function does not install
+`ContentNegotiation` or any other plugin; it reads and writes bytes with the endpoint formats.
+
+== Test with testApplication
+
+Generated routes run in Ktor's `testApplication` like any other route:
+
+[source,kotlin]
+----
+include::example$ktor/test/LibraryKtorExampleSpec.kt[tag=test-application]
+----
+
+== Request and response boundary
+
+The generated adapter decodes path, query, and header strings with the endpoint formats, validates required and fixed
+inputs, selects the request-body representation from `Content-Type`, and calls the handler with Kotlin values. These
+cases return a `text/plain` response that names the endpoint:
+
+* a missing required input, a returned decode failure, or a fixed-value mismatch returns `400 Bad Request`;
+* an unsupported request `Content-Type` returns `415 Unsupported Media Type`;
+* no response representation matching `Accept` returns `406 Not Acceptable`.
+
+Exceptions thrown by a handler or directly by a custom decoder are not caught; Ktor's usual error handling, such as the
+`StatusPages` plugin, applies.
+
+After the handler returns, the adapter matches the selected response alternative, encodes its body and headers,
+negotiates the response representation, and responds with the declared status. Content negotiation follows the same
+rules as the Spring WebMVC target, implemented once in `tapik-common-server`; see
+xref:servers/spring-webmvc.adoc#_request_and_response_boundary[the request and response boundary] for the precise
+selection rules.
+
+`Content-Length`, `Transfer-Encoding`, and `Upgrade` are managed by Ktor, and `Content-Type` is derived from the
+selected body representation. An endpoint that declares one of those as an output header fails generation with a
+message naming the endpoint.
+
+== Ownership and naming
+
+tapik owns the generated `Server` interface, the routes function, its adapters, and wire conversion. Your application
+owns handler behavior, the Ktor application and its plugins, dependencies, persistence, authorization, and other
+application policy.
+
+The defaults are package prefix `dev.akif.tapik.generated`, interface suffix `Server`, and routes suffix `Routes`; all
+three are configurable. The routes function name is the API type name with a lowercase first letter followed by the
+routes suffix. See xref:reference/generation-options.adoc#_ktor_server[Ktor server target options].

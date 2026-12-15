@@ -9,7 +9,9 @@ select engines, or install Ktor plugins.
 
 `tapik-target-ktor-server` contains both the generation target and the stable runtime support called by generated
 routes. It depends on `tapik-common-server` and Ktor's server core API only; engines, `ContentNegotiation`,
-`StatusPages`, and other plugins remain application choices.
+`StatusPages`, and other plugins remain application choices. The Ktor dependency is optional: generation never loads
+Ktor classes, so build hosts do not resolve Ktor, and the application's own engine dependency supplies the Ktor version
+that generated routes compile and run against.
 
 ### Generated declarations
 

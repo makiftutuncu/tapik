@@ -22,6 +22,18 @@ ext:
       - dir: example-application/src/main/kotlin/com/example/library/application
         files: '*.kt'
         into: modules/ROOT/examples/application
+      - dir: example-ktor
+        files: pom.xml
+        into: modules/ROOT/examples/ktor
+      - dir: example-ktor/src/main/kotlin/com/example/library/ktor
+        files: '*.kt'
+        into: modules/ROOT/examples/ktor
+      - dir: example-ktor/src/test/kotlin/com/example/library/ktor
+        files: '*.kt'
+        into: modules/ROOT/examples/ktor/test
+      - dir: example-ktor
+        files: build.gradle.kts
+        into: modules/ROOT/examples/gradle/ktor
       - dir: example-contract
         files: build.gradle.kts
         into: modules/ROOT/examples/gradle/contract

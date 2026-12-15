@@ -106,6 +106,39 @@ them under `resources/` below `outputRoot` and adds that directory to the main o
 When both Spring targets use the same `packageName`, they must also use the same output directory. Both executions then
 claim one shareable `BooksEndpoints.kt` path instead of placing duplicate declarations on separate compile roots.
 
+== Ktor server
+
+Target ID: `ktor-server`
+
+The target produces Kotlin `SOURCE` artifacts only. The runnable Ktor example uses:
+
+[source,xml]
+----
+include::example$ktor/pom.xml[tag=ktor-execution]
+----
+
+[cols="2,2,4", options="header"]
+|===
+|Option |Default |Meaning
+
+|`packageName`
+|`dev.akif.tapik.generated`
+|Valid Kotlin package prefix for per-API type namespaces.
+
+|`serverSuffix`
+|`Server`
+|Valid Kotlin identifier appended to the API type name for the pure handler interface, such as `BooksServer`.
+
+|`routesSuffix`
+|`Routes`
+|Valid Kotlin identifier appended to the API type name, with a lowercase first letter, for the `Route` extension
+  function, such as `booksRoutes`.
+|===
+
+The Ktor target follows the same namespace rules as the Spring targets below and claims the same shareable
+`BooksEndpoints.kt` path, so it can share an output directory and `packageName` with Spring RestClient. Use a different
+`serverSuffix` or `packageName` when it generates next to Spring WebMVC for the same API.
+
 == Naming and collisions
 
 Spring targets keep readable simple names such as `BooksClient` and `BooksServer`. Each API gets its own namespace

@@ -27,6 +27,7 @@
 * Implement servers
 ** xref:servers/index.adoc[Overview]
 ** xref:servers/spring-webmvc.adoc[Spring WebMVC]
+** xref:servers/ktor.adoc[Ktor]
 * Generation
 ** xref:generation/index.adoc[Generation model]
 ** xref:generation/custom-targets.adoc[Create a generation target]
