@@ -53,6 +53,7 @@
         <module>format-jackson</module>
         <module>format-kotlinx</module>
         <module>test-fixtures</module>
+        <module>common-server</module>
         <module>common-spring</module>
         <module>target-spring-restclient</module>
         <module>target-spring-webmvc</module>

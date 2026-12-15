@@ -58,25 +58,34 @@ values and declared `MediaType` values; they do not parse media ranges themselve
 
 ### Media ranges
 
-A media range is parsed from one `Content-Type` value or one element of an `Accept` list. It uses the same token,
-quoted-string, parameter, and whitespace grammar as `MediaType`, with these differences:
+A media range is parsed from one `Content-Type` value or one element of an `Accept` list. Header values come from
+clients, so range parsing is more lenient than `MediaType` construction:
 
-- `*/*` and `type/*` are allowed. A lone `*` means `*/*`. A wildcard type with a concrete subtype, such as `*/json`,
-  is invalid.
+- Spaces and tabs are ignored around the complete range, around `;` separators, and around `=`. Empty `;` groups are
+  ignored.
+- Type and subtype are non-empty ASCII HTTP tokens separated by one `/`, compared case-insensitively. `*/*` and
+  `type/*` are allowed, and a lone `*` means `*/*`. A wildcard type with any other subtype, such as `*/json`, is
+  invalid.
 - A subtype beginning with `*+`, such as `application/*+json`, is a suffix wildcard.
-- The parameter `q`, compared case-insensitively, is a quality value. It must parse as a decimal number from `0` through
-  `1`; any other value makes the range invalid. A range without `q` has quality `1`.
+- A parameter value is a non-empty token or a double-quoted string, which may be empty and may contain quoted-pair
+  escapes. A missing value or a repeated parameter name, compared case-insensitively, is invalid.
+- The parameter `q`, compared case-insensitively, is a quality value. After decoding, it must parse as a JVM `double`
+  from `0` through `1`; any other value makes the range invalid. A range without `q` has quality `1`.
 - A `charset` parameter whose decoded value is not a charset supported by the running JVM makes the range invalid.
   Charset aliases are not resolved for comparison.
 
-An `Accept` value is split on commas outside quoted strings. Every element must be a valid range; one invalid element
-makes the whole header invalid.
+An `Accept` value is split on commas outside double-quoted strings, and empty elements are ignored. Every remaining
+element must be a valid range; one invalid element makes the whole header invalid.
 
 ### Compatibility
 
-Two media types or ranges are compatible when either type is `*`, or both types are equal and either subtype is `*`,
-both subtypes are equal, or one subtype is a suffix wildcard `*+suffix` and the other subtype ends with `+suffix`.
-Type and subtype compare case-insensitively. Compatibility ignores parameters.
+Compatibility ignores parameters. Two media types or ranges are compatible when:
+
+- either type is `*`;
+- or both types are equal, and either both subtypes are equal, or either subtype is `*`, or one subtype is a suffix
+  wildcard `*+suffix` and the other subtype equals `suffix` or ends with `+suffix`.
+
+For example, `application/*+json` is compatible with `application/json` and `application/problem+json`.
 
 A request `Content-Type` matches a declared body media type when it parses as a valid range and is compatible with it.
 A missing or invalid `Content-Type` matches nothing.
@@ -106,3 +115,7 @@ These rules are the behavior previously implemented with Spring's parser in `tap
 by earlier versions keep compiling. A `tapik-common-spring` test compares the shared functions with the earlier
 Spring-based implementation over a shared corpus of `Accept` and `Content-Type` values, so the move cannot silently
 change WebMVC behavior.
+
+Single quotes deliberately differ from Spring's parser: they are ordinary token characters. A single-quoted `q` or
+`charset` value is therefore not unquoted, and a single-quoted value containing non-token characters is invalid. The
+comparison test lists these cases explicitly.

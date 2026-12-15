@@ -25,6 +25,11 @@
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
+            <artifactId>tapik-common-server</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
             <artifactId>tapik-common-spring</artifactId>
             <version>${project.version}</version>
         </dependency>

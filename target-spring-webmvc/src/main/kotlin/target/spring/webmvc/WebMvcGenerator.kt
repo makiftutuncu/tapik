@@ -20,7 +20,7 @@ internal class WebMvcGenerator(
             appendLine("package ${model.packageName}")
             appendLine()
             if (model.endpoints.any { endpoint -> endpoint.outputs.any { output -> output.bodies.isNotEmpty() } }) {
-                appendLine("import dev.akif.tapik.common.spring.selectResponseMediaType")
+                appendLine("import dev.akif.tapik.common.server.selectResponseMediaType")
                 appendLine("import dev.akif.tapik.target.spring.webmvc.webMvcNotAcceptable")
             }
             if (model.endpoints.any { endpoint ->
@@ -33,7 +33,7 @@ internal class WebMvcGenerator(
                 appendLine("import dev.akif.tapik.target.spring.webmvc.decodeRequest")
             }
             if (model.endpoints.any { endpoint -> endpoint.body != null }) {
-                appendLine("import dev.akif.tapik.target.spring.webmvc.matchesRequestMediaType")
+                appendLine("import dev.akif.tapik.common.server.matchesRequestMediaType")
                 appendLine("import dev.akif.tapik.target.spring.webmvc.webMvcUnsupportedMediaType")
             }
             if (

@@ -1,0 +1,119 @@
+package dev.akif.tapik.common.spring
+
+import dev.akif.tapik.MediaType
+import org.springframework.http.InvalidMediaTypeException
+import org.springframework.http.MediaType as SpringMediaType
+
+/**
+ * The Spring-parser negotiation used before it moved to `tapik-common-server`, kept as a reference for parity tests.
+ */
+internal fun springSelectResponseMediaType(
+    accept: String?,
+    offered: List<MediaType>
+): MediaType? {
+    if (offered.isEmpty()) return null
+    if (accept.isNullOrBlank()) return offered.first()
+
+    val requested =
+        try {
+            SpringMediaType
+                .parseMediaTypes(accept)
+                .takeIf { ranges -> ranges.all { it.qualityValue in 0.0..1.0 } } ?: return null
+        } catch (_: InvalidMediaTypeException) {
+            return null
+        } catch (_: NumberFormatException) {
+            return null
+        }
+    val candidates =
+        offered.mapIndexedNotNull { index, mediaType ->
+            val representation =
+                try {
+                    mediaType.toSpringMediaType()
+                } catch (_: InvalidMediaTypeException) {
+                    return@mapIndexedNotNull null
+                }
+            val range = requested.effectiveRange(representation) ?: return@mapIndexedNotNull null
+            if (range.mediaType.qualityValue <= 0.0) return@mapIndexedNotNull null
+            ResponseCandidate(mediaType, index, range)
+        }
+
+    return candidates.maxWithOrNull(RESPONSE_CANDIDATE_COMPARATOR)?.mediaType
+}
+
+private data class AcceptedRange(
+    val mediaType: SpringMediaType,
+    val index: Int
+) {
+    val specificity: Int =
+        when {
+            mediaType.isWildcardType -> 0
+            mediaType.isWildcardSubtype -> 1
+            else -> 2
+        }
+    val parameterCount: Int =
+        mediaType.parameters.keys.count { name ->
+            !name.equals(QUALITY_PARAMETER, ignoreCase = true)
+        }
+}
+
+private data class ResponseCandidate(
+    val mediaType: MediaType,
+    val index: Int,
+    val range: AcceptedRange
+)
+
+private fun List<SpringMediaType>.effectiveRange(offered: SpringMediaType): AcceptedRange? =
+    withIndex()
+        .mapNotNull { (index, requested) ->
+            AcceptedRange(requested, index).takeIf { requested.accepts(offered) }
+        }.maxWithOrNull(ACCEPTED_RANGE_COMPARATOR)
+
+private fun SpringMediaType.accepts(offered: SpringMediaType): Boolean =
+    isCompatibleWith(offered) &&
+        parameters
+            .filterKeys { name -> !name.equals(QUALITY_PARAMETER, ignoreCase = true) }
+            .all { (name, value) ->
+                val offeredValue = offered.getParameter(name) ?: return@all false
+                value.decodedParameterValue().equals(
+                    offeredValue.decodedParameterValue(),
+                    ignoreCase = name.equals(CHARSET_PARAMETER, ignoreCase = true)
+                )
+            }
+
+private fun String.decodedParameterValue(): String {
+    if (length < 2 || first() != '"' || last() != '"') return this
+    return buildString {
+        var index = 1
+        while (index < this@decodedParameterValue.lastIndex) {
+            if (this@decodedParameterValue[index] == '\\' && index + 1 < this@decodedParameterValue.lastIndex) {
+                index++
+            }
+            append(this@decodedParameterValue[index++])
+        }
+    }
+}
+
+/** The Spring-parser request media-type matching used before it moved to `tapik-common-server`. */
+internal fun springMatchesRequestMediaType(
+    actual: String?,
+    expected: MediaType
+): Boolean =
+    try {
+        actual != null && SpringMediaType.parseMediaType(actual).isCompatibleWith(expected.toSpringMediaType())
+    } catch (_: InvalidMediaTypeException) {
+        false
+    }
+
+private val ACCEPTED_RANGE_COMPARATOR: Comparator<AcceptedRange> =
+    compareBy<AcceptedRange> { it.specificity }
+        .thenBy { it.parameterCount }
+        .thenBy { -it.index }
+
+private val RESPONSE_CANDIDATE_COMPARATOR: Comparator<ResponseCandidate> =
+    compareBy<ResponseCandidate> { it.range.mediaType.qualityValue }
+        .thenBy { it.range.specificity }
+        .thenBy { it.range.parameterCount }
+        .thenBy { -it.index }
+
+private const val QUALITY_PARAMETER: String = "q"
+private const val CHARSET_PARAMETER: String = "charset"
