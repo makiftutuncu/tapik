@@ -24,6 +24,7 @@
 * Generate clients
 ** xref:clients/index.adoc[Overview]
 ** xref:clients/spring-restclient.adoc[Spring RestClient]
+** xref:clients/ktor.adoc[Ktor]
 * Implement servers
 ** xref:servers/index.adoc[Overview]
 ** xref:servers/spring-webmvc.adoc[Spring WebMVC]

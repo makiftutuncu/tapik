@@ -28,7 +28,7 @@ class TapikGradlePlugin : KotlinCompilerPluginSupportPlugin {
             target.runtimeClasspathConfiguration("tapikApiDependencyClasspath", apiDependency)
         val generationTargets = target.declarableConfiguration("tapikTarget")
         val targetClasspath = target.runtimeClasspathConfiguration("tapikTargetClasspath", generationTargets)
-        listOf("openapi", "spring-restclient", "spring-webmvc", "ktor-server").forEach { targetName ->
+        listOf("openapi", "spring-restclient", "spring-webmvc", "ktor-server", "ktor-client").forEach { targetName ->
             generationTargets.dependencies.add(
                 target.dependencies.create("dev.akif:tapik-target-$targetName:$tapikVersion")
             )

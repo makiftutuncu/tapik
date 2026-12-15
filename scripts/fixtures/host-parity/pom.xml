@@ -127,6 +127,31 @@
                             </targetConfiguration>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>ktor-client-default</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>ktor-client</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity.ktor</packageName>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>ktor-client-explicit</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>ktor-client</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity</packageName>
+                                <clientSuffix>KtorClient</clientSuffix>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
         </plugins>

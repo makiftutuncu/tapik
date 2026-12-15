@@ -46,4 +46,11 @@ tapik {
         serverSuffix("KtorHandler")
         routesSuffix("Endpoints")
     }
+    ktorClient("ktor-client-default") {
+        packageName("com.example.parity.ktor")
+    }
+    ktorClient("ktor-client-explicit") {
+        packageName("com.example.parity")
+        clientSuffix("KtorClient")
+    }
 }
