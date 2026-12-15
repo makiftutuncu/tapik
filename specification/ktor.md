@@ -118,14 +118,20 @@ particular engine delivers such a request is an engine concern outside tapik.
 ### Unsupported endpoint shapes
 
 Unsupported compiled shapes or endpoint capabilities fail generation. Each diagnostic names the API and endpoint ID and
-states the reason, for example a body output declaring `Content-Type`.
+states the reason, for example a body output declaring `Content-Type`. Besides the checks shared by every server
+target, an output declaring `Transfer-Encoding` or `Upgrade` fails generation, because Ktor manages those response
+headers and rejects them at runtime.
 
 ### Runtime support
 
-Generated routes contain only API-specific route registration, handler adaptation, and output selection. Stable
-parameter and body decoding, error responses, and response writing live once in `tapik-target-ktor-server`. Request
-media-type matching and response negotiation come from `tapik-common-server`, so the Ktor artifact has no Spring
-dependency and behaves exactly like the Spring targets. Future Ktor modules use the same shared functions.
+Generated routes contain only API-specific route registration, handler adaptation, and output selection. Error
+responses and response writing live once in `tapik-target-ktor-server`. Request value decoding, request media-type
+matching, and response negotiation come from `tapik-common-server`, so the Ktor artifact has no Spring dependency and
+reports decoding failures with the same messages as the Spring targets. Future Ktor modules use the same shared
+functions.
+
+A missing required path variable, query parameter, header, or fixed header produces `400 Bad Request` with a message
+naming the endpoint ID, the input kind, and its wire name.
 
 ## Verification
 

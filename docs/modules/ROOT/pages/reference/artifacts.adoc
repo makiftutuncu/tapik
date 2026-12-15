@@ -37,6 +37,10 @@ the application dependency supplies the runtime classes referenced by generated 
 |The WebMVC generation target and runtime support used by generated servers.
 |The build host supplies the target; the application also needs it on its compile and runtime classpaths.
 
+|`dev.akif:tapik-target-ktor-server`
+|The Ktor server generation target and runtime support used by generated routes.
+|The build host supplies the target; the application also needs it on its compile and runtime classpaths.
+
 |`dev.akif:tapik-plugin-maven`
 |The Maven `generate` goal and tapik compiler-plugin integration.
 |Maven build-plugin configuration and the Kotlin Maven plugin's compiler-plugin dependencies.
@@ -72,9 +76,9 @@ generation fails on version skew.
 The Maven plugin includes the built-in targets in its plugin classpath. The Gradle plugin adds them to its internal
 `tapikTarget` configuration. Do not add `tapik-target-openapi` to an application just to generate an OpenAPI file.
 
-Spring targets have two roles. The build host loads their generation provider, while the generated Kotlin code also
-uses runtime classes from the same target artifact. Add the RestClient or WebMVC target artifact to the application
-dependencies when its generated source is compiled or its runtime support is used. The example application shows the
+Spring and Ktor targets have two roles. The build host loads their generation provider, while the generated Kotlin
+code also uses runtime classes from the same target artifact. Add the RestClient, WebMVC, or Ktor server target
+artifact to the application dependencies when its generated source is compiled or its runtime support is used. The example application shows the
 Maven dependencies for both integrations:
 
 [source,xml]

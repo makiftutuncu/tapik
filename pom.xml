@@ -57,6 +57,7 @@
         <module>common-spring</module>
         <module>target-spring-restclient</module>
         <module>target-spring-webmvc</module>
+        <module>target-ktor-server</module>
         <module>target-openapi</module>
         <module>plugin-maven</module>
         <module>example-contract</module>
@@ -72,6 +73,7 @@
         <kotlinx-serialization.version>1.11.0</kotlinx-serialization.version>
         <spring-boot.version>4.2.0</spring-boot.version>
         <jackson.version>3.3.0</jackson.version>
+        <ktor.version>3.6.2</ktor.version>
         <jakarta-servlet.version>6.1.0</jakarta-servlet.version>
         <maven.enforcer.version>3.6.2</maven.enforcer.version>
         <maven.exec.version>3.5.0</maven.exec.version>
@@ -111,6 +113,13 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
                 <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.ktor</groupId>
+                <artifactId>ktor-bom</artifactId>
+                <version>${ktor.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
