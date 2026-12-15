@@ -159,6 +159,116 @@ functions.
 A missing required path variable, query parameter, header, or fixed header produces `400 Bad Request` with a message
 naming the endpoint ID, the input kind, and its wire name.
 
+## Ktor client generation target
+
+The `ktor-client` target lets Kotlin code call a tapik API through typed suspending functions backed by a Ktor
+`HttpClient`. For each selected API it generates one public Kotlin source and one shared endpoint-types source. The
+caller supplies the `HttpClient` and owns its engine, configuration, base URL, and lifetime. tapik never creates, closes,
+or installs plugins into the client.
+
+`tapik-target-ktor-client` contains both the generation target and the stable runtime support called by generated
+clients. It depends on `tapik-common-client` for the client generation model, on `tapik-common-server` for the shared
+media-type compatibility rule, and on Ktor's client core API only. Like the server target, its Ktor dependency is
+optional: generation never loads Ktor classes, and the application's own engine dependency supplies the Ktor version.
+
+### Generated declarations
+
+The generated source contains one client interface:
+
+```kotlin
+public interface BooksClient {
+    public val booksApi: Books
+
+    public val httpClient: HttpClient
+
+    /** List books */
+    public suspend fun list(
+        xRequestId: UUID,
+        page: Int = booksApi.list.uri.queries._1.presence.value,
+        authorId: List<AuthorId>? = null
+    ): ListResponse { ... }
+}
+```
+
+The interface exposes a uniquely named property for the concrete API value, an `httpClient` property shared by every
+generated Ktor client so one implementation may compose several API clients, and one default `suspend` method per
+endpoint returning the shared response type. Methods are rendered from the shared client generation model described in
+[Generation](generation.md#client-generation-model), so method names, parameter names, parameter order, nullable
+optional values, defaults, and request-body choice types are identical to the Spring RestClient client.
+
+Generated methods read every runtime endpoint value (method, URI, names, formats, defaults, media types, and matchers)
+through the API property, so no endpoint definition is duplicated into generated code.
+
+### Shared endpoint types and identity
+
+The target emits the same target-neutral `<Api>Endpoints.kt` source and sharing key as the other targets, so a Ktor
+client and a Ktor or WebMVC server generated from the same API exchange identical response types. A Ktor server handler
+may delegate to a generated Ktor client and return its result without mapping.
+
+Generated packages follow the stable per-API identity policy in [Spring integrations](spring.md). `packageName` selects
+the package prefix and defaults to `dev.akif.tapik.generated`. `clientSuffix` selects the interface suffix and defaults
+to `Client`; it must be a valid Kotlin identifier. Generating next to Spring RestClient for the same API under the same
+package therefore requires a different suffix or package. Unknown configuration names, non-scalar values, invalid
+packages or suffixes, an API type name that is not a Kotlin identifier, and a request that repeats an API class fail
+before any artifact is returned. The source artifact path is the generated package path followed by the interface name
+and `.kt`.
+
+### Request encoding
+
+- The request URL is relative and is resolved against the client's configured default request, such as Ktor's
+  `defaultRequest { url("https://example.com/api/") }`, following ordinary URL resolution: a base URL ending with `/`
+  keeps its path. Literal path segments are sent byte-for-byte, including existing percent escapes.
+- Path-variable, remaining-path, and query values produced by formats are raw data, percent-encoded once by Ktor. A path
+  value never becomes several segments; a remaining path contributes one segment per element.
+- Optional queries are omitted when absent and repeated query values keep their order. Optional headers are omitted
+  when absent, defaulted values are encoded from the definition default when callers omit them, and fixed request
+  headers are always encoded from the definition.
+- A request body is encoded by the format of the selected representation and sent as raw bytes with that
+  representation's media type as `Content-Type`. Ktor content-negotiation converters are not involved. A bodyless
+  request sends no content.
+- Every request disables Ktor's `expectSuccess` so declared error statuses reach response decoding.
+
+### Response decoding
+
+The response bytes are read completely. Outputs are tried in declaration order and the first whose status matcher
+accepts the response status is decoded. For that output the generated client:
+
+- requires each fixed output header to occur exactly once with its encoded fixed value;
+- selects a body representation with the rule shared by the RestClient client: a received `Content-Type` is matched to
+  declared representations in declaration order with the compatibility rule in
+  [HTTP media types](media-types.md#compatibility), so parameters such as a charset do not prevent a match. A response
+  without `Content-Type` represents `noBody` only when its bytes are empty and that alternative is declared. Empty bytes
+  with a compatible `Content-Type` are passed to the selected format;
+- decodes required, optional, and defaulted response headers, comparing names case-insensitively. A missing optional
+  header is `null` and a missing defaulted header uses the definition default;
+- returns the response variant, carrying the received `Status` for set, range, and custom matchers.
+
+A declared error status therefore produces an ordinary response variant. A status that no output accepts, or a response
+whose headers or body do not conform to the selected output, including a format's `DecodeResult.Failure`, throws
+`UnexpectedResponseException`. The exception carries the endpoint ID and the complete received response, so callers can
+tell undeclared responses apart from declared errors. Exceptions thrown directly by custom decoders, and Ktor transport
+failures, propagate unchanged.
+
+### Methods
+
+Every tapik method, including `CONNECT` and `QUERY`, is sent with a Ktor `HttpMethod` of the same name. Whether an
+engine can send such a request is an engine concern outside tapik.
+
+### Unsupported endpoint shapes
+
+Unsupported compiled shapes or endpoint capabilities fail generation. Each diagnostic names the API and endpoint ID and
+states the reason. Besides the checks shared by every client target, a request header declaring `Content-Length`,
+`Transfer-Encoding`, or `Upgrade` fails generation because Ktor manages and rejects them. A request header declaring
+`Content-Type` fails generation when the endpoint declares an encoded request body, whose representation supplies it;
+on a bodyless request it is sent as the content type of empty content. Header names compare case-insensitively.
+
+### Runtime support
+
+Generated clients contain only API-specific request construction, output selection, and response construction. Request
+execution, response capture, fixed-header conformance, body media-type selection, and response decoding live once in
+`tapik-target-ktor-client`. The captured response snapshots its header map, header-value lists, and bytes on
+construction and returns a copy of its bytes on access.
+
 ## Verification
 
 The target has generated-source snapshot specifications, compiles generated sources against Ktor, and exercises
@@ -173,7 +283,18 @@ The host-parity fixture includes a `ktor-server` execution so Maven and Gradle p
 The Gradle DSL adds a `ktorServer` built-in target method, with dedicated `packageName`, `serverSuffix`, and
 `routesSuffix` properties and the same execution-name rules as the Spring methods.
 
+The client target has a generated-source snapshot specification, compiles generated sources against Ktor, and exercises
+generated clients with Ktor's `MockEngine`, checking outgoing methods, URLs, headers, and bodies, successful responses,
+declared errors, and unexpected responses. A conformance specification generates the client and the server from the
+same API and calls the generated routes through the generated client inside Ktor's `testApplication`.
+
+The Ktor example also generates its client with Maven during `generate-sources` and checks it with `MockEngine`. The
+Gradle example generates the same client with `ktorClient`. The host-parity fixture includes `ktor-client` executions.
+The Gradle DSL adds a `ktorClient` built-in target method with `packageName` and `clientSuffix` properties.
+
 ## Documentation
 
 The documentation site describes adding the dependency, configuring the Maven and Gradle executions, implementing the
 handler interface, and installing the generated routes in a Ktor application.
+It also describes generating the Ktor client, supplying and configuring the `HttpClient`, calling
+generated methods, and handling declared errors and `UnexpectedResponseException`.

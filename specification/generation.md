@@ -43,8 +43,9 @@ targets use these shared rules rather than maintaining target-specific copies. T
 encoding, and framework-specific decisions remain inside each target.
 
 Server targets share one framework-free interpretation of compiled APIs from `tapik-common-server`, described in
-[Server generation model](#server-generation-model). Client and documentation targets interpret compiled APIs
-themselves.
+[Server generation model](#server-generation-model). Client targets likewise share one interpretation from
+`tapik-common-client`, described in [Client generation model](#client-generation-model). Documentation targets
+interpret compiled APIs themselves.
 
 ## Server generation model
 
@@ -105,6 +106,34 @@ After successful materialization, host adapters log every written path in determ
 a project-relative path when the project and output share a filesystem root and otherwise fall back to the normalized
 absolute path. Path display and logging are post-commit reporting only: inability to relativize a path or any other
 reporting failure cannot turn an already committed generation result into a failed build.
+
+## Client generation model
+
+`tapik-common-client` turns a compiled API into a client generation model: the generated API property, and for each
+endpoint its method name, documentation summary, endpoint access expression, shared response type name, method
+parameters, wire inputs, request body, and outputs. Every client target renders its methods from this model, so client
+method signatures are identical across client targets. Code written against one generated client therefore has the
+same Kotlin call shape when it switches to another.
+
+The model follows the same boundary as the server model: it is derived from endpoint values and their compiled types
+during generation, never stored or used as a source of endpoint definitions, and holds only the Kotlin expressions that
+reach endpoint values and the names and types needed to render source.
+
+Method parameters list required path variables, queries, headers, and request bodies before optional or defaulted
+values, each group in declaration order. Optional values are nullable and default to `null`; defaulted values default to
+the definition's value; fixed request headers are not parameters. A request body with several encoded representations
+is exposed as the shared request-body choice type; with `noBody` also declared, the parameter is nullable and defaults
+to `null`. Each path variable records whether it is a remaining path. Each output records its response variant, whether
+it carries a `Status`, its encoded bodies, whether `noBody` is allowed, its response-field headers, and its fixed headers.
+
+The model applies the checks every client target shares: compiled types must match runtime values, and request body
+representations must encode one Kotlin type. Diagnostics name the API and endpoint ID, and the client target's display
+name where the API itself is invalid. Targets add their own checks, such as headers a framework manages, on top of the
+model.
+
+Model classes are public so targets in other modules can read them, but only `tapik-common-client` constructs them.
+Their collections are unmodifiable snapshots in declaration order. `tapik-common-plugin` is an optional dependency of
+`tapik-common-client`.
 
 ## API registries
 

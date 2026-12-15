@@ -72,8 +72,9 @@ Core media-type validation checks syntax but not Spring charset support. Spring 
 exchange and parses received and declared response media types during compatibility matching, so an unknown charset may
 be rejected at either point.
 
-Generated method inputs are derived from the endpoint's compiled Kotlin type. Required path variables, queries,
-headers, and request bodies precede optional or defaulted values. Runtime endpoint values supply names, formats,
+Generated method inputs are derived from the endpoint's compiled Kotlin type through the shared client generation model
+described in [Generation](generation.md#client-generation-model). Required path variables, queries, headers, and
+request bodies precede optional or defaulted values. Runtime endpoint values supply names, formats,
 defaults, media types, matchers, and codecs. Generated code performs URI construction, request encoding, output
 matching, and response decoding without creating a second set of endpoint definitions.
 
