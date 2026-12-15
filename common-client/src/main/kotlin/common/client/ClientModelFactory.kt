@@ -1,11 +1,10 @@
-package dev.akif.tapik.target.spring.restclient
+package dev.akif.tapik.common.client
 
 import dev.akif.tapik.*
 import dev.akif.tapik.common.plugin.CompiledApi
 import dev.akif.tapik.common.plugin.CompiledEndpoint
 import dev.akif.tapik.common.plugin.EndpointTypeNames
 import dev.akif.tapik.common.plugin.KotlinClassClassifier
-import dev.akif.tapik.common.plugin.KotlinSourceType
 import dev.akif.tapik.common.plugin.KotlinType
 import dev.akif.tapik.common.plugin.argument
 import dev.akif.tapik.common.plugin.endpointTypeNames
@@ -17,104 +16,40 @@ import dev.akif.tapik.common.plugin.toKotlinSourceType
 import dev.akif.tapik.common.plugin.tupleElements
 import dev.akif.tapik.common.plugin.uniqueKotlinName
 
-internal data class RestClientApiModel(
-    val packageName: String,
-    val clientName: String,
-    val apiType: String,
-    val apiProperty: String,
-    val endpoints: List<RestClientEndpointModel>
-)
-
-internal data class RestClientEndpointModel(
-    val id: String,
-    val propertyName: String,
-    val endpointAccess: String,
-    val methodName: String,
-    val summary: String?,
-    val responseName: String,
-    val paths: List<RestClientUriParameter>,
-    val queries: List<RestClientUriParameter>,
-    val headers: List<RestClientHeader>,
-    val body: RestClientRequestBodyModel?,
-    val parameters: List<RestClientParameter>,
-    val outputs: List<RestClientOutput>
-)
-
-internal data class RestClientParameter(
-    val name: String,
-    val type: String,
-    val defaultExpression: String? = null
-)
-
-internal data class RestClientUriParameter(
-    val name: String,
-    val wireName: String,
-    val definitionAccess: String,
-    val repeated: Boolean,
-    val optional: Boolean
-)
-
-internal data class RestClientHeader(
-    val name: String?,
-    val wireName: String,
-    val type: String,
-    val definitionAccess: String,
-    val presence: Presence<*>
-)
-
-internal data class RestClientOutput(
-    val variantName: String,
-    val definitionAccess: String,
-    val carriesStatus: Boolean,
-    val bodies: List<RestClientOutputBody>,
-    val allowsNoBody: Boolean,
-    val headers: List<RestClientOutputHeader>,
-    val fixedHeaders: List<RestClientFixedOutputHeader>
-)
-
-internal data class RestClientOutputBody(
-    val type: KotlinSourceType,
-    val definitionAccess: String
-)
-
-internal data class RestClientOutputHeader(
-    val name: String,
-    val wireName: String,
-    val type: KotlinSourceType,
-    val definitionAccess: String,
-    val presence: Presence<*>
-)
-
-internal data class RestClientFixedOutputHeader(
-    val wireName: String,
-    val definitionAccess: String
-)
-
-internal fun restClientApiModel(
+/**
+ * Builds the framework-free client generation model of a compiled API.
+ *
+ * Method names and method parameter names are allocated deterministically in declaration order. Checks shared by
+ * every client target fail with an [IllegalArgumentException] naming the endpoint, or [targetName] when the API itself
+ * cannot be generated.
+ *
+ * @param compiled compiled API to interpret.
+ * @param targetName client target display name used in diagnostics, such as `Ktor client`.
+ * @return the client generation model.
+ */
+fun clientApiModel(
     compiled: CompiledApi,
-    packageName: String,
-    clientName: String
-): RestClientApiModel {
+    targetName: String
+): ClientApiModel {
     val api = compiled.value
-    val apiSimpleName = api.javaClass.simpleName
     val apiType =
         requireNotNull(api.javaClass.canonicalName) {
-            "Spring RestClient generation requires a canonical API type for '${api.apiId}'"
+            "$targetName generation requires a canonical API type for '${api.apiId}'"
         }
-    val apiProperty = apiSimpleName.lowerCamel("api").removeSurrounding("`") + "Api"
+    val apiProperty = api.javaClass.simpleName.lowerCamel("api").removeSurrounding("`") + "Api"
     val methodNames = mutableSetOf<String>()
-    val endpointTypes = endpointTypeNames(compiled)
-    return RestClientApiModel(
-        packageName = packageName,
-        clientName = clientName,
+    return ClientApiModel(
         apiType = apiType,
         apiProperty = apiProperty,
         endpoints =
-            compiled.endpoints.zip(endpointTypes).map { (endpoint, typeNames) ->
-                val propertyName = endpoint.kotlinNameSource()
+            compiled.endpoints.zip(endpointTypeNames(compiled)).map { (endpoint, typeNames) ->
                 endpoint.toModel(
                     apiProperty = apiProperty,
-                    methodName = uniqueKotlinName(propertyName.kotlinIdentifier("endpoint"), methodNames),
+                    methodName =
+                        uniqueKotlinName(
+                            endpoint.kotlinNameSource().kotlinIdentifier("endpoint"),
+                            methodNames
+                        ),
                     typeNames = typeNames
                 )
             }
@@ -125,8 +60,7 @@ private fun CompiledEndpoint.toModel(
     apiProperty: String,
     methodName: String,
     typeNames: EndpointTypeNames
-): RestClientEndpointModel {
-    val propertyName = kotlinNameSource()
+): ClientEndpointModel {
     val endpointAccess = kotlinPropertyAccess(apiProperty)
     val usedNames = mutableSetOf<String>()
 
@@ -153,13 +87,14 @@ private fun CompiledEndpoint.toModel(
                         .source
                 }
             val name = uniqueKotlinName(path.name.kotlinIdentifier("path${index + 1}"), usedNames)
-            RestClientUriParameter(
+            ClientWireParameter(
                 name = name,
                 wireName = path.name,
+                type = pathType,
                 definitionAccess = "$endpointAccess.uri.paths._${index + 1}",
-                repeated = false,
-                optional = false
-            ) to RestClientParameter(name, pathType)
+                presence = Required,
+                remaining = remaining
+            ) to ClientParameter(name, pathType)
         }
 
     val queryTypes = type.argument(1, value.id).tupleElements("${value.id} queries")
@@ -168,9 +103,8 @@ private fun CompiledEndpoint.toModel(
     }
     val queries =
         value.uri.queries.values.mapIndexed { index, query ->
-            val queryType = queryTypes[index]
             val elementType =
-                queryType
+                queryTypes[index]
                     .argument(0, "${value.id} query '${query.name}'")
                     .toKotlinSourceType("${value.id} query '${query.name}'")
                     .source
@@ -185,17 +119,18 @@ private fun CompiledEndpoint.toModel(
             val access = "$endpointAccess.uri.queries._${index + 1}"
             val parameter =
                 when (presence) {
-                    Required -> RestClientParameter(name, typeName)
-                    Optional -> RestClientParameter(name, "$typeName?", "null")
-                    is Default<*> -> RestClientParameter(name, typeName, "$access.presence.value")
+                    Required -> ClientParameter(name, typeName)
+                    Optional -> ClientParameter(name, "$typeName?", "null")
+                    is Default<*> -> ClientParameter(name, typeName, "$access.presence.value")
                     is Fixed<*> -> error("Query parameters cannot be fixed")
                 }
-            RestClientUriParameter(
+            ClientWireParameter(
                 name = name,
                 wireName = query.name,
+                type = typeName,
                 definitionAccess = access,
-                repeated = repeated,
-                optional = presence === Optional
+                presence = presence,
+                repeated = repeated
             ) to parameter
         }
 
@@ -211,15 +146,18 @@ private fun CompiledEndpoint.toModel(
                     .toKotlinSourceType("${value.id} header '${header.name}'")
                     .source
             val access = "$endpointAccess.headers._${index + 1}"
-            val parameterName = uniqueKotlinName(header.name.kotlinIdentifier("header${index + 1}"), usedNames)
             val parameter =
-                when (header.presence) {
-                    Required -> RestClientParameter(parameterName, valueType)
-                    Optional -> RestClientParameter(parameterName, "$valueType?", "null")
-                    is Default<*> -> RestClientParameter(parameterName, valueType, "$access.presence.value")
-                    is Fixed<*> -> null
+                if (header.presence is Fixed<*>) {
+                    null
+                } else {
+                    val name = uniqueKotlinName(header.name.kotlinIdentifier("header${index + 1}"), usedNames)
+                    when (header.presence) {
+                        Optional -> ClientParameter(name, "$valueType?", "null")
+                        is Default<*> -> ClientParameter(name, valueType, "$access.presence.value")
+                        else -> ClientParameter(name, valueType)
+                    }
                 }
-            RestClientHeader(
+            ClientWireParameter(
                 name = parameter?.name,
                 wireName = header.name,
                 type = valueType,
@@ -229,7 +167,7 @@ private fun CompiledEndpoint.toModel(
         }
 
     val body =
-        restClientRequestBody(
+        requestBody(
             inputType = type.argument(3, value.id),
             input = value.input,
             endpointAccess = endpointAccess,
@@ -238,52 +176,33 @@ private fun CompiledEndpoint.toModel(
             choiceTypeName = typeNames.requestBody,
             variantNames = typeNames.requestBodyVariants
         )
+    val queryParameters = queries.map { (_, parameter) -> parameter }
+    val headerParameters = headers.mapNotNull { (_, parameter) -> parameter }
     val requiredParameters =
         buildList {
-            addAll(paths.map(Pair<RestClientUriParameter, RestClientParameter>::second))
-            addAll(
-                queries.map(Pair<RestClientUriParameter, RestClientParameter>::second).filter {
-                    it.defaultExpression ==
-                        null
-                }
-            )
-            addAll(
-                headers.mapNotNull(Pair<RestClientHeader, RestClientParameter?>::second).filter {
-                    it.defaultExpression ==
-                        null
-                }
-            )
-            body?.takeIf { !it.optional }?.let { add(RestClientParameter(it.parameterName, it.parameterType)) }
+            addAll(paths.map { (_, parameter) -> parameter })
+            addAll(queryParameters.filter { it.defaultExpression == null })
+            addAll(headerParameters.filter { it.defaultExpression == null })
+            body?.takeIf { !it.optional }?.let { add(ClientParameter(it.name, it.parameterType)) }
         }
     val optionalParameters =
         buildList {
-            addAll(
-                queries.map(Pair<RestClientUriParameter, RestClientParameter>::second).filter {
-                    it.defaultExpression !=
-                        null
-                }
-            )
-            addAll(
-                headers.mapNotNull(Pair<RestClientHeader, RestClientParameter?>::second).filter {
-                    it.defaultExpression !=
-                        null
-                }
-            )
-            body?.takeIf(RestClientRequestBodyModel::optional)?.let {
-                add(RestClientParameter(it.parameterName, "${it.parameterType}?", "null"))
+            addAll(queryParameters.filter { it.defaultExpression != null })
+            addAll(headerParameters.filter { it.defaultExpression != null })
+            body?.takeIf(ClientRequestBody::optional)?.let {
+                add(ClientParameter(it.name, "${it.parameterType}?", "null"))
             }
         }
 
-    return RestClientEndpointModel(
+    return ClientEndpointModel(
         id = value.id,
-        propertyName = propertyName,
         endpointAccess = endpointAccess,
         methodName = methodName,
         summary = value.documentation.summary,
         responseName = typeNames.response,
-        paths = paths.map(Pair<RestClientUriParameter, RestClientParameter>::first),
-        queries = queries.map(Pair<RestClientUriParameter, RestClientParameter>::first),
-        headers = headers.map(Pair<RestClientHeader, RestClientParameter?>::first),
+        paths = paths.map { (path, _) -> path },
+        queries = queries.map { (query, _) -> query },
+        headers = headers.map { (header, _) -> header },
         body = body,
         parameters = requiredParameters + optionalParameters,
         outputs =
@@ -297,13 +216,57 @@ private fun CompiledEndpoint.toModel(
     )
 }
 
+private fun requestBody(
+    inputType: KotlinType,
+    input: Input,
+    endpointAccess: String,
+    endpointId: String,
+    parameterNames: MutableSet<String>,
+    choiceTypeName: String?,
+    variantNames: List<String>
+): ClientRequestBody? {
+    if (input is NoInput) return null
+    require(input is BodyInput<*>) { "$endpointId has unsupported input '${input::class.simpleName}'" }
+    val bodyTypes = inputType.argument(0, "$endpointId input").tupleElements("$endpointId input bodies")
+    require(bodyTypes.size == input.bodies.values.size) {
+        "$endpointId compiled input body types do not match its runtime bodies"
+    }
+    val encoded =
+        input.bodies.values
+            .withIndex()
+            .filter { (_, alternative) -> alternative is Body<*> }
+    if (encoded.isEmpty()) return null
+    val valueTypes =
+        encoded.map { (index, _) ->
+            bodyTypes[index]
+                .argument(0, "$endpointId request body")
+                .toKotlinSourceType("$endpointId request body")
+        }
+    require(valueTypes.distinct().size == 1) {
+        "$endpointId request body representations must encode one value type"
+    }
+    return ClientRequestBody(
+        name = uniqueKotlinName("body", parameterNames),
+        valueType = valueTypes.first(),
+        choiceTypeName = choiceTypeName,
+        alternatives =
+            encoded.mapIndexed { variantIndex, (index, _) ->
+                ClientBodyAlternative(
+                    variantName = variantNames[variantIndex],
+                    definitionAccess = "$endpointAccess.input.bodies._${index + 1}"
+                )
+            },
+        optional = input.bodies.values.any { alternative -> alternative is NoBody }
+    )
+}
+
 private fun outputs(
     outputsType: KotlinType,
     outputs: Outputs,
     endpointAccess: String,
     endpointId: String,
     variantNames: List<String>
-): List<RestClientOutput> {
+): List<ClientOutput> {
     val compiledTypes =
         if ((outputsType.classifier as? KotlinClassClassifier)?.name == "dev.akif.tapik.DefaultOutput") {
             emptyList()
@@ -328,16 +291,12 @@ private fun outputs(
         val outputType = compiledTypes.getOrNull(index)
         val bodyTypes =
             outputType
-                ?.argument(
-                    1,
-                    "$endpointId output ${index + 1}"
-                )?.tupleElements("$endpointId output bodies")
+                ?.argument(1, "$endpointId output ${index + 1}")
+                ?.tupleElements("$endpointId output bodies")
         val headerTypes =
             outputType
-                ?.argument(
-                    2,
-                    "$endpointId output ${index + 1}"
-                )?.tupleElements("$endpointId output headers")
+                ?.argument(2, "$endpointId output ${index + 1}")
+                ?.tupleElements("$endpointId output headers")
         val bodies =
             output.bodies.values.mapIndexedNotNull { bodyIndex, body ->
                 if (body !is Body<*>) return@mapIndexedNotNull null
@@ -345,7 +304,7 @@ private fun outputs(
                     requireNotNull(bodyTypes?.getOrNull(bodyIndex)) {
                         "$endpointId output ${index + 1} is missing its compiled body type"
                     }
-                RestClientOutputBody(
+                ClientOutputBody(
                     type =
                         bodyType
                             .argument(0, "$endpointId output body")
@@ -359,8 +318,8 @@ private fun outputs(
                 if (carriesStatus) add("status")
                 if (bodies.isNotEmpty()) add("body")
             }
-        val headers = mutableListOf<RestClientOutputHeader>()
-        val fixedHeaders = mutableListOf<RestClientFixedOutputHeader>()
+        val headers = mutableListOf<ClientOutputHeader>()
+        val fixedHeaders = mutableListOf<ClientFixedOutputHeader>()
         output.headers.values.forEachIndexed { headerIndex, header ->
             val headerType =
                 requireNotNull(headerTypes?.getOrNull(headerIndex)) {
@@ -368,7 +327,7 @@ private fun outputs(
                 }
             val definitionAccess = "$outputAccess.headers._${headerIndex + 1}"
             if (header.presence is Fixed<*>) {
-                fixedHeaders += RestClientFixedOutputHeader(header.name, definitionAccess)
+                fixedHeaders += ClientFixedOutputHeader(header.name, definitionAccess)
             } else {
                 val rawType =
                     headerType
@@ -377,7 +336,7 @@ private fun outputs(
                 val renderedType =
                     if (header.presence === Optional || header.presence is Default<*>) rawType.asNullable() else rawType
                 headers +=
-                    RestClientOutputHeader(
+                    ClientOutputHeader(
                         name = uniqueKotlinName(header.name.lowerCamel("header${headerIndex + 1}"), usedHeaderNames),
                         wireName = header.name,
                         type = renderedType,
@@ -386,7 +345,7 @@ private fun outputs(
                     )
             }
         }
-        RestClientOutput(
+        ClientOutput(
             variantName = variantNames[index],
             definitionAccess = outputAccess,
             carriesStatus = carriesStatus,

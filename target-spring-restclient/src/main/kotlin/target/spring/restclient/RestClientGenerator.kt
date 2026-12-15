@@ -4,6 +4,11 @@ import dev.akif.tapik.Default
 import dev.akif.tapik.Fixed
 import dev.akif.tapik.Optional
 import dev.akif.tapik.Required
+import dev.akif.tapik.common.client.ClientEndpointModel
+import dev.akif.tapik.common.client.ClientFixedOutputHeader
+import dev.akif.tapik.common.client.ClientOutput
+import dev.akif.tapik.common.client.ClientOutputHeader
+import dev.akif.tapik.common.client.clientApiModel
 import dev.akif.tapik.common.plugin.CompiledApi
 import dev.akif.tapik.common.plugin.kotlinString
 import dev.akif.tapik.common.plugin.optimizeKotlinImports
@@ -13,9 +18,9 @@ internal class RestClientGenerator(
     private val clientName: String
 ) {
     fun generate(compiled: CompiledApi): String {
-        val model = restClientApiModel(compiled, packageName, clientName)
+        val model = clientApiModel(compiled, "Spring RestClient")
         return buildString {
-            appendLine("package ${model.packageName}")
+            appendLine("package $packageName")
             appendLine()
             if (model.endpoints.any { endpoint -> endpoint.outputs.any { output -> output.bodies.isNotEmpty() } }) {
                 appendLine("import dev.akif.tapik.target.spring.restclient.decodeResponseBody")
@@ -34,7 +39,7 @@ internal class RestClientGenerator(
                 appendLine("import dev.akif.tapik.target.spring.restclient.restClientUri")
             }
             appendLine()
-            appendLine("public interface ${model.clientName} {")
+            appendLine("public interface $clientName {")
             appendLine("    public val ${model.apiProperty}: ${model.apiType}")
             appendLine()
             appendLine(
@@ -45,11 +50,11 @@ internal class RestClientGenerator(
                 appendMethod(endpoint)
             }
             append('}')
-        }.optimizeKotlinImports(model.packageName)
+        }.optimizeKotlinImports(packageName)
     }
 }
 
-private fun StringBuilder.appendMethod(endpoint: RestClientEndpointModel) {
+private fun StringBuilder.appendMethod(endpoint: ClientEndpointModel) {
     endpoint.summary?.let { summary ->
         appendLine("    /** ${summary.replace("*/", "*&#47;")} */")
     }
@@ -85,7 +90,7 @@ private fun StringBuilder.appendMethod(endpoint: RestClientEndpointModel) {
     appendLine("    }")
 }
 
-private fun StringBuilder.appendUri(endpoint: RestClientEndpointModel) {
+private fun StringBuilder.appendUri(endpoint: ClientEndpointModel) {
     appendLine("                uri = { uriBuilder ->")
     appendLine("                    restClientUri(")
     appendLine("                        builder = uriBuilder,")
@@ -105,11 +110,12 @@ private fun StringBuilder.appendUri(endpoint: RestClientEndpointModel) {
         appendLine(",")
         appendLine("                        queryValues = buildMap {")
         endpoint.queries.forEach { query ->
-            val value = if (query.optional) "value" else query.name
+            val optional = query.presence === Optional
+            val value = if (optional) "value" else query.name
             val encoded = "${query.definitionAccess}.format.encode($value)"
             val values = if (query.repeated) encoded else "listOf($encoded)"
             val put = "put(${query.wireName.kotlinString()}, $values)"
-            if (query.optional) {
+            if (optional) {
                 appendLine("                            ${query.name}?.let { value -> $put }")
             } else {
                 appendLine("                            $put")
@@ -122,7 +128,7 @@ private fun StringBuilder.appendUri(endpoint: RestClientEndpointModel) {
     append("                }")
 }
 
-private fun StringBuilder.appendHeaders(endpoint: RestClientEndpointModel) {
+private fun StringBuilder.appendHeaders(endpoint: ClientEndpointModel) {
     if (endpoint.headers.isEmpty()) {
         append("                headers = emptyMap()")
         return
@@ -148,8 +154,8 @@ private fun StringBuilder.appendHeaders(endpoint: RestClientEndpointModel) {
 }
 
 private fun StringBuilder.appendOutput(
-    endpoint: RestClientEndpointModel,
-    output: RestClientOutput
+    endpoint: ClientEndpointModel,
+    output: ClientOutput
 ) {
     appendLine("            ${output.definitionAccess}.matcher.matches(response.status) -> {")
     output.fixedHeaders.forEach { header -> appendFixedHeader(endpoint, header) }
@@ -163,7 +169,7 @@ private fun StringBuilder.appendOutput(
         buildList {
             if (output.carriesStatus) add("response.status")
             if (output.bodies.isNotEmpty()) add("decodedBody")
-            addAll(output.headers.map(RestClientOutputHeader::name))
+            addAll(output.headers.map(ClientOutputHeader::name))
         }
     val construction =
         if (arguments.isEmpty()) {
@@ -176,8 +182,8 @@ private fun StringBuilder.appendOutput(
 }
 
 private fun StringBuilder.appendFixedHeader(
-    endpoint: RestClientEndpointModel,
-    header: RestClientFixedOutputHeader
+    endpoint: ClientEndpointModel,
+    header: ClientFixedOutputHeader
 ) {
     appendLine("                requireFixedResponseHeader(")
     appendLine("                    response = response,")
@@ -189,8 +195,8 @@ private fun StringBuilder.appendFixedHeader(
 }
 
 private fun StringBuilder.appendDecodedBody(
-    endpoint: RestClientEndpointModel,
-    output: RestClientOutput
+    endpoint: ClientEndpointModel,
+    output: ClientOutput
 ) {
     val selection = output.bodyMediaTypeSelection(endpoint)
     if (output.bodies.size == 1) {
@@ -227,7 +233,7 @@ private fun StringBuilder.appendDecodedBody(
     appendLine("                    }")
 }
 
-private fun RestClientOutput.bodyMediaTypeSelection(endpoint: RestClientEndpointModel): String {
+private fun ClientOutput.bodyMediaTypeSelection(endpoint: ClientEndpointModel): String {
     val offered =
         if (bodies.isEmpty()) {
             "kotlin.collections.emptyList()"
@@ -243,8 +249,8 @@ private fun RestClientOutput.bodyMediaTypeSelection(endpoint: RestClientEndpoint
 }
 
 private fun StringBuilder.appendDecodedHeader(
-    endpoint: RestClientEndpointModel,
-    header: RestClientOutputHeader
+    endpoint: ClientEndpointModel,
+    header: ClientOutputHeader
 ) {
     val raw =
         "response.headers.entries.firstOrNull { (name, _) -> name.equals(${header.wireName.kotlinString()}, ignoreCase = true) }?.value?.firstOrNull()"

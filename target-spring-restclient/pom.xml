@@ -30,6 +30,11 @@
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
+            <artifactId>tapik-common-client</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
             <artifactId>tapik-common-plugin</artifactId>
             <version>${project.version}</version>
             <optional>true</optional>

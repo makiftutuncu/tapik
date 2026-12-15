@@ -51,6 +51,10 @@
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
+            <artifactId>tapik-common-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
             <artifactId>tapik-common-spring</artifactId>
         </dependency>
         <dependency>
@@ -160,6 +164,7 @@
                         <dir>${project.basedir}/../common-format/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-plugin/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-server/src/main/kotlin</dir>
+                        <dir>${project.basedir}/../common-client/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-spring/src/main/kotlin</dir>
                         <dir>${project.basedir}/../format-jackson/src/main/kotlin</dir>
                         <dir>${project.basedir}/../format-kotlinx/src/main/kotlin</dir>
