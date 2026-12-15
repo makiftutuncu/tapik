@@ -17,9 +17,10 @@ containers. Destructuring has the same boundary as property access. Value equali
 | Generation | Request APIs, result artifacts, configuration lists/maps, and API-selection sets |
 | Compiled/source types | Compiled API endpoints, endpoint property paths, generic arguments, and sealed-variant fields |
 | Server generation model | Endpoints, handler parameters, wire inputs, body alternatives, outputs, output bodies and headers, and reserved names |
+| Client generation model | Endpoints, method parameters, wire inputs, body alternatives, outputs, output bodies, headers, and fixed headers |
 | OpenAPI document | Paths, operations, tags, parameters, responses, headers, media content, and components |
 | OpenAPI schemas | Type/enum/required lists, properties, alternatives, discriminator mappings, and JSON default/constant containers |
-| Transport values | RestClient request/response byte arrays and response headers, including each header-value list |
+| Transport values | RestClient request/response and Ktor client response byte arrays and response headers, including each header-value list |
 
 Private/internal generation working models and buffers do not escape as public structural values. Public format and
 codec integrations carry user-owned values and configuration by identity. Generated handler/client domain payloads
