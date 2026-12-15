@@ -16,6 +16,7 @@ containers. Destructuring has the same boundary as property access. Value equali
 | Discovery | API and generation-target catalogs snapshot providers' lists; third-party provider getters remain provider-owned |
 | Generation | Request APIs, result artifacts, configuration lists/maps, and API-selection sets |
 | Compiled/source types | Compiled API endpoints, endpoint property paths, generic arguments, and sealed-variant fields |
+| Server generation model | Endpoints, handler parameters, wire inputs, body alternatives, outputs, output bodies and headers, and reserved names |
 | OpenAPI document | Paths, operations, tags, parameters, responses, headers, media content, and components |
 | OpenAPI schemas | Type/enum/required lists, properties, alternatives, discriminator mappings, and JSON default/constant containers |
 | Transport values | RestClient request/response byte arrays and response headers, including each header-value list |

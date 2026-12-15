@@ -9,13 +9,6 @@ import org.springframework.web.server.ResponseStatusException
 
 class WebMvcResponsesSpec :
     FunSpec({
-        @Suppress("DEPRECATION")
-        test("keep the deprecated request media-type matcher delegating to the shared implementation") {
-            matchesRequestMediaType("application/json;charset=UTF-8", MediaType.Json) shouldBe true
-            matchesRequestMediaType("invalid", MediaType.Json) shouldBe false
-            matchesRequestMediaType(null, MediaType.Json) shouldBe false
-        }
-
         test("construct encoded Spring responses") {
             val response =
                 webMvcResponse(

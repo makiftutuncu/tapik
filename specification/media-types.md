@@ -110,11 +110,10 @@ Response selection chooses one of the declared representations, in declaration o
 Parameter spelling does not change specificity, quality, or tie breaking, including a most-specific parameterized
 `q=0` exclusion.
 
-These rules are the behavior previously implemented with Spring's parser in `tapik-common-spring`. The Spring helper
-`selectResponseMediaType` remains as a deprecated delegate to the `tapik-common-server` function, so sources generated
-by earlier versions keep compiling. A `tapik-common-spring` test compares the shared functions with the earlier
-Spring-based implementation over a shared corpus of `Accept` and `Content-Type` values, so the move cannot silently
-change WebMVC behavior.
+These rules are the behavior previously implemented with Spring's parser in `tapik-common-spring`, which no longer
+contains negotiation functions. A `tapik-common-spring` test keeps that earlier Spring-based implementation as a
+reference and compares it with the shared functions over a corpus of `Accept` and `Content-Type` values, so the move
+cannot silently change WebMVC behavior.
 
 Single quotes deliberately differ from Spring's parser: they are ordinary token characters. A single-quoted `q` or
 `charset` value is therefore not unquoted, and a single-quoted value containing non-token characters is invalid. The

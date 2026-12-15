@@ -170,8 +170,9 @@ compatible, while the internal adapter keeps its framework methods out of the co
 This separation is also the server-integration boundary. User implementations depend on the pure typed handler
 interface, while wire adaptation and framework annotations belong to generated target-specific controllers. Future
 server targets should preserve that boundary and provide their own adapters without requiring application handlers to
-adopt framework types or annotations. The WebMVC target currently emits both types in one source artifact; extracting a
-shared handler generator is deferred until another server target needs to reuse it.
+adopt framework types or annotations. The WebMVC target emits both types in one source artifact. Its handler interface and adapter
+are rendered from the shared server generation model described in [Generation](generation.md#server-generation-model);
+the target adds Spring mapping names, Spring parameter binding, and its method restrictions.
 
 Generated Spring adapter methods receive wire values rather than asking Spring to convert endpoint values. They decode
 path variables, query parameters, headers, and bodies through the formats attached to the endpoint. A decoder's

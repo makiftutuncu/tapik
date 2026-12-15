@@ -90,8 +90,9 @@ API and application projects do not need to add these modules directly unless th
 * `dev.akif:tapik-common-plugin` contains the host-neutral target SPI for custom generation targets; see
   xref:generation/custom-targets.adoc[Create a generation target].
 * `dev.akif:tapik-common-format` contains shared schema-provider and format-authoring APIs.
-* `dev.akif:tapik-common-server` contains framework-free server logic, such as request media-type matching and
-  `Accept` negotiation, shared by tapik's server targets. Applications receive it through those target dependencies.
+* `dev.akif:tapik-common-server` contains framework-free server logic shared by tapik's server targets: request
+  media-type matching and `Accept` negotiation used by generated code, and the server generation model used by the
+  targets themselves. Applications receive it through those target dependencies.
 * `dev.akif:tapik-common-spring` contains shared Spring HTTP conversions used by tapik's Spring targets. Applications
   receive it through those target dependencies.
 * `dev.akif:tapik-plugin-compiler` is attached by the Maven or Gradle integration; users do not configure it directly.

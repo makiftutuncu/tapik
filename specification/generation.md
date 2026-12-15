@@ -39,9 +39,42 @@ opposite side can support a placement diagnostic, but it can never become part o
 `common-plugin` provides target-neutral Kotlin source helpers for reading compiled type arguments and tapik tuples,
 allocating and sanitizing Kotlin declaration names, escaping Kotlin string literals, deriving HTTP path templates and
 status variant names, and rendering sealed data hierarchies with correct byte-array value semantics. Source-generating
-targets use these shared rules rather than maintaining target-specific copies. Target compatibility, compiled-API
-interpretation, wire decoding and encoding, and target-specific decisions remain inside each target instead of
-creating another shared representation of every endpoint.
+targets use these shared rules rather than maintaining target-specific copies. Target compatibility, wire decoding and
+encoding, and framework-specific decisions remain inside each target.
+
+Server targets share one framework-free interpretation of compiled APIs from `tapik-common-server`, described in
+[Server generation model](#server-generation-model). Client and documentation targets interpret compiled APIs
+themselves.
+
+## Server generation model
+
+`tapik-common-server` turns a compiled API into a server generation model: the generated API property, and for each
+endpoint its handler name, documentation summary, method, path template, shared response type name, handler
+parameters, wire inputs, request body, and outputs. Every server target builds its handler interface and adapters from
+this model, so handler signatures are identical across server targets. A handler written for one server target
+therefore has the same Kotlin shape as one written for another.
+
+The model is derived from the endpoint values and their compiled types during generation and is never stored or used
+as a source of endpoint definitions. Generated code still reads names, formats, defaults, media types, and matchers
+through the endpoint values; the model holds only the Kotlin expressions that reach them and the names and types
+needed to render source.
+
+The model allocates handler names, handler parameter names, and the local names generated adapters use for raw wire
+values, the request `Content-Type`, the request body bytes, and the `Accept` header. It exposes the raw names it has
+reserved for each endpoint, so a target that needs additional local names allocates them without collisions. It
+records whether a path variable is a remaining path, because frameworks spell remaining-path routes differently, and
+the common path template uses tapik's `{*name}` spelling.
+
+The model applies the checks every server target shares: compiled types must match runtime values, request body
+alternatives must decode to one Kotlin type, each output's body alternatives must encode one Kotlin type, and
+response headers must not declare `Content-Length`, nor `Content-Type` when the output can carry a body. Diagnostics
+name the endpoint and the server target's display name. Targets add their own checks, such as methods a framework
+cannot route, and their own names, such as framework mapping methods, on top of the model.
+
+Model classes are public so targets in other modules can read them, but only `tapik-common-server` constructs them.
+Their collections are unmodifiable snapshots in declaration order. `tapik-common-plugin` is an optional dependency of
+`tapik-common-server`, so applications that use only the runtime negotiation functions do not receive the generation
+SPI.
 
 Generated Kotlin files shorten qualified declarations and add deterministic, lexicographically ordered imports.
 The package directive is never treated as a type reference or shortened, including when namespace segments begin

@@ -1,87 +1,42 @@
 package dev.akif.tapik.target.spring.webmvc
 
-import dev.akif.tapik.Method
-import dev.akif.tapik.Presence
-import dev.akif.tapik.common.plugin.KotlinSourceType
+import dev.akif.tapik.common.server.ServerApiModel
+import dev.akif.tapik.common.server.ServerEndpointModel
 
-internal data class WebMvcApiModel(
+/** The shared server model plus Spring WebMVC type names. */
+internal class WebMvcApiModel(
     val packageName: String,
     val serverName: String,
     val controllerName: String,
-    val apiType: String,
-    val apiProperty: String,
+    val server: ServerApiModel,
     val endpoints: List<WebMvcEndpointModel>
-)
+) {
+    val apiType: String get() = server.apiType
 
-internal data class WebMvcEndpointModel(
-    val id: String,
-    val endpointAccess: String,
-    val handlerName: String,
+    val apiProperty: String get() = server.apiProperty
+}
+
+/**
+ * The shared endpoint model plus Spring WebMVC names: the adapter mapping method and, when the endpoint has repeated
+ * queries, the `MultiValueMap` parameter that preserves raw query occurrences.
+ */
+internal class WebMvcEndpointModel(
+    val server: ServerEndpointModel,
     val mappingName: String,
-    val summary: String?,
-    val method: Method,
-    val responseName: String,
-    val pathTemplate: String,
-    val paths: List<WebMvcWireParameter>,
-    val queries: List<WebMvcWireParameter>,
-    val headers: List<WebMvcWireParameter>,
-    val body: WebMvcRequestBody?,
-    val handlerParameters: List<WebMvcParameter>,
-    val outputs: List<WebMvcOutput>,
-    val repeatedQueriesParameter: String?,
-    val acceptParameter: String?
-)
-
-internal data class WebMvcParameter(
-    val name: String,
-    val type: String,
-    val defaultExpression: String? = null
-)
-
-internal data class WebMvcWireParameter(
-    val name: String,
-    val rawName: String,
-    val wireName: String,
-    val type: String,
-    val definitionAccess: String,
-    val presence: Presence<*>,
-    val repeated: Boolean = false
-)
-
-internal data class WebMvcRequestBody(
-    val name: String,
-    val rawName: String,
-    val contentTypeName: String,
-    val type: String,
-    val alternatives: List<WebMvcBodyAlternative>,
-    val optional: Boolean
-)
-
-internal data class WebMvcBodyAlternative(
-    val definitionAccess: String,
-    val mediaType: String
-)
-
-internal data class WebMvcOutput(
-    val variantName: String,
-    val statusCode: Int?,
-    val definitionAccess: String,
-    val bodies: List<WebMvcOutputBody>,
-    val allowsNoBody: Boolean,
-    val headers: List<WebMvcOutputHeader>
-)
-
-internal data class WebMvcOutputBody(
-    val type: KotlinSourceType,
-    val definitionAccess: String,
-    val mediaType: String
-)
-
-internal data class WebMvcOutputHeader(
-    val name: String?,
-    val wireName: String,
-    val type: KotlinSourceType,
-    val definitionAccess: String,
-    val presence: Presence<*>,
-    val defaultExpression: String?
-)
+    val repeatedQueriesParameter: String?
+) {
+    val id get() = server.id
+    val endpointAccess get() = server.endpointAccess
+    val handlerName get() = server.handlerName
+    val summary get() = server.summary
+    val method get() = server.method
+    val responseName get() = server.responseName
+    val pathTemplate get() = server.pathTemplate
+    val paths get() = server.paths
+    val queries get() = server.queries
+    val headers get() = server.headers
+    val body get() = server.body
+    val handlerParameters get() = server.handlerParameters
+    val outputs get() = server.outputs
+    val acceptParameter get() = server.acceptName
+}
