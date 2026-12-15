@@ -81,6 +81,11 @@
                 <artifactId>tapik-target-spring-webmvc</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>dev.akif</groupId>
+                <artifactId>tapik-target-ktor-server</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 </project>

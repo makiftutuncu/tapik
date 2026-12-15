@@ -71,6 +71,11 @@ response headers must not declare `Content-Length`, nor `Content-Type` when the 
 name the endpoint and the server target's display name. Targets add their own checks, such as methods a framework
 cannot route, and their own names, such as framework mapping methods, on top of the model.
 
+`tapik-common-server` also provides request value decoding for generated adapters. It decodes raw strings, repeated
+strings, and body bytes through the endpoint's formats and reports a `DecodeResult.Failure` through a target-supplied
+failure function, so every server target uses the same decoding messages while raising its framework's error.
+Exceptions thrown directly by decoders propagate unchanged.
+
 Model classes are public so targets in other modules can read them, but only `tapik-common-server` constructs them.
 Their collections are unmodifiable snapshots in declaration order. `tapik-common-plugin` is an optional dependency of
 `tapik-common-server`, so applications that use only the runtime negotiation functions do not receive the generation
