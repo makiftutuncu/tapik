@@ -40,6 +40,7 @@ Targets are developed in this order:
 1. OpenAPI 3.2.0 output, with later specification upgrades handled as explicit product changes
 2. Spring RestClient clients
 3. Spring WebMVC servers
+4. Ktor servers
 
 Format integrations are opt-in. tapik supports Kotlin serialization and Jackson 3, and a project may use either or both.
 
@@ -66,7 +67,7 @@ migration guidance. Internal implementation, generated formatting, and behavior 
 surface are outside the compatibility policy.
 
 The current supported surface being intentionally narrow does not make it experimental. Maven and Gradle Kotlin/JVM
-are build hosts; the built-in targets are OpenAPI 3.2.0, Spring RestClient, and Spring WebMVC; same-project generation
+are build hosts; the built-in targets are OpenAPI 3.2.0, Spring RestClient, Spring WebMVC, and Ktor server; same-project generation
 occurs after ordinary main-source compilation; and format integrations require explicit schemas for serializer shapes
 they cannot derive. New hosts, targets, and derivation coverage can be added compatibly.
 

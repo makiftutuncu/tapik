@@ -48,4 +48,61 @@ unlisted registered or vendor media type directly, for example `MediaType("appli
 Body uniqueness uses `MediaType` equality. OpenAPI Content Object keys and generated Spring mappings use its
 normalized, validated `value`. Malformed endpoint media types never reach document generation or Spring startup.
 This validates neutral syntax, not whether a target has a codec or supports a particular charset or media type.
-`Accept` quality, wildcard selection, and compatibility are separate concerns and are unchanged by this task.
+
+## Content negotiation
+
+`tapik-common-server` owns request media-type matching and response negotiation so every server target applies the
+same rules without a framework dependency. `tapik-core` stays limited to the DSL and its values. Targets pass raw header
+values and declared `MediaType` values; they do not parse media ranges themselves. These functions do not change
+`MediaType` construction or identity.
+
+### Media ranges
+
+A media range is parsed from one `Content-Type` value or one element of an `Accept` list. It uses the same token,
+quoted-string, parameter, and whitespace grammar as `MediaType`, with these differences:
+
+- `*/*` and `type/*` are allowed. A lone `*` means `*/*`. A wildcard type with a concrete subtype, such as `*/json`,
+  is invalid.
+- A subtype beginning with `*+`, such as `application/*+json`, is a suffix wildcard.
+- The parameter `q`, compared case-insensitively, is a quality value. It must parse as a decimal number from `0` through
+  `1`; any other value makes the range invalid. A range without `q` has quality `1`.
+- A `charset` parameter whose decoded value is not a charset supported by the running JVM makes the range invalid.
+  Charset aliases are not resolved for comparison.
+
+An `Accept` value is split on commas outside quoted strings. Every element must be a valid range; one invalid element
+makes the whole header invalid.
+
+### Compatibility
+
+Two media types or ranges are compatible when either type is `*`, or both types are equal and either subtype is `*`,
+both subtypes are equal, or one subtype is a suffix wildcard `*+suffix` and the other subtype ends with `+suffix`.
+Type and subtype compare case-insensitively. Compatibility ignores parameters.
+
+A request `Content-Type` matches a declared body media type when it parses as a valid range and is compatible with it.
+A missing or invalid `Content-Type` matches nothing.
+
+### Response selection
+
+Response selection chooses one of the declared representations, in declaration order, for a raw `Accept` value:
+
+1. A missing or blank `Accept` selects the first representation. An empty list selects nothing.
+2. An invalid `Accept` selects nothing.
+3. A range accepts a representation when it is compatible and every non-`q` parameter of the range is present on the
+   representation with a matching value. Parameter names compare case-insensitively. Charset values compare
+   case-insensitively; other values are case-sensitive. Double-quoted values and their equivalent tokens compare
+   equally after quoted-pair escapes are decoded; single quotes are ordinary token characters.
+4. Among the ranges accepting a representation, the most specific one gives its effective quality. Specificity orders
+   `*/*` below `type/*` and suffix wildcards, below a concrete subtype; then more non-`q` parameters win; then the
+   earlier range in the header wins. If the effective quality is `0`, the representation is excluded.
+5. A declared representation whose `charset` the JVM does not support is never selected.
+6. The remaining representation with the highest effective quality is selected. Ties go to the more specific
+   effective range, then to the representation declared first.
+
+Parameter spelling does not change specificity, quality, or tie breaking, including a most-specific parameterized
+`q=0` exclusion.
+
+These rules are the behavior previously implemented with Spring's parser in `tapik-common-spring`. The Spring helper
+`selectResponseMediaType` remains as a deprecated delegate to the `tapik-common-server` function, so sources generated
+by earlier versions keep compiling. A `tapik-common-spring` test compares the shared functions with the earlier
+Spring-based implementation over a shared corpus of `Accept` and `Content-Type` values, so the move cannot silently
+change WebMVC behavior.
