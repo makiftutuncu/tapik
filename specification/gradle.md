@@ -91,6 +91,12 @@ tapik {
         serverSuffix("Server")
         controllerSuffix("GeneratedController")
     }
+
+    ktorServer("catalogKtorServer") {
+        packageName("com.example.generated")
+        serverSuffix("Server")
+        routesSuffix("Routes")
+    }
 }
 ```
 
@@ -99,12 +105,12 @@ selected by default: applying the plugin without invoking generation remains val
 without a mode fails. Repeating the same mode is harmless, but selecting a different mode after one has already been
 selected fails during configuration.
 
-`openApi`, `springRestClient`, and `springWebMvc` each enable and configure their target, retaining the earlier plugin's
+`openApi`, `springRestClient`, `springWebMvc`, and `ktorServer` each enable and configure their target, retaining the earlier plugin's
 useful generator-block behavior. The optional argument is the execution's stable Gradle name, not the target ID or an
 output name. A target has no executions when its method is absent, and the same target may have several differently
 configured executions. The overload without a name uses the target ID as its execution name; additional executions of
 that target therefore require explicit unique names. OpenAPI format and component naming are enums.
-Known Spring naming options are dedicated string properties and are validated as Kotlin names by their targets.
+Known Spring and Ktor naming options are dedicated string properties and are validated as Kotlin names by their targets.
 
 Custom service-loaded targets use `target(executionName, targetId) { ... }`. Only that escape hatch accepts target-owned
 configuration names. Its overloaded scalar, list, and object builders construct the complete host-neutral

@@ -8,6 +8,7 @@ public behavior, then use tests to check the implementation against it.
 - [HTTP media types](media-types.md): media type syntax, identity, common values, and target behavior
 - [OpenAPI](openapi.md): OpenAPI interpretation, naming, and rendering behavior
 - [Spring integrations](spring.md): RestClient and WebMVC generation and runtime behavior
+- [Ktor integration](ktor.md): Ktor server route generation and runtime behavior
 - [Generation](generation.md): host-neutral target execution and API registries
 - [Gradle](gradle.md): Gradle host identity, project scope, and execution DSL
 - [Validation](validation.md): compile-time, format-construction, endpoint-construction, and target-compatibility

@@ -124,6 +124,7 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | `core` | `dev.akif:tapik-core` |
 | `common-format` | `dev.akif:tapik-common-format` |
 | `common-plugin` | `dev.akif:tapik-common-plugin` |
+| `common-server` | `dev.akif:tapik-common-server` |
 | `common-spring` | `dev.akif:tapik-common-spring` |
 | `format-jackson` | `dev.akif:tapik-format-jackson` |
 | `format-kotlinx` | `dev.akif:tapik-format-kotlinx` |
@@ -133,9 +134,11 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | `target-openapi` | `dev.akif:tapik-target-openapi` |
 | `target-spring-restclient` | `dev.akif:tapik-target-spring-restclient` |
 | `target-spring-webmvc` | `dev.akif:tapik-target-spring-webmvc` |
+| `target-ktor-server` | `dev.akif:tapik-target-ktor-server` |
 | `test-fixtures` | `dev.akif:tapik-test-fixtures` |
 | `example-contract` | `dev.akif:tapik-example-contract` |
 | `example-application` | `dev.akif:tapik-example-application` |
+| `example-ktor` | `dev.akif:tapik-example-ktor` |
 
 `tapik-bom` is a published Maven BOM that manages one release version for every published tapik production artifact.
 It excludes all non-production `test-` and `example-` artifacts. Users import the BOM in project

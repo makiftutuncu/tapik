@@ -5,7 +5,7 @@
 `tapik-common-spring` contains only conversions needed by more than one Spring integration. It maps tapik methods,
 statuses, media types, and headers to and from Spring's HTTP model without interpreting endpoints. All standard tapik
 methods, including `CONNECT` and `QUERY`, remain representable even when Spring does not expose named constants for
-them.
+them. Content negotiation is not Spring-specific and lives in `tapik-common-server`.
 
 ## RestClient transport
 
@@ -188,24 +188,15 @@ Request body alternatives are selected by a compatible request `Content-Type` in
 alternative remains supported; an unmatched content type produces `415 Unsupported Media Type`. When `noBody` is an
 alternative, an absent request body is decoded as `null`.
 
-Core media-type validation checks syntax but not Spring charset support. An unknown charset in the incoming `Content-Type`
-is treated as incompatible; an unknown charset in a declared response body can fail when Spring constructs the response.
+Request media types are matched with the shared rules in [HTTP media types](media-types.md#content-negotiation), so an
+incoming `Content-Type` with a charset the JVM does not support is treated as incompatible. An unknown charset in a
+declared response body can still fail when Spring constructs the response.
 
 Generated mapping methods encode handler responses through the selected output definition and return Spring
 `ResponseEntity<ByteArray>`. Every selected output containing a body is negotiated against the request's `Accept`
-values, including outputs with only one representation. The compatible representation with the highest effective
-quality is selected; a more specific media range wins ties, followed by body declaration order. A media range with
-quality zero excludes the representation when it is the most specific match. Non-quality parameters on an `Accept`
-range must match parameters offered by the representation. A missing or blank `Accept` value selects the first
-representation. An invalid header or no compatible representation produces `406 Not Acceptable`.
-
-Parameter names (including `q`) compare case-insensitively. Charset values compare case-insensitively; other
-parameter values remain case-sensitive. Double-quoted values and their equivalent tokens compare equally after
-quoted-pair escapes are decoded; single quotes are ordinary token characters, not quoting syntax. Every requested
-non-quality parameter must be present and match. Parameter spelling does not change specificity, effective quality,
-or declaration-order tie breaking, including a most-specific parameterized `q=0` exclusion. Spring remains the
-header parser; this comparison does not add charset alias resolution. Invalid quality values reject the header
-regardless of how `q` is capitalized.
+values, including outputs with only one representation, using the shared response-selection rules in
+[HTTP media types](media-types.md#content-negotiation). No selected representation, including an invalid `Accept`
+header, produces `406 Not Acceptable`.
 
 An output selected without a body is not constrained by `Accept`. When any endpoint output can be bodyless, its Spring
 mapping omits an aggregate `produces` condition so routing cannot reject a request before the handler selects that
