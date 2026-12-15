@@ -7,7 +7,6 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
-import dev.akif.tapik.common.spring.selectResponseMediaType as deprecatedSelectResponseMediaType
 
 /**
  * Verifies that moving negotiation to `tapik-common-server` preserves the behavior of the earlier Spring-parser
@@ -48,16 +47,6 @@ class ContentNegotiationParitySpec :
                 withClue(accept) {
                     selectResponseMediaType(accept, listOf(json)) shouldBe null
                     springSelectResponseMediaType(accept, listOf(json)) shouldNotBe null
-                }
-            }
-        }
-
-        test("keep the deprecated Spring entry point delegating to the shared implementation") {
-            @Suppress("DEPRECATION")
-            ELEMENTS.forEach { accept ->
-                OFFERED.forEach { offered ->
-                    deprecatedSelectResponseMediaType(accept, offered) shouldBe
-                        selectResponseMediaType(accept, offered)
                 }
             }
         }

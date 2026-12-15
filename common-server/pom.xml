@@ -24,6 +24,18 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-common-plugin</artifactId>
+            <version>${project.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-test-fixtures</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>io.kotest</groupId>
             <artifactId>kotest-runner-junit5-jvm</artifactId>
             <scope>test</scope>

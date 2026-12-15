@@ -8,6 +8,11 @@ import dev.akif.tapik.Required
 import dev.akif.tapik.common.plugin.CompiledApi
 import dev.akif.tapik.common.plugin.kotlinString
 import dev.akif.tapik.common.plugin.optimizeKotlinImports
+import dev.akif.tapik.common.server.ServerBodyAlternative
+import dev.akif.tapik.common.server.ServerOutput
+import dev.akif.tapik.common.server.ServerOutputBody
+import dev.akif.tapik.common.server.ServerRequestBody
+import dev.akif.tapik.common.server.ServerWireParameter
 
 internal class WebMvcGenerator(
     private val packageName: String,
@@ -104,7 +109,7 @@ private fun StringBuilder.appendMapping(endpoint: WebMvcEndpointModel) {
     }
     endpoint.paths.forEach { parameter -> appendDecodedParameter(endpoint, parameter, "path") }
     endpoint.repeatedQueriesParameter?.let { queryParameters ->
-        endpoint.queries.filter(WebMvcWireParameter::repeated).forEach { parameter ->
+        endpoint.queries.filter(ServerWireParameter::repeated).forEach { parameter ->
             val access = "$queryParameters[${parameter.wireName.kotlinString()}]"
             val value =
                 if (parameter.presence === Required) {
@@ -151,7 +156,7 @@ private fun WebMvcEndpointModel.mappingParameters(): List<MappingParameter> =
                 )
             )
         }
-        queries.filterNot(WebMvcWireParameter::repeated).forEach { parameter ->
+        queries.filterNot(ServerWireParameter::repeated).forEach { parameter ->
             val required = parameter.presence === Required
             add(
                 MappingParameter(
@@ -206,13 +211,13 @@ private fun WebMvcEndpointModel.mappingAnnotation(): String {
     val consumes =
         body
             ?.alternatives
-            ?.map(WebMvcBodyAlternative::mediaType)
+            ?.map(ServerBodyAlternative::mediaType)
             .orEmpty()
             .distinct()
     if (consumes.isNotEmpty() && body?.optional == false) {
         attributes += "consumes = ${consumes.stringArray()}"
     }
-    val produces = outputs.flatMap { output -> output.bodies.map(WebMvcOutputBody::mediaType) }.distinct()
+    val produces = outputs.flatMap { output -> output.bodies.map(ServerOutputBody::mediaType) }.distinct()
     val allowsBodylessResponse = outputs.any { output -> output.bodies.isEmpty() || output.allowsNoBody }
     if (produces.isNotEmpty() && !allowsBodylessResponse) attributes += "produces = ${produces.stringArray()}"
     val annotation =
@@ -235,7 +240,7 @@ private fun List<String>.stringArray(): String = joinToString(prefix = "[", post
 
 private fun StringBuilder.appendDecodedParameter(
     endpoint: WebMvcEndpointModel,
-    parameter: WebMvcWireParameter,
+    parameter: ServerWireParameter,
     kind: String
 ) {
     val location = "${endpoint.id} $kind ${parameter.wireName}".kotlinString()
@@ -262,14 +267,14 @@ private fun StringBuilder.appendDecodedParameter(
     }
 }
 
-private fun WebMvcWireParameter.decodeExpression(
+private fun ServerWireParameter.decodeExpression(
     rawExpression: String,
     location: String
 ): String = "decodeRequest($definitionAccess.format, $rawExpression, $location)"
 
 private fun StringBuilder.appendDecodedBody(
     endpoint: WebMvcEndpointModel,
-    body: WebMvcRequestBody
+    body: ServerRequestBody
 ) {
     val location = "${endpoint.id} body".kotlinString()
     if (body.optional) {
@@ -287,7 +292,7 @@ private fun StringBuilder.appendDecodedBody(
 
 private fun StringBuilder.appendBodySelection(
     endpoint: WebMvcEndpointModel,
-    body: WebMvcRequestBody,
+    body: ServerRequestBody,
     location: String,
     indentation: String
 ) {
@@ -305,7 +310,7 @@ private fun StringBuilder.appendBodySelection(
 
 private fun StringBuilder.appendEncodedOutput(
     endpoint: WebMvcEndpointModel,
-    output: WebMvcOutput
+    output: ServerOutput
 ) {
     appendLine("            is ${endpoint.responseName}.${output.variantName} -> {")
     if (output.statusCode == null) {
@@ -349,7 +354,7 @@ private fun StringBuilder.appendEncodedOutput(
 
 private fun StringBuilder.appendEncodedBody(
     endpoint: WebMvcEndpointModel,
-    output: WebMvcOutput
+    output: ServerOutput
 ) {
     when {
         output.bodies.isEmpty() ->
@@ -371,7 +376,7 @@ private fun StringBuilder.appendEncodedBody(
 
 private fun StringBuilder.appendBodyEncoding(
     endpoint: WebMvcEndpointModel,
-    output: WebMvcOutput,
+    output: ServerOutput,
     bodyExpression: String,
     indentation: String
 ) {

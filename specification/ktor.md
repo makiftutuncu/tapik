@@ -29,9 +29,10 @@ public fun Route.booksRoutes(handler: BooksServer) { ... }
 The handler interface follows the server-integration boundary in [Spring integrations](spring.md): it exposes a
 uniquely named property for the concrete API value and one abstract handler method per endpoint returning the shared
 response type. Handler methods are `suspend` functions. The interface references no Ktor type, raw wire parameter, or
-call object. Handler method names, parameter names, parameter order, nullable optional values, and defaults follow the
-WebMVC handler rules, so required path variables, queries, headers, and request bodies precede optional or defaulted
-values.
+call object. The handler interface is rendered from the shared server generation model described in
+[Generation](generation.md#server-generation-model), so handler method names, parameter names, parameter order, nullable
+optional values, and defaults are identical to the WebMVC handler. Required path variables, queries, headers, and
+request bodies precede optional or defaulted values.
 
 The route-installation function is a public extension on Ktor's `Route`. It registers every endpoint of the API under
 the receiving route in endpoint declaration order, using the endpoint's method and path template. Applications call
