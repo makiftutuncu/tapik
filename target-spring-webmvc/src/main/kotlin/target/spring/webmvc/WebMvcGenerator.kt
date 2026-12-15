@@ -78,7 +78,9 @@ internal class WebMvcGenerator(
 }
 
 private fun StringBuilder.appendHandler(endpoint: WebMvcEndpointModel) {
-    endpoint.summary?.let { summary -> appendLine("    /** ${summary.replace("*/", "*&#47;")} */") }
+    endpoint.summary?.let { summary ->
+        appendLine("    /** ${summary.replace("*/", "*&#47;").replace("/*", "&#47;*")} */")
+    }
     if (endpoint.handlerParameters.isEmpty()) {
         appendLine("    public fun ${endpoint.handlerName}(): ${endpoint.responseName}")
         return

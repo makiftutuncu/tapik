@@ -23,7 +23,7 @@ internal class KtorServerGenerator(
         return buildString {
             appendLine("package ${model.packageName}")
             appendLine()
-            appendRuntimeImports(endpoints)
+            appendRuntimeImports(model.endpoints)
             appendLine()
             appendLine("public interface ${model.serverName} {")
             appendLine("    public val ${model.server.apiProperty}: ${model.server.apiType}")
@@ -36,7 +36,11 @@ internal class KtorServerGenerator(
             appendLine("public fun io.ktor.server.routing.Route.${model.routesName}(handler: ${model.serverName}) {")
             model.endpoints.forEachIndexed { index, endpoint ->
                 if (index > 0) appendLine()
-                appendLine("    route(${endpoint.ktorPath.kotlinString()}, ${endpoint.ktorMethod}) {")
+                if (endpoint.ktorPath == null) {
+                    appendLine("    method(${endpoint.ktorMethod}) {")
+                } else {
+                    appendLine("    route(${endpoint.ktorPath.kotlinString()}, ${endpoint.ktorMethod}) {")
+                }
                 appendLine("        handle { ${endpoint.adapterName}(handler, call) }")
                 appendLine("    }")
             }
@@ -49,43 +53,55 @@ internal class KtorServerGenerator(
     }
 }
 
-private fun StringBuilder.appendRuntimeImports(endpoints: List<ServerEndpointModel>) {
-    val imports = sortedSetOf("dev.akif.tapik.target.ktor.server.handleTapikCall", "io.ktor.server.routing.route")
-    if (endpoints.isNotEmpty()) imports += "dev.akif.tapik.target.ktor.server.respondTapik"
-    if (endpoints.any { endpoint -> endpoint.outputs.any { output -> output.bodies.isNotEmpty() } }) {
+private fun StringBuilder.appendRuntimeImports(endpoints: List<KtorEndpointModel>) {
+    val imports = sortedSetOf("dev.akif.tapik.target.ktor.server.handleTapikCall")
+    if (endpoints.any { endpoint -> endpoint.ktorPath != null }) imports += "io.ktor.server.routing.route"
+    if (endpoints.any { endpoint -> endpoint.ktorPath == null }) imports += "io.ktor.server.routing.method"
+    val servers = endpoints.map(KtorEndpointModel::server)
+    if (servers.isNotEmpty()) imports += "dev.akif.tapik.target.ktor.server.respondTapik"
+    if (servers.any { endpoint -> endpoint.outputs.any { output -> output.bodies.isNotEmpty() } }) {
         imports += "dev.akif.tapik.common.server.selectResponseMediaType"
+        imports += "dev.akif.tapik.target.ktor.server.ktorAccept"
         imports += "dev.akif.tapik.target.ktor.server.ktorNotAcceptable"
     }
-    if (endpoints.any { endpoint ->
-            endpoint.paths.isNotEmpty() ||
-                endpoint.queries.isNotEmpty() ||
-                endpoint.headers.isNotEmpty() ||
-                endpoint.body != null
+    if (servers.any { endpoint ->
+            endpoint.wireParameters().any { parameter -> parameter.presence !is Fixed<*> } || endpoint.body != null
         }
     ) {
         imports += "dev.akif.tapik.target.ktor.server.decodeRequest"
     }
-    if (endpoints.any { endpoint -> endpoint.wireParameters().any { parameter -> parameter.isRequiredOnWire() } }) {
+    if (servers.any { endpoint -> endpoint.wireParameters().any { parameter -> parameter.isRequiredOnWire() } }) {
         imports += "dev.akif.tapik.target.ktor.server.requireKtorInput"
     }
-    if (endpoints.any { endpoint -> endpoint.headers.any { header -> header.presence is Fixed<*> } }) {
-        imports += "dev.akif.tapik.target.ktor.server.ktorBadRequest"
+    if (servers.any { endpoint -> endpoint.queries.isNotEmpty() }) {
+        imports += "dev.akif.tapik.target.ktor.server.ktorQueryValues"
     }
-    if (endpoints.any { endpoint -> endpoint.body != null }) {
+    if (servers.any { endpoint -> endpoint.paths.any(ServerWireParameter::remaining) }) {
+        imports += "dev.akif.tapik.target.ktor.server.joinKtorRemainingPath"
+    }
+    if (servers.any { endpoint -> endpoint.headers.any { header -> header.presence is Fixed<*> } }) {
+        imports += "dev.akif.tapik.target.ktor.server.requireKtorFixedHeader"
+    }
+    if (servers.any { endpoint -> endpoint.body != null }) {
         imports += "dev.akif.tapik.common.server.matchesRequestMediaType"
+        imports += "dev.akif.tapik.target.ktor.server.ktorContentType"
         imports += "dev.akif.tapik.target.ktor.server.ktorUnsupportedMediaType"
         imports += "dev.akif.tapik.target.ktor.server.receiveTapikBody"
+    }
+    if (servers.any { endpoint -> endpoint.body?.optional == true }) {
+        imports += "dev.akif.tapik.target.ktor.server.isTapikBodyEmpty"
     }
     imports.forEach { import -> appendLine("import $import") }
 }
 
 private fun ServerEndpointModel.wireParameters(): List<ServerWireParameter> = paths + queries + headers
 
-private fun ServerWireParameter.isRequiredOnWire(): Boolean =
-    !remaining && (presence === Required || presence is Fixed<*>)
+private fun ServerWireParameter.isRequiredOnWire(): Boolean = !remaining && presence === Required
 
 private fun StringBuilder.appendHandler(endpoint: ServerEndpointModel) {
-    endpoint.summary?.let { summary -> appendLine("    /** ${summary.replace("*/", "*&#47;")} */") }
+    endpoint.summary?.let { summary ->
+        appendLine("    /** ${summary.replace("*/", "*&#47;").replace("/*", "&#47;*")} */")
+    }
     if (endpoint.handlerParameters.isEmpty()) {
         appendLine("    public suspend fun ${endpoint.handlerName}(): ${endpoint.responseName}")
         return
@@ -107,27 +123,26 @@ private fun StringBuilder.appendAdapter(
     val call = ktor.callLocal
     appendLine("private suspend fun ${ktor.adapterName}(")
     appendLine("    ${ktor.handlerLocal}: ${model.serverName},")
-    appendLine("    $call: io.ktor.server.application.ApplicationCall")
+    appendLine("    $call: io.ktor.server.routing.RoutingCall")
     appendLine(") = handleTapikCall($call) {")
     appendLine(
         "    val ${model.server.apiProperty}: ${model.server.apiType} = ${ktor.handlerLocal}.${model.server.apiProperty}"
     )
-    endpoint.paths.forEach { parameter -> appendRawParameter(endpoint, parameter, "path", "$call.parameters") }
-    endpoint.queries.forEach { parameter ->
-        appendRawParameter(endpoint, parameter, "query", "$call.request.queryParameters")
-    }
-    endpoint.headers.forEach { parameter -> appendRawParameter(endpoint, parameter, "header", "$call.request.headers") }
-    endpoint.body?.let { body ->
-        appendLine("    val ${body.contentTypeName} = $call.request.headers[io.ktor.http.HttpHeaders.ContentType]")
-        appendLine("    val ${body.rawName} = $call.receiveTapikBody()")
-    }
+    endpoint.paths.forEach { parameter -> appendRawParameter(endpoint, parameter, "path", call) }
+    endpoint.queries.forEach { parameter -> appendRawParameter(endpoint, parameter, "query", call) }
+    endpoint.headers.forEach { parameter -> appendRawParameter(endpoint, parameter, "header", call) }
     endpoint.acceptName?.let { accept ->
-        appendLine("    val $accept = $call.request.headers[io.ktor.http.HttpHeaders.Accept]")
+        appendLine("    val $accept = ktorAccept($call.request.headers)")
     }
     endpoint.paths.forEach { parameter -> appendDecodedParameter(endpoint, parameter, "path") }
     endpoint.queries.forEach { parameter -> appendDecodedParameter(endpoint, parameter, "query") }
     endpoint.headers.forEach { parameter -> appendDecodedParameter(endpoint, parameter, "header") }
-    endpoint.body?.let { body -> appendDecodedBody(endpoint, body) }
+    endpoint.body?.let { body ->
+        appendLine(
+            "    val ${body.contentTypeName} = ktorContentType($call.request.headers, ${endpoint.id.kotlinString()})"
+        )
+        appendDecodedBody(endpoint, body, call)
+    }
     appendLine("    val ${ktor.responseLocal} =")
     if (endpoint.handlerParameters.isEmpty()) {
         appendLine("        ${ktor.handlerLocal}.${endpoint.handlerName}()")
@@ -150,18 +165,27 @@ private fun StringBuilder.appendRawParameter(
     endpoint: ServerEndpointModel,
     parameter: ServerWireParameter,
     kind: String,
-    source: String
+    call: String
 ) {
     val name = parameter.wireName.kotlinString()
+    val id = endpoint.id.kotlinString()
+    if (parameter.presence is Fixed<*>) {
+        val expected = "${parameter.definitionAccess}.format.encode(${parameter.definitionAccess}.presence.value)"
+        appendLine("    requireKtorFixedHeader($call.request.headers.getAll($name), $expected, $id, $name)")
+        return
+    }
     val raw =
         when {
-            parameter.remaining -> "$source.getAll($name).orEmpty().joinToString(\"/\")"
-            parameter.repeated -> "$source.getAll($name)"
-            else -> "$source[$name]"
+            parameter.remaining -> "joinKtorRemainingPath($call.pathParameters.getAll($name), $id, $name)"
+            kind == "path" -> "$call.pathParameters[$name]"
+            kind == "query" && parameter.repeated -> "$call.request.ktorQueryValues($name)"
+            kind == "query" -> "$call.request.ktorQueryValues($name)?.first()"
+            parameter.repeated -> "$call.request.headers.getAll($name)"
+            else -> "$call.request.headers[$name]"
         }
     val value =
         if (parameter.isRequiredOnWire()) {
-            "requireKtorInput($raw, ${endpoint.id.kotlinString()}, ${kind.kotlinString()}, $name)"
+            "requireKtorInput($raw, $id, ${kind.kotlinString()}, $name)"
         } else {
             raw
         }
@@ -183,14 +207,7 @@ private fun StringBuilder.appendDecodedParameter(
             appendLine(
                 "    val ${parameter.name} = ${parameter.rawName}?.let { raw -> $decodedRaw } ?: ${parameter.definitionAccess}.presence.value"
             )
-        is Fixed<*> -> {
-            appendLine("    val ${parameter.name} = $decodedParameter")
-            appendLine("    if (${parameter.name} != ${parameter.definitionAccess}.presence.value) {")
-            appendLine(
-                "        ktorBadRequest(${"${endpoint.id} $kind ${parameter.wireName} does not match its fixed value".kotlinString()})"
-            )
-            appendLine("    }")
-        }
+        is Fixed<*> -> Unit
     }
 }
 
@@ -201,37 +218,25 @@ private fun ServerWireParameter.decodeExpression(
 
 private fun StringBuilder.appendDecodedBody(
     endpoint: ServerEndpointModel,
-    body: ServerRequestBody
+    body: ServerRequestBody,
+    call: String
 ) {
     val location = "${endpoint.id} body".kotlinString()
     appendLine("    val ${body.name} =")
+    appendLine("        when {")
     if (body.optional) {
-        appendLine("        if (${body.contentTypeName} == null && ${body.rawName}.isEmpty()) {")
-        appendLine("            null")
-        appendLine("        } else {")
-        appendBodySelection(endpoint, body, location, indentation = "            ")
-        appendLine("        }")
-    } else {
-        appendBodySelection(endpoint, body, location, indentation = "        ")
+        appendLine("            ${body.contentTypeName} == null && $call.isTapikBodyEmpty() -> null")
     }
-}
-
-private fun StringBuilder.appendBodySelection(
-    endpoint: ServerEndpointModel,
-    body: ServerRequestBody,
-    location: String,
-    indentation: String
-) {
-    appendLine("${indentation}when {")
     body.alternatives.forEach { alternative ->
         appendLine(
-            "$indentation    matchesRequestMediaType(${body.contentTypeName}, ${alternative.definitionAccess}.mediaType) -> decodeRequest(${alternative.definitionAccess}.format, ${body.rawName}, $location)"
+            "            matchesRequestMediaType(${body.contentTypeName}, ${alternative.definitionAccess}.mediaType) ->"
+        )
+        appendLine(
+            "                decodeRequest(${alternative.definitionAccess}.format, $call.receiveTapikBody(), $location)"
         )
     }
-    appendLine(
-        "$indentation    else -> ktorUnsupportedMediaType(${body.contentTypeName}, ${endpoint.id.kotlinString()})"
-    )
-    appendLine("$indentation}")
+    appendLine("            else -> ktorUnsupportedMediaType(${body.contentTypeName}, ${endpoint.id.kotlinString()})")
+    appendLine("        }")
 }
 
 private fun StringBuilder.appendEncodedOutput(
@@ -243,9 +248,8 @@ private fun StringBuilder.appendEncodedOutput(
     appendLine("        is ${endpoint.responseName}.${output.variantName} -> {")
     if (output.statusCode == null) {
         appendLine("            require(${output.definitionAccess}.matcher.matches($response.status)) {")
-        appendLine(
-            "                \"Status \${$response.status.code} does not match ${endpoint.id} output ${output.variantName}\""
-        )
+        val suffix = " does not match ${endpoint.id} output ${output.variantName}".kotlinString()
+        appendLine("                \"Status \" + $response.status.code + $suffix")
         appendLine("            }")
     }
     if (output.headers.isEmpty()) {

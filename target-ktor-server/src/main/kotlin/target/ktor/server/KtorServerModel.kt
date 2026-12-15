@@ -2,6 +2,10 @@ package dev.akif.tapik.target.ktor.server
 
 import dev.akif.tapik.Method
 import dev.akif.tapik.Output
+import dev.akif.tapik.PathSegment
+import dev.akif.tapik.PathValue
+import dev.akif.tapik.PathVariable
+import dev.akif.tapik.RemainingPath
 import dev.akif.tapik.common.plugin.CompiledApi
 import dev.akif.tapik.common.plugin.uniqueKotlinName
 import dev.akif.tapik.common.plugin.upperCamel
@@ -21,12 +25,12 @@ internal class KtorApiModel(
 
 /**
  * The shared endpoint model plus Ktor names: the file-private adapter function, its collision-free locals, and the
- * Ktor route path and method.
+ * Ktor route path and method. [ktorPath] is `null` for the root path, which registers on the receiving route itself.
  */
 internal class KtorEndpointModel(
     val server: ServerEndpointModel,
     val adapterName: String,
-    val ktorPath: String,
+    val ktorPath: String?,
     val ktorMethod: String,
     val handlerLocal: String,
     val callLocal: String,
@@ -42,6 +46,7 @@ internal fun ktorApiModel(
     routesName: String
 ): KtorApiModel {
     compiled.endpoints.forEach { endpoint ->
+        validateKtorPath(endpoint.value.id, endpoint.value.uri.segments)
         endpoint.value.outputs.values.forEachIndexed { index, output ->
             (output as? Output<*, *, *>)?.headers?.values?.forEach { header ->
                 KTOR_MANAGED_RESPONSE_HEADERS
@@ -78,7 +83,10 @@ internal fun ktorApiModel(
                             "handle" + endpoint.handlerName.removeSurrounding("`").upperCamel(),
                             adapterNames
                         ),
-                    ktorPath = endpoint.pathTemplate.replace(REMAINING_PATH, "{$1...}"),
+                    ktorPath =
+                        endpoint.pathTemplate
+                            .takeUnless { path -> path == "/" }
+                            ?.replace(REMAINING_PATH, "{$1...}"),
                     ktorMethod = endpoint.method.ktorMethodExpression(),
                     handlerLocal = uniqueKotlinName("handler", locals),
                     callLocal = uniqueKotlinName("call", locals),
@@ -89,6 +97,43 @@ internal fun ktorApiModel(
             }
     )
 }
+
+private fun validateKtorPath(
+    endpointId: String,
+    segments: List<PathSegment>
+) {
+    segments.forEach { segment ->
+        when (segment) {
+            is PathSegment.Literal -> {
+                val literal = segment.value
+                require(literal != "*" && !('{' in literal && '}' in literal) && literal.hasValidPercentEncoding()) {
+                    "$endpointId literal path segment '$literal' has a different meaning in a $TARGET_NAME route path"
+                }
+            }
+            is PathVariable<*> ->
+                require(!segment.name.endsWith("...")) {
+                    "$endpointId path variable '${segment.name}' would be a tailcard in a $TARGET_NAME route path"
+                }
+            is RemainingPath -> Unit
+        }
+    }
+    val names = segments.filterIsInstance<PathValue<*>>().map(PathValue<*>::name)
+    names.forEachIndexed { index, name ->
+        names.drop(index + 1).firstOrNull { other -> other.equals(name, ignoreCase = true) }?.let { other ->
+            throw IllegalArgumentException(
+                "$endpointId path variables '$name' and '$other' differ only by case, " +
+                    "but $TARGET_NAME compares path parameter names case-insensitively"
+            )
+        }
+    }
+}
+
+private fun String.hasValidPercentEncoding(): Boolean =
+    indices.filter { index -> this[index] == '%' }.all { index ->
+        index + 2 < length && this[index + 1].isHexDigit() && this[index + 2].isHexDigit()
+    }
+
+private fun Char.isHexDigit(): Boolean = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
 
 private fun Method.ktorMethodExpression(): String =
     when (this) {
@@ -112,11 +157,18 @@ private val RUNTIME_FUNCTIONS: Set<String> =
     setOf(
         "decodeRequest",
         "handleTapikCall",
+        "isTapikBodyEmpty",
+        "joinKtorRemainingPath",
+        "ktorAccept",
         "ktorBadRequest",
+        "ktorContentType",
         "ktorNotAcceptable",
+        "ktorQueryValues",
         "ktorUnsupportedMediaType",
         "matchesRequestMediaType",
+        "method",
         "receiveTapikBody",
+        "requireKtorFixedHeader",
         "requireKtorInput",
         "respondTapik",
         "route",

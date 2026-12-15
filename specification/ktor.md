@@ -37,7 +37,9 @@ optional values, and defaults are identical to the WebMVC handler. Required path
 request bodies precede optional or defaulted values.
 
 The route-installation function is a public extension on Ktor's `Route`. It registers every endpoint of the API under
-the receiving route in endpoint declaration order, using the endpoint's method and path template. Applications call
+the receiving route in endpoint declaration order, using the endpoint's method and path template. An endpoint whose
+path is the root registers its method directly on the receiving route, without a trailing-slash selector, so a root
+endpoint installed beneath `route("/api")` serves `/api`. Applications call
 it inside `routing { ... }` or beneath any existing `route(...)` block; the generated function never repeats or asks
 for paths or methods. The function name is the API type name with its first character lowercased, followed by
 `routesSuffix`. Installing the same function twice under the same route follows Ktor's ordinary duplicate-route
@@ -58,6 +60,8 @@ the package prefix and defaults to `dev.akif.tapik.generated`. `serverSuffix` se
 defaults to `Server`. `routesSuffix` selects the route-function suffix and defaults to `Routes`. Both suffixes must be
 valid Kotlin identifiers. Unknown configuration names, non-scalar values, invalid packages or suffixes, an API type
 name that is not a Kotlin identifier, and a request that repeats an API class fail before any artifact is returned.
+A `serverSuffix` that gives the handler interface the same source path or declaration name as a shared endpoint type
+fails with a diagnostic naming `serverSuffix` and the conflicting declaration.
 The source artifact path is the generated package path followed by the handler interface name and `.kt`. The target
 emits no registration resources, because the application installs routes explicitly.
 
@@ -69,18 +73,27 @@ as for the Spring targets.
 
 Generated routes pass raw wire values to the formats attached to the endpoint.
 
-- Path variables use Ktor `{name}` route parameters. A remaining path uses a terminal `{name...}` tailcard and is
-  exposed to handlers as `List<String>`. Its one-or-more and segment-shape rules are decoded through the format
-  attached to `RemainingPath`.
-- Query parameters are read from raw occurrences in declaration order. `?tag=a,b` decodes from the single value
+- Path variables use Ktor `{name}` route parameters and are read from the route's path parameters only, so a query
+  parameter with the same name never replaces a captured path value. A remaining path uses a terminal `{name...}`
+  tailcard and is exposed to handlers as `List<String>`. Ktor decodes each captured segment, so an empty captured
+  segment or one containing an encoded `/` produces `400 Bad Request`; the remaining segments are joined and decoded
+  through the format attached to `RemainingPath`, which keeps its one-or-more and segment-shape rules.
+- Query parameters are read from raw occurrences of the request query string in declaration order. Query names compare
+  case-sensitively, as in the endpoint definition, so `id` and `ID` are distinct parameters. `?tag=a,b` decodes from the single value
   `"a,b"`, while `?tag=a&tag=b` decodes from the two values `"a"` and `"b"`. Absent optional queries are `null`, and
   absent defaulted queries use the definition default.
 - Headers compare names case-insensitively. Absent optional headers are `null`, absent defaulted headers use the
-  definition default, and a fixed request header must be present with exactly the encoded fixed value.
+  definition default, and a fixed request header must occur exactly once with exactly the value its format encodes
+  from the fixed value.
 - Request body alternatives are selected by a compatible request `Content-Type` in declaration order using the shared
   matching rule in [HTTP media types](media-types.md#content-negotiation). When `noBody` is an alternative, a request
-  without `Content-Type` and with empty bytes is decoded as `null`. Bodies are read as bytes; Ktor
-  content-negotiation converters are not involved.
+  without `Content-Type` and with empty bytes is decoded as `null`. More than one `Content-Type` field value is
+  ambiguous and produces `415 Unsupported Media Type`. Bodies are read as bytes; Ktor content-negotiation converters
+  are not involved.
+
+Path variables, queries, and headers are decoded before the body. The body is read only after its `Content-Type`
+selects an alternative, so a request rejected with `400` or `415` is not buffered; an absent `Content-Type` on an
+endpoint accepting `noBody` checks for emptiness without buffering a nonempty body.
 
 A missing required value, a decoder's `DecodeResult.Failure`, or a fixed-header mismatch produces `400 Bad Request`.
 An encoded body whose `Content-Type` is missing or matches no alternative produces `415 Unsupported Media Type`.
@@ -96,7 +109,8 @@ Headers come from the selected response variant and endpoint definition. Fixed o
 definition. A defaulted output header is a nullable response field defaulting to `null`; when unset, the route encodes
 the definition default.
 
-Every selected output containing a body is negotiated against the request's `Accept` values with the shared
+Every selected output containing a body is negotiated against the request's `Accept` values, combining every `Accept`
+field line in received order, with the shared
 response-selection rules in [HTTP media types](media-types.md#content-negotiation). No selected representation,
 including an invalid `Accept` header, produces `406 Not Acceptable`. An output selected without a body is not
 constrained by `Accept`.
@@ -122,7 +136,10 @@ particular engine delivers such a request is an engine concern outside tapik.
 Unsupported compiled shapes or endpoint capabilities fail generation. Each diagnostic names the API and endpoint ID and
 states the reason, for example a body output declaring `Content-Type`. Besides the checks shared by every server
 target, an output declaring `Transfer-Encoding` or `Upgrade` fails generation, because Ktor manages those response
-headers and rejects them at runtime.
+headers and rejects them at runtime. Path segments that Ktor's route-path syntax would reinterpret also fail
+generation: a literal segment that is `*`, contains both `{` and `}`, or has an invalid percent-encoding; a path
+variable name ending in `...` that is not a remaining path; and path variable names of one endpoint that differ only
+by case, because Ktor compares path parameter names case-insensitively.
 
 ### Runtime support
 

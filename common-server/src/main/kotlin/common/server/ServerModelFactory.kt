@@ -64,8 +64,21 @@ private fun CompiledEndpoint.toModel(
     targetName: String
 ): ServerEndpointModel {
     val endpointAccess = kotlinPropertyAccess(apiProperty)
-    val usedNames = mutableSetOf<String>()
-    val usedRawNames = mutableSetOf<String>()
+    val usedNames = mutableSetOf(apiProperty)
+    val pathNames =
+        value.uri.paths.values.mapIndexed { index, path ->
+            uniqueKotlinName(path.name.kotlinIdentifier("path${index + 1}"), usedNames)
+        }
+    val queryNames =
+        value.uri.queries.values.mapIndexed { index, query ->
+            uniqueKotlinName(query.name.kotlinIdentifier("query${index + 1}"), usedNames)
+        }
+    val headerNames =
+        value.headers.values.mapIndexed { index, header ->
+            uniqueKotlinName(header.name.kotlinIdentifier("header${index + 1}"), usedNames)
+        }
+    val bodyName = uniqueKotlinName("body", usedNames)
+    val usedRawNames = usedNames.toMutableSet()
 
     val pathTypes = type.argument(0, value.id).tupleElements("${value.id} paths")
     require(pathTypes.size == value.uri.paths.values.size) {
@@ -89,7 +102,7 @@ private fun CompiledEndpoint.toModel(
                         .toKotlinSourceType("${value.id} path '${path.name}'")
                         .source
                 }
-            val name = uniqueKotlinName(path.name.kotlinIdentifier("path${index + 1}"), usedNames)
+            val name = pathNames[index]
             val rawName = uniqueKotlinName(name.removeSurrounding("`") + "Raw", usedRawNames)
             ServerWireParameter(
                 name = name,
@@ -121,7 +134,7 @@ private fun CompiledEndpoint.toModel(
                     is QueryParameter<*, *> -> query.presence
                     is RepeatedQueryParameter<*, *> -> query.presence
                 }
-            val name = uniqueKotlinName(query.name.kotlinIdentifier("query${index + 1}"), usedNames)
+            val name = queryNames[index]
             val rawName = uniqueKotlinName(name.removeSurrounding("`") + "Raw", usedRawNames)
             val access = "$endpointAccess.uri.queries._${index + 1}"
             val parameter =
@@ -154,7 +167,7 @@ private fun CompiledEndpoint.toModel(
                     .toKotlinSourceType("${value.id} header '${header.name}'")
                     .source
             val access = "$endpointAccess.headers._${index + 1}"
-            val name = uniqueKotlinName(header.name.kotlinIdentifier("header${index + 1}"), usedNames)
+            val name = headerNames[index]
             val rawName = uniqueKotlinName(name.removeSurrounding("`") + "Raw", usedRawNames)
             val parameter =
                 when (header.presence) {
@@ -173,7 +186,7 @@ private fun CompiledEndpoint.toModel(
             ) to parameter
         }
 
-    val body = requestBody(type.argument(3, value.id), value.input, endpointAccess, value.id, usedNames, usedRawNames)
+    val body = requestBody(type.argument(3, value.id), value.input, endpointAccess, value.id, bodyName, usedRawNames)
     val requiredParameters =
         buildList {
             addAll(paths.map { it.second })
@@ -225,7 +238,7 @@ private fun requestBody(
     input: Input,
     endpointAccess: String,
     endpointId: String,
-    usedNames: MutableSet<String>,
+    name: String,
     usedRawNames: MutableSet<String>
 ): ServerRequestBody? {
     if (input is NoInput) return null
@@ -247,7 +260,6 @@ private fun requestBody(
                 .source
         }
     require(types.distinct().size == 1) { "$endpointId request body alternatives must decode to one value type" }
-    val name = uniqueKotlinName("body", usedNames)
     return ServerRequestBody(
         name = name,
         rawName = uniqueKotlinName("bodyBytes", usedRawNames),
