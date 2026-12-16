@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generate Ktor server routes :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/servers/ktor.html">
+    <meta name="description" content="Generate Kotlin handler interfaces and Ktor routes from tapik endpoints.">
+    <meta name="generator" content="Antora 3.2.3">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../_/css/site.css">
+<link rel="stylesheet" href="../../_/css/search.css">
+<link rel="stylesheet" href="../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.7.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="ktor.html">Ktor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.7.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.7.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.6.1/index.html">v0.6.1</a>
+        </li>
+        <li class="version">
+          <a href="../v0.6.0/index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Implement servers</li>
+    <li><a href="ktor.html">Ktor</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="ktor.html">v0.7.0</a>
+    <a class="version is-missing" href="../v0.6.1/index.html">v0.6.1</a>
+    <a class="version is-missing" href="../v0.6.0/index.html">v0.6.0</a>
+    <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/servers/ktor.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Generate Ktor server routes</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>For each selected API, the <code>ktor-server</code> target generates:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a pure Kotlin <code>Server</code> interface with one <code>suspend</code> method per endpoint, implemented by application handlers;</p>
+</li>
+<li>
+<p>a public <code>Route</code> extension function, such as <code>Route.booksRoutes(handler)</code>, that registers every endpoint&#8217;s path and
+method and converts between HTTP and the handler&#8217;s Kotlin values.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The handler interface has no Ktor types. The routes function owns paths, methods, decoding, encoding, and content
+negotiation, so your application never repeats them.</p>
+</div>
+<div class="paragraph">
+<p>Every HTTP method in the DSL is registered, including <code>CONNECT</code> and <code>QUERY</code>. Whether a request with such a method
+reaches the route depends on the Ktor engine.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_generate_from_a_compiled_api_module"><a class="anchor" href="#_generate_from_a_compiled_api_module"></a>Generate from a compiled API module</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
+then generate from that module during <code>generate-sources</code>. Add the API dependency, the Ktor server target, and a Ktor
+engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated routes run
+against. The runnable example imports tapik versions through the tapik BOM and Ktor versions through the Ktor BOM:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+        &lt;artifactId&gt;tapik-target-ktor-server&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;io.ktor&lt;/groupId&gt;
+        &lt;artifactId&gt;ktor-server-netty-jvm&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Configure the target:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
+                        &lt;id&gt;generate-ktor-server&lt;/id&gt;
+                        &lt;phase&gt;generate-sources&lt;/phase&gt;
+                        &lt;goals&gt;
+                            &lt;goal&gt;generate&lt;/goal&gt;
+                        &lt;/goals&gt;
+                        &lt;configuration&gt;
+                            &lt;target&gt;ktor-server&lt;/target&gt;
+                            &lt;targetConfiguration&gt;
+                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+                            &lt;/targetConfiguration&gt;
+                        &lt;/configuration&gt;
+                    &lt;/execution&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Run at least <code>compile</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./mvnw -pl example-ktor -am compile</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For <code>Authors</code>, generation writes <code>AuthorsEndpoints.kt</code> and <code>AuthorsServer.kt</code> below the configured package. The first
+source owns the shared endpoint response types; the second contains the public <code>AuthorsServer</code> interface, the public
+<code>Route.authorsRoutes</code> function, and private adapters.</p>
+</div>
+<div class="paragraph">
+<p>In Gradle, declare the API dependency on both <code>implementation</code> and <code>tapikApiDependency</code>, choose
+<code>Mode.COMPILED_API_DEPENDENCY</code>, and configure <code>ktorServer { &#8230;&#8203; }</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">    implementation("dev.akif:tapik-target-ktor-server")
+    implementation("io.ktor:ktor-server-netty-jvm")
+
+tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    ktorServer {
+        packageName("com.example.library.generated")
+    }
+
+    ktorClient {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The plugin adds generated source to the ordinary main lifecycle. See <a href="../reference/gradle.html" class="xref page">Gradle reference</a> for
+the tested build.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_implement_the_handler"><a class="anchor" href="#_implement_the_handler"></a>Implement the handler</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The generated interface exposes the original API value and one <code>suspend</code> method per endpoint. Each method receives the
+decoded path, query, header, and body inputs and returns a top-level sealed response type from the shared endpoint-types
+source:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">/** Serves the authors API from an in-memory list. */
+class AuthorsHandler : AuthorsServer {
+    override val authorsApi: Authors = Authors()
+
+    private val authors = listOf(Author(id = "author-1", name = "Ursula K. Le Guin"))
+
+    override suspend fun list(
+        xRequestId: String,
+        name: List&lt;String&gt;?,
+        page: Int
+    ): AuthorsListResponse {
+        val matching = authors.filter { author -&gt; name == null || author.name in name }
+        return if (matching.isEmpty()) {
+            AuthorsListResponse.NotFound(body = "&lt;error&gt;${"No authors match $name".escapeXml()}&lt;/error&gt;")
+        } else {
+            AuthorsListResponse.Ok(body = matching)
+        }
+    }
+
+    override suspend fun create(
+        xRequestId: String,
+        body: CreateAuthor
+    ): CreateResponse =
+        if (body.name.isBlank()) {
+            CreateResponse.BadRequest
+        } else {
+            CreateResponse.Created(
+                body = Author(id = "author-2", name = body.name),
+                location = "/authors/author-2"
+            )
+        }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The handler chooses one generated response alternative and supplies its body and headers. It cannot return a status or
+body shape outside the generated sealed hierarchy. Because the methods suspend, a handler can call other suspending
+code, such as a database driver or a generated client, without blocking a Ktor thread.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_install_the_routes"><a class="anchor" href="#_install_the_routes"></a>Install the routes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Call the generated function inside any Ktor <code>Route</code>, typically in <code>routing { &#8230;&#8203; }</code>, and pass a handler:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">/** Installs the generated library routes with their handlers. */
+fun Application.library() {
+    routing {
+        authorsRoutes(AuthorsHandler())
+        booksRoutes(BooksHandler())
+        catalogRoutes(CatalogHandler())
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>There is no discovery step: the handler is an ordinary constructor argument. The routes can be installed under a parent
+route, next to hand-written routes, or behind Ktor plugins such as authentication. The routes function does not install
+<code>ContentNegotiation</code> or any other plugin; it reads and writes bytes with the endpoint formats.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_test_with_testapplication"><a class="anchor" href="#_test_with_testapplication"></a>Test with testApplication</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Generated routes run in Ktor&#8217;s <code>testApplication</code> like any other route:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">class LibraryKtorExampleSpec :
+    FunSpec({
+        test("serve a successful request through the generated routes") {
+            testApplication {
+                application { library() }
+
+                val response =
+                    client.get("/authors") {
+                        header("X-Request-Id", "request-1")
+                        header("X-Client", "tapik")
+                    }
+
+                response.status shouldBe HttpStatusCode.OK
+                response.headers["X-API-Version"] shouldBe "1"
+                response.bodyAsText() shouldBe """[{"id":"author-1","name":"Ursula K. Le Guin"}]"""
+            }
+        }
+
+        test("reject invalid input as a bad request") {
+            testApplication {
+                application { library() }
+
+                val malformedPage =
+                    client.get("/authors?page=first") {
+                        header("X-Request-Id", "request-2")
+                        header("X-Client", "tapik")
+                    }
+                malformedPage.status shouldBe HttpStatusCode.BadRequest
+                malformedPage.bodyAsText() shouldContain "Cannot decode Authors.list query page"
+
+                val wrongClient =
+                    client.get("/authors") {
+                        header("X-Request-Id", "request-3")
+                        header("X-Client", "curl")
+                    }
+                wrongClient.status shouldBe HttpStatusCode.BadRequest
+                wrongClient.bodyAsText() shouldBe "Authors.list header X-Client does not match its fixed value"
+            }
+        }
+
+        test("serve a declared error with its status and body") {
+            testApplication {
+                application { library() }
+
+                val response =
+                    client.get("/authors?name=Nobody") {
+                        header("X-Request-Id", "request-4")
+                        header("X-Client", "tapik")
+                    }
+
+                response.status shouldBe HttpStatusCode.NotFound
+                response.headers[HttpHeaders.ContentType] shouldBe "application/xml"
+                response.bodyAsText() shouldBe "&lt;error&gt;No authors match [Nobody]&lt;/error&gt;"
+            }
+        }
+    })</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_request_and_response_boundary"><a class="anchor" href="#_request_and_response_boundary"></a>Request and response boundary</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The generated adapter decodes path, query, and header strings with the endpoint formats, validates required and fixed
+inputs, selects the request-body representation from <code>Content-Type</code>, and calls the handler with Kotlin values. These
+cases return a <code>text/plain</code> response that names the endpoint:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a missing required input, a returned decode failure, or a fixed-value mismatch returns <code>400 Bad Request</code>;</p>
+</li>
+<li>
+<p>an unsupported request <code>Content-Type</code> returns <code>415 Unsupported Media Type</code>;</p>
+</li>
+<li>
+<p>no response representation matching <code>Accept</code> returns <code>406 Not Acceptable</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Exceptions thrown by a handler or directly by a custom decoder are not caught; Ktor&#8217;s usual error handling, such as the
+<code>StatusPages</code> plugin, applies.</p>
+</div>
+<div class="paragraph">
+<p>After the handler returns, the adapter matches the selected response alternative, encodes its body and headers,
+negotiates the response representation, and responds with the declared status. Content negotiation follows the same
+rules as the Spring WebMVC target, implemented once in <code>tapik-common-server</code>; see
+<a href="spring-webmvc.html#_request_and_response_boundary" class="xref page">the request and response boundary</a> for the precise
+selection rules.</p>
+</div>
+<div class="paragraph">
+<p><code>Content-Length</code>, <code>Transfer-Encoding</code>, and <code>Upgrade</code> are managed by Ktor, and <code>Content-Type</code> is derived from the
+selected body representation. An endpoint that declares one of those as an output header fails generation with a
+message naming the endpoint.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ownership_and_naming"><a class="anchor" href="#_ownership_and_naming"></a>Ownership and naming</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>tapik owns the generated <code>Server</code> interface, the routes function, its adapters, and wire conversion. Your application
+owns handler behavior, the Ktor application and its plugins, dependencies, persistence, authorization, and other
+application policy.</p>
+</div>
+<div class="paragraph">
+<p>The defaults are package prefix <code>dev.akif.tapik.generated</code>, interface suffix <code>Server</code>, and routes suffix <code>Routes</code>; all
+three are configurable. The routes function name is the API type name with a lowercase first letter followed by the
+routes suffix. See <a href="../reference/generation-options.html#_ktor_server" class="xref page">Ktor server target options</a>.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../_'</script>
+<script src="../../_/js/site.js"></script>
+<script src="../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../_/js/theme.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
+<script src="../../search-index.js"></script>
+  </body>
+</html>
