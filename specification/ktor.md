@@ -240,8 +240,10 @@ accepts the response status is decoded. For that output the generated client:
   declared representations in declaration order with the compatibility rule in
   [HTTP media types](media-types.md#compatibility), so parameters such as a charset do not prevent a match. More than
   one `Content-Type` field value is ambiguous and does not conform. A response
-  without `Content-Type` represents `noBody` only when its bytes are empty and that alternative is declared. Empty bytes
-  with a compatible `Content-Type` are passed to the selected format;
+  without `Content-Type` represents `noBody` only when its bytes are empty and that alternative is declared. A bodyless
+  output that declares a `Content-Type` header, which the generated server emits on empty content, accepts it on empty
+  bytes and checks it like any other declared header. Empty bytes with a compatible `Content-Type` are passed to the
+  selected format;
 - decodes required, optional, and defaulted response headers, comparing names case-insensitively. A missing optional
   header is `null` and a missing defaulted header uses the definition default;
 - returns the response variant, carrying the received `Status` for set, range, and custom matchers.

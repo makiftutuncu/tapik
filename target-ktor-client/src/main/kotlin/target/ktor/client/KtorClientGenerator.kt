@@ -218,9 +218,11 @@ private fun StringBuilder.appendOutput(
         appendLine("                    endpointId = $id")
         appendLine("                )")
     }
+    val declared = if (output.bodies.isEmpty() && output.declaresContentType) ", declaresContentType = true" else ""
     val selection =
         "$RUNTIME.selectResponseBodyMediaType(" +
-            "response = $response, offered = ${output.offered()}, allowsNoBody = ${output.allowsNoBody}, endpointId = $id)"
+            "response = $response, offered = ${output.offered()}, allowsNoBody = ${output.allowsNoBody}, " +
+            "endpointId = $id$declared)"
     val decode = { access: String -> "$RUNTIME.decodeResponseBody($access.format, $response, $id)" }
     when {
         output.bodies.isEmpty() -> appendLine("                $selection")

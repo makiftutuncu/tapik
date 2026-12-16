@@ -204,6 +204,13 @@ class RestClientTargetSpec :
             RestClientTarget.generate(GenerationRequest(apis = listOf(RestClientEscapes))).shouldCompile()
         }
 
+        test("let bodyless outputs that declare Content-Type accept it on empty bytes") {
+            val result = RestClientTarget.generate(GenerationRequest(apis = listOf(RestClientBodylessResponseType)))
+
+            result.generatedSource().split("declaresContentType = true").size shouldBe 2
+            result.shouldCompile()
+        }
+
         test("reject a clientSuffix colliding with shared endpoint types") {
             shouldThrow<IllegalArgumentException> {
                 RestClientTarget.generate(
@@ -387,6 +394,14 @@ public class RestClientNamespace1 {
 
 public class RestClientNamespace2 {
     public class Catalog : Api("RestClientCatalog2")
+}
+
+public object RestClientBodylessResponseType : Api() {
+    private val fixedContentType = header.string("Content-Type").fixed("text/plain")
+
+    public val fixed by get(root / "fixed").output(Status.Ok with noBody with headersOf(fixedContentType))
+
+    public val plain by get(root / "plain").output(Status.Ok with noBody)
 }
 
 public object RestClientLocalCollisions : Api() {

@@ -13,6 +13,8 @@ import dev.akif.tapik.common.spring.toSpringMediaType
  * @param offered declared body media types, in preference order.
  * @param allowsNoBody whether the endpoint accepts a response without a body.
  * @param endpointId endpoint identifier included in an error message.
+ * @param declaresContentType whether a bodyless output declares `Content-Type` as a header, which is then accepted on
+ * empty bytes and checked as an ordinary header.
  * @return the first compatible declared media type, or `null` for an allowed bodyless response.
  * @throws IllegalStateException when the response does not conform to the declared body alternatives.
  */
@@ -20,7 +22,8 @@ fun selectResponseBodyMediaType(
     response: RestClientResponse,
     offered: List<MediaType>,
     allowsNoBody: Boolean,
-    endpointId: String
+    endpointId: String,
+    declaresContentType: Boolean = false
 ): MediaType? {
     val contentTypes =
         response.headers
@@ -42,6 +45,7 @@ fun selectResponseBodyMediaType(
             actual.toSpringMediaType().isCompatibleWith(declared.toSpringMediaType())
         }
     if (selected != null) return selected
+    if (offered.isEmpty() && declaresContentType && response.body.isEmpty()) return null
 
     check(offered.isNotEmpty()) {
         "Unexpected response media type $actual for bodyless response from $endpointId"

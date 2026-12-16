@@ -181,6 +181,11 @@ class ClientOutput internal constructor(
     /** Fixed headers in declaration order, which are response requirements rather than response fields. */
     val fixedHeaders: List<ClientFixedOutputHeader> = fixedHeaders.snapshotList()
 
+    /** Whether a response-field or fixed header of this output is `Content-Type`, compared case-insensitively. */
+    val declaresContentType: Boolean =
+        (this.headers.map(ClientOutputHeader::wireName) + this.fixedHeaders.map(ClientFixedOutputHeader::wireName))
+            .any { name -> name.equals("Content-Type", ignoreCase = true) }
+
     override fun toString(): String = "ClientOutput(variantName=$variantName, carriesStatus=$carriesStatus)"
 }
 

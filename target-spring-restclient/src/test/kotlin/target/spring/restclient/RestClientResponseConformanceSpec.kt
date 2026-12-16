@@ -92,6 +92,31 @@ class RestClientResponseConformanceSpec :
                 )
             }.message shouldContain "expected one of [application/json]"
         }
+
+        test("accept a declared Content-Type header on an empty bodyless response only") {
+            val declared =
+                RestClientResponse(
+                    status = Status.Ok,
+                    headers = mapOf("Content-Type" to listOf("text/plain")),
+                    mediaType = MediaType.PlainText,
+                    body = byteArrayOf()
+                )
+
+            selectResponseBodyMediaType(declared, emptyList(), true, "Books.ping", declaresContentType = true) shouldBe
+                null
+            shouldThrow<IllegalStateException> {
+                selectResponseBodyMediaType(declared, emptyList(), true, "Books.ping")
+            }.message shouldContain "for bodyless response"
+            shouldThrow<IllegalStateException> {
+                selectResponseBodyMediaType(
+                    response(MediaType.PlainText, "x".encodeToByteArray()),
+                    emptyList(),
+                    true,
+                    "Books.ping",
+                    declaresContentType = true
+                )
+            }.message shouldContain "for bodyless response"
+        }
     })
 
 private fun response(

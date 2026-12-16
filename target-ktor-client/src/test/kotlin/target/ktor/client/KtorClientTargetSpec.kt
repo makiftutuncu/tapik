@@ -159,6 +159,14 @@ class KtorClientTargetSpec :
             }.message shouldContain "KtorClientQueryCases.cases queries 'id' and 'ID' differ only by case"
         }
 
+        test("let bodyless outputs that declare Content-Type accept it on empty bytes") {
+            val result = KtorClientTarget.generate(GenerationRequest(apis = listOf(KtorClientBodylessResponseType)))
+            val source = result.clientSource()
+
+            source.split("declaresContentType = true").size shouldBe 3
+            result.artifacts.shouldCompile()
+        }
+
         test("reject a clientSuffix colliding with shared endpoint types") {
             shouldThrow<IllegalArgumentException> {
                 KtorClientTarget.generate(
@@ -296,6 +304,17 @@ public object KtorClientKeywords {
 
 public object KtorClientQueryCases : Api() {
     public val cases by get(root / "cases" + query.string("id") + query.string("ID"))
+}
+
+public object KtorClientBodylessResponseType : Api() {
+    private val fixedContentType = header.string("Content-Type").fixed("text/plain")
+
+    public val fixed by get(root / "fixed").output(Status.Ok with noBody with headersOf(fixedContentType))
+
+    public val field by
+        get(root / "field").output(Status.Ok with noBody with headersOf(header.string("content-type")))
+
+    public val plain by get(root / "plain").output(Status.Ok with noBody)
 }
 
 public object KtorClientSuffix : Api() {

@@ -124,7 +124,8 @@ values, each group in declaration order. Optional values are nullable and defaul
 the definition's value; fixed request headers are not parameters. A request body with several encoded representations
 is exposed as the shared request-body choice type; with `noBody` also declared, the parameter is nullable and defaults
 to `null`. Each path variable records whether it is a remaining path. Each output records its response variant, whether
-it carries a `Status`, its encoded bodies, whether `noBody` is allowed, its response-field headers, and its fixed headers.
+it carries a `Status`, its encoded bodies, whether `noBody` is allowed, its response-field headers, its fixed headers, and
+whether any of those headers is `Content-Type`.
 
 The API property follows the server rule, so an API type named `Class` yields `classApi`, and method parameter names
 never reuse it. Each endpoint also allocates the local names generated methods use for the endpoint value, the received
