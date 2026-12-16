@@ -92,3 +92,21 @@ class LibraryKtorCreateSpec :
             }
         }
     })
+
+class LibraryKtorErrorSpec :
+    FunSpec({
+        test("escape request text inside a declared XML error body") {
+            testApplication {
+                application { library() }
+
+                val response =
+                    client.get("/authors?name=Smith%20%26%20%3CJones%3E") {
+                        header("X-Request-Id", "request-6")
+                        header("X-Client", "tapik")
+                    }
+
+                response.status shouldBe HttpStatusCode.NotFound
+                response.bodyAsText() shouldBe "<error>No authors match [Smith &amp; &lt;Jones&gt;]</error>"
+            }
+        }
+    })

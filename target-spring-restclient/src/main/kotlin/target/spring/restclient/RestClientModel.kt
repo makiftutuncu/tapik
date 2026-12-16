@@ -101,7 +101,7 @@ internal fun restClientApiModel(
         requireNotNull(api.javaClass.canonicalName) {
             "Spring RestClient generation requires a canonical API type for '${api.apiId}'"
         }
-    val apiProperty = apiSimpleName.lowerCamel("api") + "Api"
+    val apiProperty = apiSimpleName.lowerCamel("api").removeSurrounding("`") + "Api"
     val methodNames = mutableSetOf<String>()
     val endpointTypes = endpointTypeNames(compiled)
     return RestClientApiModel(

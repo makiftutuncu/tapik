@@ -1,6 +1,7 @@
 package dev.akif.tapik.target.ktor.server
 
 import dev.akif.tapik.MediaType
+import dev.akif.tapik.common.server.needsVaryAccept
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -12,7 +13,8 @@ import io.ktor.server.response.respondText
  * Responds with an encoded status, headers, and optional body.
  *
  * The body media type becomes the response `Content-Type`. A bodyless response may carry a declared `Content-Type`
- * header, which is applied to its empty content.
+ * header, which is applied to its empty content. A body adds `Accept` to `Vary` unless [headers] or values already on
+ * the response cover it.
  *
  * @receiver the current call.
  * @param status HTTP status code.
@@ -31,6 +33,9 @@ suspend fun ApplicationCall.respondTapik(
         } else {
             values.forEach { value -> response.headers.append(name, value) }
         }
+    }
+    if (body != null && needsVaryAccept(response.headers.values(HttpHeaders.Vary))) {
+        response.headers.append(HttpHeaders.Vary, HttpHeaders.Accept)
     }
     val contentType = body?.first?.let { mediaType -> ContentType.parse(mediaType.value) } ?: declaredContentType
     respondBytes(body?.second ?: ByteArray(0), contentType, HttpStatusCode.fromValue(status))

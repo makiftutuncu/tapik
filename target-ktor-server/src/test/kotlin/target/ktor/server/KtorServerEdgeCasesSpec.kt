@@ -61,6 +61,27 @@ class KtorServerEdgeCasesSpec :
             }
         }
 
+        test("keep path captures apart from same-named captures of enclosing routes") {
+            testApplication {
+                routing { route("/groups/{id}") { install.invoke(null, this) } }
+
+                client.get("/groups/g1/items/p1").bodyAsText() shouldBe "path=p1 id=null ID=null"
+            }
+            testApplication {
+                routing { route("/groups/{path}") { install.invoke(null, this) } }
+
+                client.get("/groups/g1/files/a/b").bodyAsText() shouldBe "a|b"
+            }
+        }
+
+        test("treat path variable names as plain names rather than Ktor route syntax") {
+            edges {
+                client.get("/api/star/s1").bodyAsText() shouldBe "s1"
+                client.get("/api/dots/d1").bodyAsText() shouldBe "d1"
+                client.get("/api/pair/a/b").bodyAsText() shouldBe "a b"
+            }
+        }
+
         test("compare query names case-sensitively") {
             edges {
                 client.get("/api/items/p1?ID=upper").bodyAsText() shouldBe "path=p1 id=null ID=upper"
@@ -92,6 +113,14 @@ class KtorServerEdgeCasesSpec :
                 val missing = client.get("/api/fixed")
                 missing.status shouldBe HttpStatusCode.BadRequest
                 missing.bodyAsText() shouldBe "KtorEdges.fixed header X-Version is required"
+            }
+        }
+
+        test("add Accept to Vary for responses with a negotiated body only") {
+            edges {
+                client.get("/api").headers.getAll(HttpHeaders.Vary) shouldBe listOf("Accept")
+                client.get("/api/varied").headers.getAll(HttpHeaders.Vary) shouldBe listOf("Origin", "Accept")
+                client.get("/api/fixed") { header("X-Version", "1") }.headers.getAll(HttpHeaders.Vary) shouldBe null
             }
         }
 
@@ -160,6 +189,24 @@ public object KtorEdges : Api() {
         get(root / "fixed")
             .header(header.int("X-Version").fixed(1))
             .output(Status.Ok with noBody)
+
+    private val varyOrigin = header.string("Vary").fixed("Origin")
+
+    public val varied by
+        get(root / "varied")
+            .output(Status.Ok with body(MediaType.PlainText, edgeText) with headersOf(varyOrigin))
+
+    public val star by
+        get(root / "star" / path.string("*id"))
+            .output(Status.Ok with body(MediaType.PlainText, edgeText))
+
+    public val dots by
+        get(root / "dots" / path.string("rest..."))
+            .output(Status.Ok with body(MediaType.PlainText, edgeText))
+
+    public val pair by
+        get(root / "pair" / path.string("id") / path.string("ID"))
+            .output(Status.Ok with body(MediaType.PlainText, edgeText))
 }
 
 private val edgeText: ByteArrayFormat<String> =
@@ -178,12 +225,16 @@ private val EDGES_HANDLER: String =
 
     package ktor.fixture
 
+    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.DotsResponse
     import dev.akif.tapik.generated.target.ktor.server.KtorEdges.FilesResponse
     import dev.akif.tapik.generated.target.ktor.server.KtorEdges.FixedResponse
     import dev.akif.tapik.generated.target.ktor.server.KtorEdges.HomeResponse
     import dev.akif.tapik.generated.target.ktor.server.KtorEdges.ItemResponse
     import dev.akif.tapik.generated.target.ktor.server.KtorEdges.KtorEdgesServer
+    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.PairResponse
+    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.StarResponse
     import dev.akif.tapik.generated.target.ktor.server.KtorEdges.UploadResponse
+    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.VariedResponse
     import dev.akif.tapik.generated.target.ktor.server.KtorEdges.ktorEdgesRoutes
     import dev.akif.tapik.target.ktor.server.KtorEdges
     import io.ktor.server.routing.Route
@@ -202,6 +253,14 @@ private val EDGES_HANDLER: String =
         override suspend fun upload(text: String?): UploadResponse = UploadResponse.Ok(text ?: "none")
 
         override suspend fun fixed(): FixedResponse = FixedResponse.Ok
+
+        override suspend fun varied(): VariedResponse = VariedResponse.Ok("varied")
+
+        override suspend fun star(id: String): StarResponse = StarResponse.Ok(id)
+
+        override suspend fun dots(rest: String): DotsResponse = DotsResponse.Ok(rest)
+
+        override suspend fun pair(first: String, second: String): PairResponse = PairResponse.Ok("${'$'}first ${'$'}second")
     }
 
     fun install(route: Route) {

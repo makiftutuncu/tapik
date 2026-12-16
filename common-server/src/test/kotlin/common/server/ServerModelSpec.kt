@@ -22,6 +22,10 @@ class ServerModelSpec :
                 listOf("ListResponse", "GetResponse", "CreateResponse")
         }
 
+        test("append the API property suffix to a keyword API type name without backticks") {
+            serverApiModel(CompiledApiReader.read(KeywordApis.Class), "Test server").apiProperty shouldBe "classApi"
+        }
+
         test("order required handler parameters before optional and defaulted ones") {
             val list = books.endpoints.first()
             list.handlerParameters.map { parameter ->
@@ -108,4 +112,10 @@ public object ServerContentLengthResponse : Api() {
     public val empty by
         get(root / "empty")
             .output(Status.Ok with noBody with headersOf(contentLength))
+}
+
+public object KeywordApis {
+    public object Class : Api() {
+        public val ping by get(root / "ping")
+    }
 }

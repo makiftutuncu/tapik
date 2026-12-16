@@ -110,6 +110,15 @@ Response selection chooses one of the declared representations, in declaration o
 Parameter spelling does not change specificity, quality, or tie breaking, including a most-specific parameterized
 `q=0` exclusion.
 
+### Vary
+
+A response whose body representation was selected this way depends on `Accept`, so shared caches must key it by that
+header. Every server target adds `Accept` to `Vary` on a response carrying a body, using one shared rule: given every
+`Vary` field value already on the response, `Accept` is added unless an element, compared case-insensitively after
+splitting on commas and trimming spaces, is already `Accept` or `*`. Existing values are kept unchanged, and `Accept`
+is appended as a separate field line. Bodyless responses and the target's own `406` and `415` error responses are
+unchanged.
+
 These rules are the behavior previously implemented with Spring's parser in `tapik-common-spring`, which no longer
 contains negotiation functions. A `tapik-common-spring` test keeps that earlier Spring-based implementation as a
 reference and compares it with the shared functions over a corpus of `Accept` and `Content-Type` values, so the move

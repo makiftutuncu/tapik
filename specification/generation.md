@@ -61,7 +61,9 @@ needed to render source.
 
 The model allocates handler names, handler parameter names, and the local names generated adapters use for raw wire
 values, the request `Content-Type`, the request body bytes, and the `Accept` header. It exposes the raw names it has
-reserved for each endpoint, so a target that needs additional local names allocates them without collisions. Handler
+reserved for each endpoint, so a target that needs additional local names allocates them without collisions. The API
+property is the API type name in lower camel case followed by `Api`; a type whose lower-camel name is a Kotlin keyword,
+such as `Class`, still yields the plain identifier `classApi`. Handler
 parameter names never reuse the API property name. Raw local names are allocated after every handler parameter name
 of the endpoint and avoid all of them and the API property, so a query named `accept` or `pageRaw` keeps its public
 parameter name while the adapter's temporaries move aside. It

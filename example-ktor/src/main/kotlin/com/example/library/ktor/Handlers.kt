@@ -29,7 +29,7 @@ class AuthorsHandler : AuthorsServer {
     ): AuthorsListResponse {
         val matching = authors.filter { author -> name == null || author.name in name }
         return if (matching.isEmpty()) {
-            AuthorsListResponse.NotFound(body = "<error>No authors match $name</error>")
+            AuthorsListResponse.NotFound(body = "<error>${"No authors match $name".escapeXml()}</error>")
         } else {
             AuthorsListResponse.Ok(body = matching)
         }
@@ -66,3 +66,5 @@ class CatalogHandler : CatalogServer {
 
     override suspend fun list(): CatalogListResponse = CatalogListResponse.Ok
 }
+
+private fun String.escapeXml(): String = replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

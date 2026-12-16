@@ -181,6 +181,14 @@ class RestClientTargetSpec :
             result.shouldCompile()
         }
 
+        test("append the API property suffix to a keyword API type name without backticks") {
+            val result = RestClientTarget.generate(GenerationRequest(apis = listOf(RestClientKeywords.Class)))
+
+            result.generatedSource() shouldContain "classApi"
+            result.generatedSource() shouldNotContain "`class`Api"
+            result.shouldCompile()
+        }
+
         test("reject repeated API classes without allocating another public identity") {
             shouldThrow<IllegalArgumentException> {
                 RestClientTarget.generate(
@@ -352,4 +360,10 @@ public class RestClientNamespace1 {
 
 public class RestClientNamespace2 {
     public class Catalog : Api("RestClientCatalog2")
+}
+
+public object RestClientKeywords {
+    public object Class : Api() {
+        public val ping by get(root / "ping").output(Status.Ok with noBody)
+    }
 }

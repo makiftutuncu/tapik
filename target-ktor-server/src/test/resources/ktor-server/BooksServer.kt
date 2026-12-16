@@ -51,7 +51,7 @@ public fun Route.booksRoutes(handler: BooksServer) {
         handle { handleList(handler, call) }
     }
 
-    route("/books/{bookId}", HttpMethod.Get) {
+    route("/books/{tapik.path1}", HttpMethod.Get) {
         handle { handleGet(handler, call) }
     }
 
@@ -97,7 +97,7 @@ private suspend fun handleGet(
     call: RoutingCall
 ) = handleTapikCall(call) {
     val booksApi: Books = handler.booksApi
-    val bookIdRaw = requireKtorInput(call.pathParameters["bookId"], "Books.get", "path", "bookId")
+    val bookIdRaw = requireKtorInput(call.pathParameters["tapik.path1"], "Books.get", "path", "bookId")
     val xRequestIdRaw = requireKtorInput(call.request.headers["X-Request-Id"], "Books.get", "header", "X-Request-Id")
     val accept = ktorAccept(call.request.headers)
     val bookId = decodeRequest(booksApi.get.uri.paths._1.format, bookIdRaw, "Books.get path bookId")

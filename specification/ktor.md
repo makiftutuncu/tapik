@@ -73,9 +73,13 @@ as for the Spring targets.
 
 Generated routes pass raw wire values to the formats attached to the endpoint.
 
-- Path variables use Ktor `{name}` route parameters and are read from the route's path parameters only, so a query
-  parameter with the same name never replaces a captured path value. A remaining path uses a terminal `{name...}`
-  tailcard and is exposed to handlers as `List<String>`. Ktor decodes each captured segment, so an empty captured
+- Path variables use Ktor route parameters and are read from the route's path parameters only, so a query
+  parameter with the same name never replaces a captured path value. Each path value is captured under a synthetic,
+  indexed key such as `{tapik.path1}` rather than its declared name, because Ktor merges the captures of the whole route
+  chain by case-insensitive name: a capture of an enclosing route such as `route("/groups/{id}")` therefore never
+  reaches a handler's `id`, and declared names such as `*id`, `rest...`, or `id` beside `ID` keep their ordinary
+  meaning. A remaining path uses a terminal tailcard such as `{tapik.path2...}` and is exposed to handlers as
+  `List<String>`. Ktor decodes each captured segment, so an empty captured
   segment or one containing an encoded `/` produces `400 Bad Request`; the remaining segments are joined and decoded
   through the format attached to `RemainingPath`, which keeps its one-or-more and segment-shape rules.
 - Query parameters are read from raw occurrences of the request query string in declaration order. Query names compare
@@ -113,7 +117,8 @@ Every selected output containing a body is negotiated against the request's `Acc
 field line in received order, with the shared
 response-selection rules in [HTTP media types](media-types.md#content-negotiation). No selected representation,
 including an invalid `Accept` header, produces `406 Not Acceptable`. An output selected without a body is not
-constrained by `Accept`.
+constrained by `Accept`. A response with a body adds `Accept` to `Vary` with the shared
+[Vary rule](media-types.md#vary), considering declared output headers and values already set on the Ktor response.
 
 Ktor derives `Content-Type` from the selected body representation and owns `Content-Length`. Generation fails when an
 output that can carry a body also declares `Content-Type`, or when any output declares `Content-Length`; header names
@@ -137,9 +142,11 @@ Unsupported compiled shapes or endpoint capabilities fail generation. Each diagn
 states the reason, for example a body output declaring `Content-Type`. Besides the checks shared by every server
 target, an output declaring `Transfer-Encoding` or `Upgrade` fails generation, because Ktor manages those response
 headers and rejects them at runtime. Path segments that Ktor's route-path syntax would reinterpret also fail
-generation: a literal segment that is `*`, contains both `{` and `}`, or has an invalid percent-encoding; a path
-variable name ending in `...` that is not a remaining path; and path variable names of one endpoint that differ only
-by case, because Ktor compares path parameter names case-insensitively.
+generation: a literal segment that is `*` or percent-decodes to `*` (such as `%2A`), contains both `{` and `}`, or has
+an invalid percent-encoding. Two endpoints of one API with the same method and route shape also fail generation, naming
+both endpoints, because Ktor runs only the first matching handler and query or header declarations do not distinguish
+routes. Route shapes compare percent-decoded literal segments and treat every path variable alike, so
+`GET /items/{id}` and `GET /items/{name}` conflict.
 
 ### Runtime support
 
