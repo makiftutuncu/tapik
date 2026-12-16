@@ -247,7 +247,8 @@ private fun ClientOutput.bodyMediaTypeSelection(endpoint: ClientEndpointModel): 
         }
     return "selectResponseBodyMediaType(" +
         "response = ${endpoint.localNames.response}, offered = $offered, allowsNoBody = $allowsNoBody, " +
-        "endpointId = ${endpoint.id.kotlinString()})"
+        "endpointId = ${endpoint.id.kotlinString()}" +
+        (if (bodies.isEmpty() && declaresContentType) ", declaresContentType = true" else "") + ")"
 }
 
 private fun StringBuilder.appendDecodedHeader(

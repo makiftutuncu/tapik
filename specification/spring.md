@@ -64,8 +64,11 @@ value with that encoding. A missing header, a different value, or repeated value
 For the selected status output, generated clients match a received `Content-Type` to body representations using parsed
 compatible media types in declaration order. Parameters such as a response charset do not make an otherwise compatible
 representation fail. More than one `Content-Type` field value is ambiguous and fails response decoding. A response
-without `Content-Type` represents `noBody` only when its bytes are empty and that alternative is declared. Bytes without `Content-Type`, a `Content-Type` on a bodyless-only output, a missing body
-alternative, or an incompatible media type fail response decoding. Empty bytes with a compatible `Content-Type` are
+without `Content-Type` represents `noBody` only when its bytes are empty and that alternative is declared. A bodyless
+output that declares a `Content-Type` header, as generated servers may emit, accepts that header on empty bytes; the
+header itself is checked like any other fixed or response-field header. Bytes without `Content-Type`, any other
+`Content-Type` on a bodyless-only output, a missing body alternative, or an incompatible media type fail response
+decoding. Empty bytes with a compatible `Content-Type` are
 passed to the selected format because an empty encoded value may be valid for that format.
 
 Core media-type validation checks syntax but not Spring charset support. Spring parses request media types before

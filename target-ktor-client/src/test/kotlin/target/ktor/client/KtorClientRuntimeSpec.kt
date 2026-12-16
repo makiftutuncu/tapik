@@ -137,6 +137,20 @@ class KtorClientRuntimeSpec :
             exception.response.body.decodeToString() shouldBe "boom"
         }
 
+        test("accept a declared Content-Type header on an empty bodyless response only") {
+            val headers = mapOf("Content-Type" to listOf("text/plain"))
+            val empty = KtorClientResponse(Status.Ok, headers, byteArrayOf())
+            val nonEmpty = KtorClientResponse(Status.Ok, headers, "x".encodeToByteArray())
+
+            selectResponseBodyMediaType(empty, emptyList(), true, "Api.op", declaresContentType = true) shouldBe null
+            shouldThrow<UnexpectedResponseException> {
+                selectResponseBodyMediaType(empty, emptyList(), true, "Books.ping")
+            }.message shouldContain "for bodyless response"
+            shouldThrow<UnexpectedResponseException> {
+                selectResponseBodyMediaType(nonEmpty, emptyList(), true, "Books.ping", declaresContentType = true)
+            }.message shouldContain "for bodyless response"
+        }
+
         test("snapshot captured response headers and bytes") {
             val headers = mutableMapOf("X-Test" to mutableListOf("a"))
             val bytes = byteArrayOf(1, 2)

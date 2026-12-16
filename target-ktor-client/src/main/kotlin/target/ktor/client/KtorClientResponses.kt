@@ -17,6 +17,8 @@ import dev.akif.tapik.common.server.matchesRequestMediaType
  * @param offered declared body media types, in declaration order.
  * @param allowsNoBody whether the output declares `noBody`.
  * @param endpointId endpoint identifier included in an error message.
+ * @param declaresContentType whether a bodyless output declares `Content-Type` as a header, which is then accepted on
+ * empty bytes and checked as an ordinary header.
  * @return the first compatible declared media type, or `null` for an allowed bodyless response.
  * @throws UnexpectedResponseException when the response does not conform to the declared body alternatives.
  */
@@ -24,7 +26,8 @@ fun selectResponseBodyMediaType(
     response: KtorClientResponse,
     offered: List<MediaType>,
     allowsNoBody: Boolean,
-    endpointId: String
+    endpointId: String,
+    declaresContentType: Boolean = false
 ): MediaType? {
     val contentTypes = response.headerValues("Content-Type")
     if (contentTypes.size > 1) {
@@ -49,6 +52,7 @@ fun selectResponseBodyMediaType(
         return null
     }
     offered.firstOrNull { declared -> matchesRequestMediaType(actual, declared) }?.let { selected -> return selected }
+    if (offered.isEmpty() && declaresContentType && response.hasEmptyBody()) return null
     if (offered.isEmpty()) {
         unexpected(
             response,
