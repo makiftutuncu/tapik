@@ -197,7 +197,9 @@ Generated mapping methods encode handler responses through the selected output d
 `ResponseEntity<ByteArray>`. Every selected output containing a body is negotiated against the request's `Accept`
 values, including outputs with only one representation, using the shared response-selection rules in
 [HTTP media types](media-types.md#content-negotiation). No selected representation, including an invalid `Accept`
-header, produces `406 Not Acceptable`.
+header, produces `406 Not Acceptable`. A response with a body adds `Accept` to `Vary` with the shared
+[Vary rule](media-types.md#vary), considering declared output headers; Spring merges the result with `Vary` values
+already on the servlet response.
 
 An output selected without a body is not constrained by `Accept`. When any endpoint output can be bodyless, its Spring
 mapping omits an aggregate `produces` condition so routing cannot reject a request before the handler selects that

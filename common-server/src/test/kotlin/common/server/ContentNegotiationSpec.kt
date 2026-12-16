@@ -9,6 +9,18 @@ class ContentNegotiationSpec :
         val json = MediaType("application/json")
         val xml = MediaType("application/xml")
 
+        context("vary") {
+            test("require Accept in Vary unless it is already listed or Vary is a wildcard") {
+                needsVaryAccept(emptyList()) shouldBe true
+                needsVaryAccept(listOf("Origin")) shouldBe true
+                needsVaryAccept(listOf("Accept-Encoding, Origin")) shouldBe true
+                needsVaryAccept(listOf("Origin", " accept ")) shouldBe false
+                needsVaryAccept(listOf("Origin, ACCEPT")) shouldBe false
+                needsVaryAccept(listOf("*")) shouldBe false
+                needsVaryAccept(listOf("Origin , * ")) shouldBe false
+            }
+        }
+
         context("response selection") {
             test("select by quality then specificity then declaration order") {
                 selectResponseMediaType("application/json;q=0.5, application/xml;q=0.9", listOf(json, xml)) shouldBe xml

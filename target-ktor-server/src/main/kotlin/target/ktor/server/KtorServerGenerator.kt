@@ -128,7 +128,9 @@ private fun StringBuilder.appendAdapter(
     appendLine(
         "    val ${model.server.apiProperty}: ${model.server.apiType} = ${ktor.handlerLocal}.${model.server.apiProperty}"
     )
-    endpoint.paths.forEach { parameter -> appendRawParameter(endpoint, parameter, "path", call) }
+    endpoint.paths.zip(ktor.pathKeys).forEach { (parameter, key) ->
+        appendRawParameter(endpoint, parameter, "path", call, key)
+    }
     endpoint.queries.forEach { parameter -> appendRawParameter(endpoint, parameter, "query", call) }
     endpoint.headers.forEach { parameter -> appendRawParameter(endpoint, parameter, "header", call) }
     endpoint.acceptName?.let { accept ->
@@ -165,9 +167,11 @@ private fun StringBuilder.appendRawParameter(
     endpoint: ServerEndpointModel,
     parameter: ServerWireParameter,
     kind: String,
-    call: String
+    call: String,
+    pathKey: String? = null
 ) {
     val name = parameter.wireName.kotlinString()
+    val key = pathKey?.kotlinString()
     val id = endpoint.id.kotlinString()
     if (parameter.presence is Fixed<*>) {
         val expected = "${parameter.definitionAccess}.format.encode(${parameter.definitionAccess}.presence.value)"
@@ -176,8 +180,8 @@ private fun StringBuilder.appendRawParameter(
     }
     val raw =
         when {
-            parameter.remaining -> "joinKtorRemainingPath($call.pathParameters.getAll($name), $id, $name)"
-            kind == "path" -> "$call.pathParameters[$name]"
+            parameter.remaining -> "joinKtorRemainingPath($call.pathParameters.getAll($key), $id, $name)"
+            kind == "path" -> "$call.pathParameters[$key]"
             kind == "query" && parameter.repeated -> "$call.request.ktorQueryValues($name)"
             kind == "query" -> "$call.request.ktorQueryValues($name)?.first()"
             parameter.repeated -> "$call.request.headers.getAll($name)"

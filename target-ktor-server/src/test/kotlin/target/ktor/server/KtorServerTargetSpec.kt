@@ -142,7 +142,7 @@ class KtorServerTargetSpec :
 
             sources.joinToString() shouldContain "HttpMethod.parse(\"CONNECT\")"
             sources.joinToString() shouldContain "HttpMethod.Query"
-            sources.joinToString() shouldContain "route(\"/files/{ownerId}/{path...}\", HttpMethod.Get)"
+            sources.joinToString() shouldContain "route(\"/files/{tapik.path1}/{tapik.path2...}\", HttpMethod.Get)"
             result.artifacts.chunked(2).forEach { artifacts ->
                 val compilation = compileKotlin(*artifacts.map(GeneratedArtifact::content).toTypedArray())
                 withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
@@ -185,13 +185,20 @@ class KtorServerTargetSpec :
                 KtorWildcardLiteral to "KtorWildcardLiteral.any literal path segment '*'",
                 KtorBraceLiteral to "KtorBraceLiteral.braces literal path segment '{id}'",
                 KtorPercentLiteral to "KtorPercentLiteral.percent literal path segment '%zz'",
-                KtorTailcardName to "KtorTailcardName.tail path variable 'rest...'",
-                KtorCaseNames to "KtorCaseNames.cases path variables 'id' and 'ID' differ only by case"
+                KtorEncodedWildcardLiteral to "KtorEncodedWildcardLiteral.any literal path segment '%2a'"
             ).forEach { (api, expected) ->
                 shouldThrow<IllegalArgumentException> {
                     KtorServerTarget.generate(GenerationRequest(apis = listOf(api)))
                 }.message shouldContain expected
             }
+        }
+
+        test("reject endpoints registering the same method and route shape") {
+            shouldThrow<IllegalArgumentException> {
+                KtorServerTarget.generate(GenerationRequest(apis = listOf(KtorDuplicateRoutes)))
+            }.message shouldContain
+                "KtorDuplicateRoutes.byName registers the same Ktor route as KtorDuplicateRoutes.byId: GET /items/{name}"
+            KtorServerTarget.generate(GenerationRequest(apis = listOf(KtorDistinctMethods))).artifacts.size shouldBe 2
         }
 
         test("reject a serverSuffix colliding with shared endpoint types") {
@@ -325,12 +332,20 @@ public object KtorPercentLiteral : Api() {
     public val percent by get(root / "%zz")
 }
 
-public object KtorTailcardName : Api() {
-    public val tail by get(root / "files" / path.string("rest..."))
+public object KtorEncodedWildcardLiteral : Api() {
+    public val any by get(root / "%2a")
 }
 
-public object KtorCaseNames : Api() {
-    public val cases by get(root / path.string("id") / path.string("ID"))
+public object KtorDuplicateRoutes : Api() {
+    public val byId by get(root / "items" / path.string("id"))
+
+    public val byName by get(root / "items" / path.string("name") + query.string("q"))
+}
+
+public object KtorDistinctMethods : Api() {
+    public val read by get(root / "items" / path.string("id"))
+
+    public val remove by delete(root / "items" / path.string("id"))
 }
 
 public object KtorSuffix : Api() {

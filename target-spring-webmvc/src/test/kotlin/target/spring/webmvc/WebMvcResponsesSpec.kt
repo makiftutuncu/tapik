@@ -23,6 +23,17 @@ class WebMvcResponsesSpec :
             response.body?.decodeToString() shouldBe "{}"
         }
 
+        test("add Accept to Vary only for responses with a negotiated body") {
+            val body = MediaType.Json to "{}".encodeToByteArray()
+
+            webMvcResponse(200, emptyMap(), body).headers.vary shouldBe listOf("Accept")
+            webMvcResponse(200, mapOf("Vary" to listOf("Origin")), body).headers["Vary"] shouldBe
+                listOf("Origin", "Accept")
+            webMvcResponse(200, mapOf("vary" to listOf("accept")), body).headers["Vary"] shouldBe listOf("accept")
+            webMvcResponse(200, mapOf("Vary" to listOf("*")), body).headers["Vary"] shouldBe listOf("*")
+            webMvcResponse(204, emptyMap(), null).headers["Vary"] shouldBe null
+        }
+
         test("construct target-specific request failures") {
             shouldThrow<ResponseStatusException> { webMvcBadRequest("invalid") }.statusCode shouldBe
                 HttpStatus.BAD_REQUEST

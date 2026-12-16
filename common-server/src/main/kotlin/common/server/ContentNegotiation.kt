@@ -54,6 +54,21 @@ fun selectResponseMediaType(
     return candidates.maxWithOrNull(RESPONSE_CANDIDATE_COMPARATOR)?.mediaType
 }
 
+/**
+ * Returns whether a response whose body representation was selected by [selectResponseMediaType] must add `Accept`
+ * to `Vary`.
+ *
+ * Each of [vary] is split on commas and its elements are trimmed; `Accept` is already covered when an element equals
+ * `Accept`, compared case-insensitively, or `*`.
+ *
+ * @param vary every `Vary` field value already on the response, in any order.
+ * @return `true` when the response must append `Accept` to `Vary`.
+ */
+fun needsVaryAccept(vary: List<String>): Boolean =
+    vary.flatMap { value -> value.split(',') }.map(String::trim).none { element ->
+        element == "*" || element.equals(ACCEPT_HEADER, ignoreCase = true)
+    }
+
 private class AcceptedRange(
     val mediaRange: MediaRange,
     val index: Int
@@ -97,3 +112,5 @@ private val RESPONSE_CANDIDATE_COMPARATOR: Comparator<ResponseCandidate> =
         .thenBy { it.range.specificity }
         .thenBy { it.range.parameterCount }
         .thenBy { -it.index }
+
+private const val ACCEPT_HEADER: String = "Accept"

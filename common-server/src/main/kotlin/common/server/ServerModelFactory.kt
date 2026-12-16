@@ -37,7 +37,7 @@ fun serverApiModel(
         requireNotNull(api.javaClass.canonicalName) {
             "$targetName generation requires a canonical API type for '${api.apiId}'"
         }
-    val apiProperty = apiSimpleName.lowerCamel("api") + "Api"
+    val apiProperty = apiSimpleName.lowerCamel("api").removeSurrounding("`") + "Api"
     val handlerNames = mutableSetOf<String>()
     val endpointTypes = endpointTypeNames(compiled)
     return ServerApiModel(
