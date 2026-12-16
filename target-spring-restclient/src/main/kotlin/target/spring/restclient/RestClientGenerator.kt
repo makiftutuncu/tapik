@@ -56,7 +56,7 @@ internal class RestClientGenerator(
 
 private fun StringBuilder.appendMethod(endpoint: ClientEndpointModel) {
     endpoint.summary?.let { summary ->
-        appendLine("    /** ${summary.replace("*/", "*&#47;")} */")
+        appendLine("    /** ${summary.replace("*/", "*&#47;").replace("/*", "&#47;*")} */")
     }
     if (endpoint.parameters.isEmpty()) {
         appendLine("    public fun ${endpoint.methodName}(): ${endpoint.responseName} {")
@@ -69,10 +69,10 @@ private fun StringBuilder.appendMethod(endpoint: ClientEndpointModel) {
         }
         appendLine("    ): ${endpoint.responseName} {")
     }
-    appendLine("        val endpoint = ${endpoint.endpointAccess}")
-    appendLine("        val response =")
-    appendLine("            restClientTransport.exchange(")
-    appendLine("                method = endpoint.method,")
+    appendLine("        val ${endpoint.localNames.endpoint} = ${endpoint.endpointAccess}")
+    appendLine("        val ${endpoint.localNames.response} =")
+    appendLine("            this.restClientTransport.exchange(")
+    appendLine("                method = ${endpoint.localNames.endpoint}.method,")
     appendUri(endpoint)
     appendLine(",")
     appendHeaders(endpoint)
@@ -84,17 +84,18 @@ private fun StringBuilder.appendMethod(endpoint: ClientEndpointModel) {
     appendLine("        return when {")
     endpoint.outputs.forEach { output -> appendOutput(endpoint, output) }
     appendLine(
-        "            else -> kotlin.error(\"Unexpected status \${response.status.code} for ${endpoint.id}\")"
+        "            else -> kotlin.error(\"Unexpected status \" + ${endpoint.localNames.response}.status.code + " +
+            " for ${endpoint.id}".kotlinString() + ")"
     )
     appendLine("        }")
     appendLine("    }")
 }
 
 private fun StringBuilder.appendUri(endpoint: ClientEndpointModel) {
-    appendLine("                uri = { uriBuilder ->")
+    appendLine("                uri = { ${endpoint.localNames.uriBuilder} ->")
     appendLine("                    restClientUri(")
-    appendLine("                        builder = uriBuilder,")
-    append("                        uri = endpoint.uri")
+    appendLine("                        builder = ${endpoint.localNames.uriBuilder},")
+    append("                        uri = ${endpoint.localNames.endpoint}.uri")
     if (endpoint.paths.isNotEmpty()) {
         appendLine(",")
         appendLine("                        pathValues = mapOf(")
@@ -157,7 +158,7 @@ private fun StringBuilder.appendOutput(
     endpoint: ClientEndpointModel,
     output: ClientOutput
 ) {
-    appendLine("            ${output.definitionAccess}.matcher.matches(response.status) -> {")
+    appendLine("            ${output.definitionAccess}.matcher.matches(${endpoint.localNames.response}.status) -> {")
     output.fixedHeaders.forEach { header -> appendFixedHeader(endpoint, header) }
     if (output.bodies.isNotEmpty()) {
         appendDecodedBody(endpoint, output)
@@ -167,8 +168,8 @@ private fun StringBuilder.appendOutput(
     output.headers.forEach { header -> appendDecodedHeader(endpoint, header) }
     val arguments =
         buildList {
-            if (output.carriesStatus) add("response.status")
-            if (output.bodies.isNotEmpty()) add("decodedBody")
+            if (output.carriesStatus) add("${endpoint.localNames.response}.status")
+            if (output.bodies.isNotEmpty()) add(endpoint.localNames.body)
             addAll(output.headers.map(ClientOutputHeader::name))
         }
     val construction =
@@ -186,7 +187,7 @@ private fun StringBuilder.appendFixedHeader(
     header: ClientFixedOutputHeader
 ) {
     appendLine("                requireFixedResponseHeader(")
-    appendLine("                    response = response,")
+    appendLine("                    response = ${endpoint.localNames.response},")
     appendLine("                    name = ${header.wireName.kotlinString()},")
     appendLine("                    format = ${header.definitionAccess}.format,")
     appendLine("                    expected = ${header.definitionAccess}.presence.value,")
@@ -202,34 +203,35 @@ private fun StringBuilder.appendDecodedBody(
     if (output.bodies.size == 1) {
         val body = output.bodies.single()
         if (output.allowsNoBody) {
-            appendLine("                val decodedBody =")
+            appendLine("                val ${endpoint.localNames.body} =")
             appendLine("                    if ($selection == null) {")
             appendLine("                        null")
             appendLine("                    } else {")
             appendLine(
-                "                        decodeResponseBody(${body.definitionAccess}.format, response.body, ${endpoint.id.kotlinString()})"
+                "                        decodeResponseBody(${body.definitionAccess}.format, ${endpoint.localNames.response}.body, ${endpoint.id.kotlinString()})"
             )
             appendLine("                    }")
         } else {
             appendLine("                $selection")
             appendLine(
-                "                val decodedBody = decodeResponseBody(${body.definitionAccess}.format, response.body, ${endpoint.id.kotlinString()})"
+                "                val ${endpoint.localNames.body} = decodeResponseBody(${body.definitionAccess}.format, ${endpoint.localNames.response}.body, ${endpoint.id.kotlinString()})"
             )
         }
         return
     }
 
-    appendLine("                val decodedBody =")
+    appendLine("                val ${endpoint.localNames.body} =")
     appendLine("                    when ($selection) {")
     output.bodies.forEach { body ->
         appendLine(
-            "                        ${body.definitionAccess}.mediaType -> decodeResponseBody(${body.definitionAccess}.format, response.body, ${endpoint.id.kotlinString()})"
+            "                        ${body.definitionAccess}.mediaType -> decodeResponseBody(${body.definitionAccess}.format, ${endpoint.localNames.response}.body, ${endpoint.id.kotlinString()})"
         )
     }
     if (output.allowsNoBody) appendLine("                        null -> null")
-    appendLine(
-        "                        else -> kotlin.error(\"Unexpected response media type \${response.mediaType} for ${endpoint.id}\")"
-    )
+    val mediaType = "${endpoint.localNames.response}.mediaType"
+    val suffix = " for ${endpoint.id}".kotlinString()
+    val message = "\"Unexpected response media type \" + $mediaType + $suffix"
+    appendLine("                        else -> kotlin.error($message)")
     appendLine("                    }")
 }
 
@@ -244,7 +246,7 @@ private fun ClientOutput.bodyMediaTypeSelection(endpoint: ClientEndpointModel): 
             ) { body -> "${body.definitionAccess}.mediaType" }
         }
     return "selectResponseBodyMediaType(" +
-        "response = response, offered = $offered, allowsNoBody = $allowsNoBody, " +
+        "response = ${endpoint.localNames.response}, offered = $offered, allowsNoBody = $allowsNoBody, " +
         "endpointId = ${endpoint.id.kotlinString()})"
 }
 
@@ -253,11 +255,11 @@ private fun StringBuilder.appendDecodedHeader(
     header: ClientOutputHeader
 ) {
     val raw =
-        "response.headers.entries.firstOrNull { (name, _) -> name.equals(${header.wireName.kotlinString()}, ignoreCase = true) }?.value?.firstOrNull()"
+        "${endpoint.localNames.response}.headers.entries.firstOrNull { (name, _) -> name.equals(${header.wireName.kotlinString()}, ignoreCase = true) }?.value?.firstOrNull()"
     when (header.presence) {
         Required ->
             appendLine(
-                "                val ${header.name} = decodeResponseHeader(${header.definitionAccess}.format, $raw ?: kotlin.error(\"Missing response header ${header.wireName} for ${endpoint.id}\"), ${endpoint.id.kotlinString()})"
+                "                val ${header.name} = decodeResponseHeader(${header.definitionAccess}.format, $raw ?: kotlin.error(${"Missing response header ${header.wireName} for ${endpoint.id}".kotlinString()}), ${endpoint.id.kotlinString()})"
             )
         Optional ->
             appendLine(

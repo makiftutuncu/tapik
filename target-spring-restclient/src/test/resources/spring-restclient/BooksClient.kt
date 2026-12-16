@@ -25,7 +25,7 @@ public interface BooksClient {
     ): ListResponse {
         val endpoint = booksApi.list
         val response =
-            restClientTransport.exchange(
+            this.restClientTransport.exchange(
                 method = endpoint.method,
                 uri = { uriBuilder ->
                     restClientUri(
@@ -49,7 +49,7 @@ public interface BooksClient {
                 val decodedBody = decodeResponseBody(booksApi.list.outputs._1.bodies._1.format, response.body, "Books.list")
                 ListResponse.Ok(decodedBody)
             }
-            else -> error("Unexpected status ${response.status.code} for Books.list")
+            else -> error("Unexpected status " + response.status.code + " for Books.list")
         }
     }
 
@@ -60,7 +60,7 @@ public interface BooksClient {
     ): GetResponse {
         val endpoint = booksApi.get
         val response =
-            restClientTransport.exchange(
+            this.restClientTransport.exchange(
                 method = endpoint.method,
                 uri = { uriBuilder ->
                     restClientUri(
@@ -87,7 +87,7 @@ public interface BooksClient {
                 selectResponseBodyMediaType(response = response, offered = emptyList(), allowsNoBody = true, endpointId = "Books.get")
                 GetResponse.NotFound
             }
-            else -> error("Unexpected status ${response.status.code} for Books.get")
+            else -> error("Unexpected status " + response.status.code + " for Books.get")
         }
     }
 
@@ -98,7 +98,7 @@ public interface BooksClient {
     ): CreateResponse {
         val endpoint = booksApi.create
         val response =
-            restClientTransport.exchange(
+            this.restClientTransport.exchange(
                 method = endpoint.method,
                 uri = { uriBuilder ->
                     restClientUri(
@@ -123,7 +123,7 @@ public interface BooksClient {
                 selectResponseBodyMediaType(response = response, offered = emptyList(), allowsNoBody = true, endpointId = "Books.create")
                 CreateResponse.BadRequest
             }
-            else -> error("Unexpected status ${response.status.code} for Books.create")
+            else -> error("Unexpected status " + response.status.code + " for Books.create")
         }
     }
 }

@@ -21,6 +21,20 @@ class ClientModelSpec :
                 listOf("ListResponse", "GetResponse", "CreateResponse")
         }
 
+        test("append the API property suffix to a keyword API type name without backticks") {
+            clientApiModel(CompiledApiReader.read(ClientKeywords.Class), "Test client").apiProperty shouldBe "classApi"
+        }
+
+        test("keep parameters clear of the API property and locals clear of parameters and response fields") {
+            val model = clientApiModel(CompiledApiReader.read(ClientLocalCollisions), "Test client")
+            val endpoint = model.endpoints.single()
+
+            endpoint.parameters.map(ClientParameter::name) shouldContainExactly
+                listOf("endpoint", "response", "clientLocalCollisionsApi2")
+            endpoint.localNames.toString() shouldBe
+                "ClientLocalNames(endpoint=endpoint2, response=response2, body=decodedBody2, uriBuilder=uriBuilder)"
+        }
+
         test("order required parameters before optional and defaulted ones") {
             val list = books.endpoints.first()
             list.parameters.map { parameter ->
@@ -140,3 +154,17 @@ private val textFormat: ByteArrayFormat<String> =
             ),
         schema = ScalarSchema(SchemaType.STRING)
     )
+
+public object ClientKeywords {
+    public object Class : Api() {
+        public val ping by get(root / "ping")
+    }
+}
+
+public object ClientLocalCollisions : Api() {
+    public val search by
+        get(
+            root / "search" / path.string("endpoint") + query.string("response") +
+                query.string("clientLocalCollisionsApi")
+        ).output(Status.Ok with body(MediaType.PlainText, textFormat) with headersOf(header.string("decodedBody")))
+}

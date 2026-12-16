@@ -2,6 +2,8 @@ package dev.akif.tapik.target.ktor.client
 
 import dev.akif.tapik.Body
 import dev.akif.tapik.BodyInput
+import dev.akif.tapik.Query
+import dev.akif.tapik.common.client.requireDistinctClientName
 import dev.akif.tapik.common.plugin.*
 import dev.akif.tapik.id
 
@@ -37,10 +39,20 @@ object KtorClientTarget : GenerationTarget {
                 val clientName = apiTypeName + configuration.clientSuffix
                 val compiled = CompiledApiReader.read(api)
                 compiled.endpoints.forEach(::validateKtorRequest)
+                val endpointTypes = endpointTypesArtifact(compiled, packageName)
+                val clientPath = packageName.replace('.', '/') + "/$clientName.kt"
+                requireDistinctClientName(
+                    compiled = compiled,
+                    clientSuffix = configuration.clientSuffix,
+                    clientName = clientName,
+                    clientPath = clientPath,
+                    endpointTypesPath = endpointTypes.relativePath,
+                    targetName = TARGET_NAME
+                )
                 listOf(
-                    endpointTypesArtifact(compiled, packageName),
+                    endpointTypes,
                     GeneratedArtifact(
-                        relativePath = packageName.replace('.', '/') + "/$clientName.kt",
+                        relativePath = clientPath,
                         mediaType = "text/x-kotlin",
                         kind = ArtifactKind.SOURCE,
                         content = KtorClientGenerator(packageName, clientName).generate(compiled)
@@ -60,6 +72,17 @@ private fun validateKtorRequest(endpoint: CompiledEndpoint) {
         }
         require(!hasBody || !header.name.equals("Content-Type", ignoreCase = true)) {
             "${value.id} declares request header Content-Type, which is derived from its request body representation"
+        }
+    }
+    val queryNames =
+        value.uri.queries.values
+            .map(Query::name)
+    queryNames.forEachIndexed { index, name ->
+        queryNames.drop(index + 1).firstOrNull { other -> other.equals(name, ignoreCase = true) }?.let { other ->
+            throw IllegalArgumentException(
+                "${value.id} queries '$name' and '$other' differ only by case, " +
+                    "but $TARGET_NAME URL parameters compare names case-insensitively"
+            )
         }
     }
 }
@@ -94,6 +117,7 @@ private fun TargetConfiguration.scalar(name: String): String? =
         else -> throw IllegalArgumentException("Ktor client target '$name' must be a scalar value")
     }
 
+private const val TARGET_NAME: String = "Ktor client"
 private val KTOR_MANAGED_REQUEST_HEADERS: List<String> = listOf("Content-Length", "Transfer-Encoding", "Upgrade")
 private val SUPPORTED_CONFIGURATION: Set<String> = setOf("packageName", "clientSuffix")
 private const val DEFAULT_PACKAGE: String = "dev.akif.tapik.generated"

@@ -7,7 +7,7 @@ import dev.akif.tapik.common.spring.toSpringMediaType
  * Validates response body framing and selects the compatible declared media type.
  *
  * Declared media types are considered in order. `null` is returned only when [allowsNoBody] is true and [response]
- * contains neither a media type nor bytes.
+ * contains neither a media type nor bytes. More than one `Content-Type` field value is ambiguous and never conforms.
  *
  * @param response raw response to inspect.
  * @param offered declared body media types, in preference order.
@@ -22,6 +22,12 @@ fun selectResponseBodyMediaType(
     allowsNoBody: Boolean,
     endpointId: String
 ): MediaType? {
+    val contentTypes =
+        response.headers
+            .filterKeys { name -> name.equals("Content-Type", ignoreCase = true) }
+            .values
+            .flatten()
+    check(contentTypes.size <= 1) { "Response from $endpointId has ambiguous Content-Type values $contentTypes" }
     val actual = response.mediaType
     if (actual == null) {
         check(response.body.isEmpty()) { "Response body for $endpointId is missing Content-Type" }

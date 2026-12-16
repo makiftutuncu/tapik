@@ -1,5 +1,6 @@
 package dev.akif.tapik.target.spring.restclient
 
+import dev.akif.tapik.common.client.requireDistinctClientName
 import dev.akif.tapik.common.plugin.*
 
 /**
@@ -34,11 +35,20 @@ object RestClientTarget : GenerationTarget {
                 ) { "Spring RestClient request repeats API class '${api.javaClass.name}'" }
                 val clientName = apiTypeName + configuration.clientSuffix
                 val compiled = CompiledApiReader.read(api)
+                val endpointTypes = endpointTypesArtifact(compiled, packageName)
+                val clientPath = packageName.replace('.', '/') + "/" + clientName + ".kt"
+                requireDistinctClientName(
+                    compiled = compiled,
+                    clientSuffix = configuration.clientSuffix,
+                    clientName = clientName,
+                    clientPath = clientPath,
+                    endpointTypesPath = endpointTypes.relativePath,
+                    targetName = "Spring RestClient"
+                )
                 listOf(
-                    endpointTypesArtifact(compiled, packageName),
+                    endpointTypes,
                     GeneratedArtifact(
-                        relativePath =
-                            packageName.replace('.', '/') + "/" + clientName + ".kt",
+                        relativePath = clientPath,
                         mediaType = "text/x-kotlin",
                         kind = ArtifactKind.SOURCE,
                         content =

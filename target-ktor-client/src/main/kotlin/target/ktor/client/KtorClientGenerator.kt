@@ -6,6 +6,7 @@ import dev.akif.tapik.Optional
 import dev.akif.tapik.Required
 import dev.akif.tapik.common.client.ClientBodyAlternative
 import dev.akif.tapik.common.client.ClientEndpointModel
+import dev.akif.tapik.common.client.ClientLocalNames
 import dev.akif.tapik.common.client.ClientOutput
 import dev.akif.tapik.common.client.ClientOutputHeader
 import dev.akif.tapik.common.client.ClientRequestBody
@@ -13,7 +14,6 @@ import dev.akif.tapik.common.client.clientApiModel
 import dev.akif.tapik.common.plugin.CompiledApi
 import dev.akif.tapik.common.plugin.kotlinString
 import dev.akif.tapik.common.plugin.optimizeKotlinImports
-import dev.akif.tapik.common.plugin.uniqueKotlinName
 
 internal class KtorClientGenerator(
     private val packageName: String,
@@ -61,25 +61,11 @@ private val RUNTIME_FUNCTIONS: List<String> =
 
 private const val RUNTIME: String = "dev.akif.tapik.target.ktor.client"
 
-private class LocalNames(
-    val endpoint: String,
-    val response: String,
-    val body: String
-)
-
-private fun ClientEndpointModel.localNames(): LocalNames {
-    val used = parameters.mapTo(mutableSetOf()) { parameter -> parameter.name }
-    outputs.flatMapTo(used) { output -> output.headers.map(ClientOutputHeader::name) }
-    return LocalNames(
-        endpoint = uniqueKotlinName("endpoint", used),
-        response = uniqueKotlinName("response", used),
-        body = uniqueKotlinName("decodedBody", used)
-    )
-}
-
 private fun StringBuilder.appendMethod(endpoint: ClientEndpointModel) {
-    val names = endpoint.localNames()
-    endpoint.summary?.let { summary -> appendLine("    /** ${summary.replace("*/", "*&#47;")} */") }
+    val names = endpoint.localNames
+    endpoint.summary?.let { summary ->
+        appendLine("    /** ${summary.replace("*/", "*&#47;").replace("/*", "&#47;*")} */")
+    }
     if (endpoint.parameters.isEmpty()) {
         appendLine("    public suspend fun ${endpoint.methodName}(): ${endpoint.responseName} {")
     } else {
@@ -93,7 +79,7 @@ private fun StringBuilder.appendMethod(endpoint: ClientEndpointModel) {
     }
     appendLine("        val ${names.endpoint} = ${endpoint.endpointAccess}")
     appendLine("        val ${names.response} =")
-    appendLine("            httpClient.exchangeTapik(")
+    appendLine("            this.httpClient.exchangeTapik(")
     val arguments =
         buildList {
             add("method = ${names.endpoint}.method")
@@ -218,7 +204,7 @@ private fun ClientBodyAlternative.encoded(value: String): String =
 private fun StringBuilder.appendOutput(
     endpoint: ClientEndpointModel,
     output: ClientOutput,
-    names: LocalNames
+    names: ClientLocalNames
 ) {
     val id = endpoint.id.kotlinString()
     val response = names.response
@@ -259,8 +245,9 @@ private fun StringBuilder.appendOutput(
                 )
             }
             if (output.allowsNoBody) appendLine("                        null -> null")
+            val suffix = " for ${endpoint.id}".kotlinString()
             appendLine(
-                "                        else -> kotlin.error(\"Unexpected response media type \${$response.contentType} for ${endpoint.id}\")"
+                "                        else -> kotlin.error(\"Unexpected response media type \" + $response.contentType + $suffix)"
             )
             appendLine("                    }")
         }

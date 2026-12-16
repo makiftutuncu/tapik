@@ -63,8 +63,8 @@ value with that encoding. A missing header, a different value, or repeated value
 
 For the selected status output, generated clients match a received `Content-Type` to body representations using parsed
 compatible media types in declaration order. Parameters such as a response charset do not make an otherwise compatible
-representation fail. A response without `Content-Type` represents `noBody` only when its bytes are empty and that
-alternative is declared. Bytes without `Content-Type`, a `Content-Type` on a bodyless-only output, a missing body
+representation fail. More than one `Content-Type` field value is ambiguous and fails response decoding. A response
+without `Content-Type` represents `noBody` only when its bytes are empty and that alternative is declared. Bytes without `Content-Type`, a `Content-Type` on a bodyless-only output, a missing body
 alternative, or an incompatible media type fail response decoding. Empty bytes with a compatible `Content-Type` are
 passed to the selected format because an empty encoded value may be valid for that format.
 
@@ -109,7 +109,8 @@ Multiple output body representations remain distinguishable by response media ty
 endpoint capabilities fail generation with the API and endpoint ID.
 
 `packageName` selects the generated package prefix and defaults to `dev.akif.tapik.generated`. `clientSuffix` selects the
-interface-name suffix and defaults to `Client`. Each source artifact follows the package path and uses the concrete API
+interface-name suffix and defaults to `Client`; a suffix that collides with the shared endpoint types fails as described
+in [Generation](generation.md#client-generation-model). Each source artifact follows the package path and uses the concrete API
 type name plus that suffix. The stable per-API namespace below applies to all generated Spring types.
 
 ### Stable generated identity

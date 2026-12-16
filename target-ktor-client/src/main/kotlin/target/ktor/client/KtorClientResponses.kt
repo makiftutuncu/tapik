@@ -11,7 +11,7 @@ import dev.akif.tapik.common.server.matchesRequestMediaType
  *
  * Declared media types are considered in order with tapik's shared media-type compatibility rule, so parameters such
  * as a charset do not prevent a match. `null` is returned only when [allowsNoBody] is true and [response] contains
- * neither a `Content-Type` nor bytes.
+ * neither a `Content-Type` nor bytes. More than one `Content-Type` field value is ambiguous and never conforms.
  *
  * @param response received response.
  * @param offered declared body media types, in declaration order.
@@ -26,7 +26,11 @@ fun selectResponseBodyMediaType(
     allowsNoBody: Boolean,
     endpointId: String
 ): MediaType? {
-    val actual = response.contentType
+    val contentTypes = response.headerValues("Content-Type")
+    if (contentTypes.size > 1) {
+        unexpected(response, endpointId, "Response from $endpointId has ambiguous Content-Type values $contentTypes")
+    }
+    val actual = contentTypes.firstOrNull()
     if (actual == null) {
         if (!response.hasEmptyBody()) {
             unexpected(

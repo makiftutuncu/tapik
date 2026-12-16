@@ -126,6 +126,14 @@ is exposed as the shared request-body choice type; with `noBody` also declared, 
 to `null`. Each path variable records whether it is a remaining path. Each output records its response variant, whether
 it carries a `Status`, its encoded bodies, whether `noBody` is allowed, its response-field headers, and its fixed headers.
 
+The API property follows the server rule, so an API type named `Class` yields `classApi`, and method parameter names
+never reuse it. Each endpoint also allocates the local names generated methods use for the endpoint value, the received
+response, the decoded body, and a URI-builder lambda parameter, after every method parameter and response field name of
+the endpoint, so an input named `response` keeps its public name while the local moves aside. Generated methods reach
+the client's transport property through `this`, so a parameter with the same name cannot shadow it. A `clientSuffix`
+that gives the client interface the source path or the declaration name of a shared endpoint type fails with a
+diagnostic naming `clientSuffix`.
+
 The model applies the checks every client target shares: compiled types must match runtime values, and request body
 representations must encode one Kotlin type. Diagnostics name the API and endpoint ID, and the client target's display
 name where the API itself is invalid. Targets add their own checks, such as headers a framework manages, on top of the

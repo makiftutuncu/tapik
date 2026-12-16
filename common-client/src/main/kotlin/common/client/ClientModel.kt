@@ -2,6 +2,7 @@ package dev.akif.tapik.common.client
 
 import dev.akif.tapik.Presence
 import dev.akif.tapik.common.plugin.KotlinSourceType
+import dev.akif.tapik.common.plugin.uniqueKotlinName
 
 /**
  * Framework-free client generation model of one compiled API.
@@ -60,6 +61,19 @@ class ClientEndpointModel internal constructor(
 
     /** Outputs in declaration order. */
     val outputs: List<ClientOutput> = outputs.snapshotList()
+
+    /** Local declaration names of the generated method, clear of every parameter and response field name. */
+    val localNames: ClientLocalNames =
+        run {
+            val used = this.parameters.mapTo(mutableSetOf(), ClientParameter::name)
+            this.outputs.flatMapTo(used) { output -> output.headers.map(ClientOutputHeader::name) }
+            ClientLocalNames(
+                endpoint = uniqueKotlinName("endpoint", used),
+                response = uniqueKotlinName("response", used),
+                body = uniqueKotlinName("decodedBody", used),
+                uriBuilder = uniqueKotlinName("uriBuilder", used)
+            )
+        }
 
     override fun toString(): String = "ClientEndpointModel(id=$id, methodName=$methodName)"
 }
@@ -168,6 +182,27 @@ class ClientOutput internal constructor(
     val fixedHeaders: List<ClientFixedOutputHeader> = fixedHeaders.snapshotList()
 
     override fun toString(): String = "ClientOutput(variantName=$variantName, carriesStatus=$carriesStatus)"
+}
+
+/**
+ * Local declaration names of one generated client method.
+ *
+ * Names are allocated after every method parameter and response field name of the endpoint, so an input named
+ * `response` keeps its public name while the local moves aside.
+ *
+ * @property endpoint local holding the endpoint value.
+ * @property response local holding the received response.
+ * @property body local holding the decoded response body.
+ * @property uriBuilder lambda parameter receiving a target's URI builder.
+ */
+class ClientLocalNames internal constructor(
+    val endpoint: String,
+    val response: String,
+    val body: String,
+    val uriBuilder: String
+) {
+    override fun toString(): String =
+        "ClientLocalNames(endpoint=$endpoint, response=$response, body=$body, uriBuilder=$uriBuilder)"
 }
 
 /**
