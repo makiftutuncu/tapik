@@ -36,7 +36,8 @@ fun clientApiModel(
         requireNotNull(api.javaClass.canonicalName) {
             "$targetName generation requires a canonical API type for '${api.apiId}'"
         }
-    val apiProperty = api.javaClass.simpleName.lowerCamel("api").removeSurrounding("`") + "Api"
+    val apiSimpleName = api.javaClass.simpleName
+    val apiProperty = apiSimpleName.lowerCamel("api").removeSurrounding("`") + "Api"
     val methodNames = mutableSetOf<String>()
     return ClientApiModel(
         apiType = apiType,
@@ -56,13 +57,42 @@ fun clientApiModel(
     )
 }
 
+/**
+ * Requires a generated client interface to keep clear of the shared endpoint types.
+ *
+ * @param compiled compiled API whose shared endpoint types are generated alongside the client.
+ * @param clientSuffix configured `clientSuffix` that produced [clientName].
+ * @param clientName simple name of the client interface.
+ * @param clientPath relative source path of the client interface.
+ * @param endpointTypesPath relative source path of the shared endpoint types.
+ * @param targetName client target display name used in diagnostics, such as `Ktor client`.
+ * @throws IllegalArgumentException naming `clientSuffix` when the client interface would share the endpoint types'
+ * source path, compared case-insensitively, or the name of a shared response or request-body type.
+ */
+fun requireDistinctClientName(
+    compiled: CompiledApi,
+    clientSuffix: String,
+    clientName: String,
+    clientPath: String,
+    endpointTypesPath: String,
+    targetName: String
+) {
+    require(!clientPath.equals(endpointTypesPath, ignoreCase = true)) {
+        "$targetName target 'clientSuffix' $clientSuffix gives $clientName the source path of the shared endpoint types"
+    }
+    val sharedTypeNames = endpointTypeNames(compiled).flatMap { names -> listOf(names.response, names.requestBody) }
+    require(clientName !in sharedTypeNames) {
+        "$targetName target 'clientSuffix' $clientSuffix gives $clientName the name of a shared endpoint type"
+    }
+}
+
 private fun CompiledEndpoint.toModel(
     apiProperty: String,
     methodName: String,
     typeNames: EndpointTypeNames
 ): ClientEndpointModel {
     val endpointAccess = kotlinPropertyAccess(apiProperty)
-    val usedNames = mutableSetOf<String>()
+    val usedNames = mutableSetOf(apiProperty)
 
     val pathTypes = type.argument(0, value.id).tupleElements("${value.id} paths")
     require(pathTypes.size == value.uri.paths.values.size) {

@@ -132,10 +132,52 @@ class KtorClientTargetSpec :
         }
 
         test("compile when endpoint inputs collide with local and runtime names") {
-            KtorClientTarget
-                .generate(GenerationRequest(apis = listOf(KtorClientNamingCollisions)))
-                .artifacts
-                .shouldCompile()
+            val result = KtorClientTarget.generate(GenerationRequest(apis = listOf(KtorClientNamingCollisions)))
+            val source = result.clientSource()
+
+            result.artifacts.shouldCompile()
+            source shouldContain "response: String,"
+            source shouldContain "httpClient: String,"
+            source shouldContain "ktorClientNamingCollisionsApi2: String"
+            source shouldContain "this.httpClient.exchangeTapik("
+        }
+
+        test("escape summaries and endpoint IDs in generated source") {
+            KtorClientTarget.generate(GenerationRequest(apis = listOf(KtorClientEscapes))).artifacts.shouldCompile()
+        }
+
+        test("append the API property suffix to a keyword API type name without backticks") {
+            val result = KtorClientTarget.generate(GenerationRequest(apis = listOf(KtorClientKeywords.Class)))
+
+            result.clientSource() shouldContain "public val classApi:"
+            result.artifacts.shouldCompile()
+        }
+
+        test("reject query names that differ only by case") {
+            shouldThrow<IllegalArgumentException> {
+                KtorClientTarget.generate(GenerationRequest(apis = listOf(KtorClientQueryCases)))
+            }.message shouldContain "KtorClientQueryCases.cases queries 'id' and 'ID' differ only by case"
+        }
+
+        test("reject a clientSuffix colliding with shared endpoint types") {
+            shouldThrow<IllegalArgumentException> {
+                KtorClientTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books),
+                        configuration = targetConfigurationOf("clientSuffix" to "Endpoints")
+                    )
+                )
+            }.message shouldContain
+                "'clientSuffix' Endpoints gives BooksEndpoints the source path of the shared endpoint types"
+            shouldThrow<IllegalArgumentException> {
+                KtorClientTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(KtorClientSuffix),
+                        configuration = targetConfigurationOf("clientSuffix" to "CallResponse")
+                    )
+                )
+            }.message shouldContain
+                "'clientSuffix' CallResponse gives KtorClientSuffixCallResponse the name of a shared endpoint type"
         }
     })
 
@@ -229,6 +271,35 @@ public object KtorClientNamingCollisions : Api() {
             .output(Status.Ok with body(MediaType.PlainText, textFormat))
 
     public val unexpectedStatus by get(root / "unexpected")
+
+    public val transport by
+        get(
+            root / "transport" + query.string("httpClient") + query.string("ktorClientNamingCollisionsApi") +
+                query.string("uriBuilder")
+        )
+}
+
+public object KtorClientEscapes : Api(apiId = "Ktor\"Client${'$'}{x}") {
+    public val home by
+        get(root, summary = "Accepts application/* and text/*")
+            .output(
+                statusesOf(Status.Ok, Status.Accepted) with
+                    bodiesOf(body(MediaType.PlainText, textFormat), body(MediaType.Json, textFormat))
+            )
+}
+
+public object KtorClientKeywords {
+    public object Class : Api() {
+        public val ping by get(root / "ping")
+    }
+}
+
+public object KtorClientQueryCases : Api() {
+    public val cases by get(root / "cases" + query.string("id") + query.string("ID"))
+}
+
+public object KtorClientSuffix : Api() {
+    public val ktorClientSuffixCall by get(root / "call")
 }
 
 private val textFormat: ByteArrayFormat<String> =

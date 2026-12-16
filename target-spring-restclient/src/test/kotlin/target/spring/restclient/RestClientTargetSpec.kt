@@ -189,6 +189,33 @@ class RestClientTargetSpec :
             result.shouldCompile()
         }
 
+        test("compile when endpoint inputs collide with local names and the transport property") {
+            val result = RestClientTarget.generate(GenerationRequest(apis = listOf(RestClientLocalCollisions)))
+            val source = result.generatedSource()
+
+            source shouldContain "response: String,"
+            source shouldContain "restClientTransport: String,"
+            source shouldContain "restClientLocalCollisionsApi2: String"
+            source shouldContain "this.restClientTransport.exchange("
+            result.shouldCompile()
+        }
+
+        test("escape summaries and endpoint IDs in generated source") {
+            RestClientTarget.generate(GenerationRequest(apis = listOf(RestClientEscapes))).shouldCompile()
+        }
+
+        test("reject a clientSuffix colliding with shared endpoint types") {
+            shouldThrow<IllegalArgumentException> {
+                RestClientTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books),
+                        configuration = targetConfigurationOf("clientSuffix" to "Endpoints")
+                    )
+                )
+            }.message shouldContain
+                "'clientSuffix' Endpoints gives BooksEndpoints the source path of the shared endpoint types"
+        }
+
         test("reject repeated API classes without allocating another public identity") {
             shouldThrow<IllegalArgumentException> {
                 RestClientTarget.generate(
@@ -361,6 +388,36 @@ public class RestClientNamespace1 {
 public class RestClientNamespace2 {
     public class Catalog : Api("RestClientCatalog2")
 }
+
+public object RestClientLocalCollisions : Api() {
+    public val search by
+        get(
+            root / "search" / path.string("endpoint") + query.string("response") + query.string("decodedBody") +
+                query.string("uriBuilder") + query.string("restClientTransport") +
+                query.string("restClientLocalCollisionsApi")
+        ).output(
+            Status.Ok with body(MediaType.PlainText, restClientText) with headersOf(header.string("X-Value").optional())
+        )
+}
+
+public object RestClientEscapes : Api(apiId = "Rest\"Client${'$'}{x}") {
+    public val home by
+        get(root, summary = "Accepts application/* and text/*")
+            .output(
+                statusesOf(Status.Ok, Status.Accepted) with
+                    bodiesOf(body(MediaType.PlainText, restClientText), body(MediaType.Json, restClientText))
+            )
+}
+
+private val restClientText: ByteArrayFormat<String> =
+    Format(
+        codec =
+            Codec(
+                decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                encoder = Encoder(String::encodeToByteArray)
+            ),
+        schema = ScalarSchema(SchemaType.STRING)
+    )
 
 public object RestClientKeywords {
     public object Class : Api() {

@@ -25,7 +25,7 @@ public interface BooksClient {
     ): ListResponse {
         val endpoint = booksApi.list
         val response =
-            httpClient.exchangeTapik(
+            this.httpClient.exchangeTapik(
                 method = endpoint.method,
                 uri = endpoint.uri,
                 queryValues =
@@ -56,7 +56,7 @@ public interface BooksClient {
     ): GetResponse {
         val endpoint = booksApi.get
         val response =
-            httpClient.exchangeTapik(
+            this.httpClient.exchangeTapik(
                 method = endpoint.method,
                 uri = endpoint.uri,
                 pathValues =
@@ -90,7 +90,7 @@ public interface BooksClient {
     ): CreateResponse {
         val endpoint = booksApi.create
         val response =
-            httpClient.exchangeTapik(
+            this.httpClient.exchangeTapik(
                 method = endpoint.method,
                 uri = endpoint.uri,
                 headers =

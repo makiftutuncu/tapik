@@ -220,7 +220,9 @@ and `.kt`.
   keeps its path. Literal path segments are sent byte-for-byte, including existing percent escapes.
 - Path-variable, remaining-path, and query values produced by formats are raw data, percent-encoded once by Ktor. A path
   value never becomes several segments; a remaining path contributes one segment per element.
-- Optional queries are omitted when absent and repeated query values keep their order. Optional headers are omitted
+- Optional queries are omitted when absent and repeated query values keep their order. Ktor's URL parameters compare
+  names case-insensitively, including when `defaultRequest` merges the base URL, so an endpoint declaring query names
+  that differ only by case, such as `id` and `ID`, fails generation rather than sending them under one name. Optional headers are omitted
   when absent, defaulted values are encoded from the definition default when callers omit them, and fixed request
   headers are always encoded from the definition.
 - A request body is encoded by the format of the selected representation and sent as raw bytes with that
@@ -236,7 +238,8 @@ accepts the response status is decoded. For that output the generated client:
 - requires each fixed output header to occur exactly once with its encoded fixed value;
 - selects a body representation with the rule shared by the RestClient client: a received `Content-Type` is matched to
   declared representations in declaration order with the compatibility rule in
-  [HTTP media types](media-types.md#compatibility), so parameters such as a charset do not prevent a match. A response
+  [HTTP media types](media-types.md#compatibility), so parameters such as a charset do not prevent a match. More than
+  one `Content-Type` field value is ambiguous and does not conform. A response
   without `Content-Type` represents `noBody` only when its bytes are empty and that alternative is declared. Empty bytes
   with a compatible `Content-Type` are passed to the selected format;
 - decodes required, optional, and defaulted response headers, comparing names case-insensitively. A missing optional

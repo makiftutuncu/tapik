@@ -108,7 +108,17 @@ class KtorClientRuntimeSpec :
                     )
                 } to "Unexpected response media type text/plain for Books.create",
                 respondWith { json(HttpStatusCode.Created, "{not json") } to
-                    "Cannot decode response body for Books.create"
+                    "Cannot decode response body for Books.create",
+                respondWith {
+                    respond(
+                        """{"id":"new","title":"Dune","authors":[]}""",
+                        HttpStatusCode.Created,
+                        headersOf(
+                            HttpHeaders.ContentType to listOf("application/json", "text/plain"),
+                            HttpHeaders.Location to listOf("/books/new")
+                        )
+                    )
+                } to "Response from Books.create has ambiguous Content-Type values [application/json, text/plain]"
             ).forEach { (engine, message) ->
                 val exception =
                     shouldThrow<UnexpectedResponseException> { books.call("create", HttpClient(engine), "Dune") }

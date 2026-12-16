@@ -29,6 +29,26 @@ class RestClientResponseConformanceSpec :
             ) shouldBe null
         }
 
+        test("reject repeated Content-Type field values as ambiguous") {
+            val response =
+                RestClientResponse(
+                    status = Status.Ok,
+                    headers = mapOf("Content-Type" to listOf("application/json", "text/plain")),
+                    mediaType = MediaType.Json,
+                    body = "{}".encodeToByteArray()
+                )
+
+            shouldThrow<IllegalStateException> {
+                selectResponseBodyMediaType(
+                    response = response,
+                    offered = listOf(MediaType.Json),
+                    allowsNoBody = false,
+                    endpointId = "Books.get"
+                )
+            }.message shouldBe
+                "Response from Books.get has ambiguous Content-Type values [application/json, text/plain]"
+        }
+
         test("reject response bytes without Content-Type") {
             shouldThrow<IllegalStateException> {
                 selectResponseBodyMediaType(
