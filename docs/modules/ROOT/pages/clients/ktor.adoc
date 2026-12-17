@@ -103,6 +103,8 @@ A bodyless endpoint may declare `Content-Type`, which is sent on empty content.
 tapik owns the generated `Client` interface and wire conversion. Your application owns the `HttpClient`, its engine and
 plugins, and how results are used.
 
-The defaults are package prefix `dev.akif.tapik.generated` and interface suffix `Client`; both are configurable. Use a
-different suffix or package when generating next to Spring RestClient for the same API. See
+By default, each API generates into its own package followed by its lowercased type name, so
+`com.example.api.Books` produces `com.example.api.books.BooksClient`. Set `packageName` to choose a different base
+package, such as `com.example.generated` for `com.example.generated.books.BooksClient`. The interface suffix defaults
+to `Client`. Use a different suffix or package when generating next to Spring RestClient for the same API. See
 xref:reference/generation-options.adoc#_ktor_client[Ktor client target options].

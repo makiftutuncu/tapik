@@ -225,17 +225,17 @@ private val EDGES_HANDLER: String =
 
     package ktor.fixture
 
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.DotsResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.FilesResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.FixedResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.HomeResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.ItemResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.KtorEdgesServer
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.PairResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.StarResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.UploadResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.VariedResponse
-    import dev.akif.tapik.generated.target.ktor.server.KtorEdges.ktorEdgesRoutes
+    import dev.akif.tapik.target.ktor.server.ktoredges.DotsResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.FilesResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.FixedResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.HomeResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.ItemResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.KtorEdgesServer
+    import dev.akif.tapik.target.ktor.server.ktoredges.PairResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.StarResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.UploadResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.VariedResponse
+    import dev.akif.tapik.target.ktor.server.ktoredges.ktorEdgesRoutes
     import dev.akif.tapik.target.ktor.server.KtorEdges
     import io.ktor.server.routing.Route
 

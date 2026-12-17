@@ -2,13 +2,16 @@ package dev.akif.tapik.target.ktor.client
 
 import dev.akif.tapik.*
 import dev.akif.tapik.common.plugin.ArtifactKind
+import dev.akif.tapik.common.plugin.ArtifactWriter
 import dev.akif.tapik.common.plugin.CompiledApiReader
 import dev.akif.tapik.common.plugin.GeneratedArtifact
 import dev.akif.tapik.common.plugin.GenerationRequest
 import dev.akif.tapik.common.plugin.GenerationResult
 import dev.akif.tapik.common.plugin.GenerationTargetRegistry
+import dev.akif.tapik.common.plugin.claimedApiPackages
 import dev.akif.tapik.common.plugin.endpointTypesArtifact
 import dev.akif.tapik.common.plugin.targetConfigurationOf
+import dev.akif.tapik.target.ktor.server.KtorServerTarget
 import dev.akif.tapik.target.spring.restclient.RestClientTarget
 import dev.akif.tapik.test.fixtures.library.Authors
 import dev.akif.tapik.test.fixtures.library.Books
@@ -22,10 +25,58 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.jetbrains.kotlin.cli.common.ExitCode
+import java.nio.file.Files
 import java.util.ServiceLoader
+import dev.akif.tapik.test.fixtures.archive.Books as ArchiveBooks
 
 class KtorClientTargetSpec :
     FunSpec({
+        test("separate a server for a different API from a package claimed by an earlier client execution") {
+            val configuration = targetConfigurationOf("packageName" to "com.example.generated")
+            val client = KtorClientTarget.generate(GenerationRequest(listOf(Books), configuration))
+            val claimed = claimedApiPackages(client.artifacts.map(GeneratedArtifact::sharingKey))
+            val server = KtorServerTarget.generate(GenerationRequest(listOf(ArchiveBooks), configuration, claimed))
+            val sameApiServer = KtorServerTarget.generate(GenerationRequest(listOf(Books), configuration, claimed))
+            val output = Files.createTempDirectory("tapik-shared-package-").apply { toFile().deleteOnExit() }
+
+            server.artifacts.map(GeneratedArtifact::relativePath) shouldContainExactly
+                listOf(
+                    "com/example/generated/books/ktorserver/BooksEndpoints.kt",
+                    "com/example/generated/books/ktorserver/BooksServer.kt"
+                )
+            server.warnings shouldContainExactly
+                listOf(
+                    "tapik Ktor server: generated package 'com.example.generated.books' is already used by API " +
+                        "'dev.akif.tapik.test.fixtures.library.Books' in another execution, so API " +
+                        "'dev.akif.tapik.test.fixtures.archive.Books' is generated into " +
+                        "'com.example.generated.books.ktorserver' instead; configure a different packageName to " +
+                        "choose its package explicitly"
+                )
+            sameApiServer.artifacts.first().relativePath shouldBe "com/example/generated/books/BooksEndpoints.kt"
+            sameApiServer.warnings shouldBe emptyList()
+            client.warnings shouldBe emptyList()
+            ArtifactWriter.write(client, output, owner = "client")
+            ArtifactWriter.write(server, output, owner = "server")
+            ArtifactWriter.write(sameApiServer, output, owner = "same-api-server")
+            (client.artifacts + server.artifacts).chunked(2).forEach { artifacts ->
+                artifacts.shouldCompile()
+            }
+        }
+
+        test("reject APIs whose declarations clash in one generated package") {
+            shouldThrow<IllegalArgumentException> {
+                KtorClientTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books, ArchiveBooks),
+                        configuration = targetConfigurationOf("packageName" to "com.example.generated")
+                    )
+                )
+            }.message shouldBe
+                "Ktor client APIs 'dev.akif.tapik.test.fixtures.library.Books' and " +
+                "'dev.akif.tapik.test.fixtures.archive.Books' would both generate BooksEndpoints and BooksClient in " +
+                "package 'com.example.generated.books'; configure a different packageName or rename one API"
+        }
+
         test("register the ktor-client target for generation hosts") {
             KtorClientTarget.id shouldBe "ktor-client"
             ServiceLoader
@@ -39,7 +90,7 @@ class KtorClientTargetSpec :
 
             result.artifacts.map { artifact -> artifact.relativePath to artifact.kind } shouldContainExactly
                 listOf("Books", "Authors", "Rentals", "Library").flatMap { api ->
-                    val directory = "dev/akif/tapik/generated/test/fixtures/library/$api"
+                    val directory = "dev/akif/tapik/test/fixtures/library/${api.lowercase()}"
                     listOf(
                         "$directory/${api}Endpoints.kt" to ArtifactKind.SOURCE,
                         "$directory/${api}Client.kt" to ArtifactKind.SOURCE
@@ -60,7 +111,7 @@ class KtorClientTargetSpec :
             ktor.artifacts.first() shouldBe
                 endpointTypesArtifact(
                     CompiledApiReader.read(Books),
-                    "dev.akif.tapik.generated.test.fixtures.library.Books"
+                    "dev.akif.tapik.test.fixtures.library.books"
                 )
             ktor.artifacts.first() shouldBe restClient.artifacts.first()
             ktor.clientSource().signatures() shouldBe restClient.clientSource().signatures()
@@ -81,8 +132,8 @@ class KtorClientTargetSpec :
 
             result.artifacts.map(GeneratedArtifact::relativePath) shouldContainExactly
                 listOf(
-                    "com/example/generated/_external/dev/akif/tapik/test/fixtures/library/Books/BooksEndpoints.kt",
-                    "com/example/generated/_external/dev/akif/tapik/test/fixtures/library/Books/BooksKtorClient.kt"
+                    "com/example/generated/books/BooksEndpoints.kt",
+                    "com/example/generated/books/BooksKtorClient.kt"
                 )
             result.clientSource() shouldContain "public interface BooksKtorClient {"
         }

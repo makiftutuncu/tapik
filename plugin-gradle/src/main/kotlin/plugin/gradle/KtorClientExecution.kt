@@ -8,7 +8,8 @@ import javax.inject.Inject
 /**
  * Typed configuration for one Ktor client generation execution.
  *
- * The package prefix defaults to `dev.akif.tapik.generated` and the client interface suffix to `Client`.
+ * Generated files go to a base package followed by the lowercased API name. The base is [packageName] when set and
+ * the API's own package otherwise. The client interface suffix defaults to `Client`.
  *
  * @param name unique execution name in the Gradle project.
  */
@@ -17,7 +18,7 @@ abstract class KtorClientExecution
     constructor(
         name: String
     ) : TapikExecution(name, "ktor-client") {
-        /** Package prefix for generated client declarations. */
+        /** Base package for generated client declarations; unset uses each API's own package. */
         @get:Input
         @get:Optional
         abstract val packageName: Property<String>

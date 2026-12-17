@@ -26,7 +26,8 @@ class GradleGenerationResultCodecSpec :
                             kind = ArtifactKind.DOCUMENTATION,
                             content = "openapi: 3.1.0"
                         )
-                    )
+                    ),
+                    warnings = listOf("first warning", "second warning")
                 )
             val file = Files.createTempFile("tapik-gradle-result-", ".bin")
 

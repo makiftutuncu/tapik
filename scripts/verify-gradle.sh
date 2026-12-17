@@ -195,14 +195,14 @@ normalize_gradle_parity
 for expected in \
     'documentation/Authors.openapi.yml' \
     'documentation/explicit/Authors.json' \
-    'sources/dev/akif/tapik/generated/_external/com/example/library/contract/Authors/AuthorsClient.kt' \
-    'sources/com/example/parity/library/contract/Authors/AuthorsHttpClient.kt' \
-    'resources/META-INF/tapik/spring/webmvc/dev.akif.tapik.generated._external.com.example.library.contract.Authors.AuthorsGeneratedController.properties' \
-    'resources/META-INF/tapik/spring/webmvc/com.example.parity.library.contract.Authors.AuthorsController.properties' \
-    'sources/com/example/parity/ktor/_external/com/example/library/contract/Authors/AuthorsServer.kt' \
-    'sources/com/example/parity/library/contract/Authors/AuthorsKtorHandler.kt' \
-    'sources/com/example/parity/ktor/_external/com/example/library/contract/Authors/AuthorsClient.kt' \
-    'sources/com/example/parity/library/contract/Authors/AuthorsKtorClient.kt'
+    'sources/com/example/library/contract/authors/AuthorsClient.kt' \
+    'sources/com/example/parity/authors/AuthorsHttpClient.kt' \
+    'resources/META-INF/tapik/spring/webmvc/com.example.library.contract.authors.AuthorsGeneratedController.properties' \
+    'resources/META-INF/tapik/spring/webmvc/com.example.parity.authors.AuthorsController.properties' \
+    'sources/com/example/parity/ktor/authors/AuthorsServer.kt' \
+    'sources/com/example/parity/authors/AuthorsKtorHandler.kt' \
+    'sources/com/example/parity/ktor/authors/AuthorsClient.kt' \
+    'sources/com/example/parity/authors/AuthorsKtorClient.kt'
 do
     test -f "$PARITY_NORMALIZED/maven/$expected" || {
         echo "Missing Maven host-parity artifact: $expected" >&2

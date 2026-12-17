@@ -1,4 +1,4 @@
-package dev.akif.tapik.generated.test.fixtures.library.Books
+package dev.akif.tapik.test.fixtures.library.books
 
 import dev.akif.tapik.target.ktor.client.decodeRequiredResponseHeader
 import dev.akif.tapik.target.ktor.client.decodeResponseBody

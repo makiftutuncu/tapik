@@ -26,7 +26,8 @@ type ownership or identity. Each target remains independently complete and emits
 Generated artifacts may declare a stable sharing key when their content is intentionally owned by several target
 executions. The host writer permits the same path only when every owner declares the same nonblank sharing key, retains
 the file while at least one owner still claims it, and continues to reject ordinary cross-execution path collisions.
-The shared endpoint-types artifact uses its stable generated package and API identity as that key. Spring targets use
+The shared endpoint-types artifact uses its stable generated package and the API's binary name as that key, so only
+executions for the same API share it. Spring targets use
 one common generated-sources output directory when configured together, so the shared artifact has one physical path
 and both executions claim it without duplicate compiled declarations. In same-module or direct generation, the Maven
 host likewise co-owns byte-identical compiled classes; an execution that already owns a shared class may refresh it,
@@ -111,39 +112,74 @@ declaration order. When `noBody` is also declared, the sealed request-body param
 Multiple output body representations remain distinguishable by response media type. Unsupported compiled shapes or
 endpoint capabilities fail generation with the API and endpoint ID.
 
-`packageName` selects the generated package prefix and defaults to `dev.akif.tapik.generated`. `clientSuffix` selects the
-interface-name suffix and defaults to `Client`; a suffix that collides with the shared endpoint types fails as described
-in [Generation](generation.md#client-generation-model). Each source artifact follows the package path and uses the concrete API
-type name plus that suffix. The stable per-API namespace below applies to all generated Spring types.
+`packageName` optionally selects the generated base package; without it, each API's own package is the base.
+`clientSuffix` selects the interface-name suffix and defaults to `Client`; a suffix that collides with the shared
+endpoint types fails as described in [Generation](generation.md#client-generation-model). Each source artifact follows
+the package path and uses the concrete API type name plus that suffix. The stable per-API package below applies to all
+generated Kotlin targets.
 
 ### Stable generated identity
 
-Every API gets a namespace beneath the configured `packageName` prefix, derived solely from its JVM binary class
-name (including enclosing types). The prefix's parent is the fixed source root: with prefix
-`com.example.library.generated`, API `com.example.library.contract.Authors` uses package
-`com.example.library.generated.contract.Authors`, containing `AuthorsClient`, `AuthorsServer`, and
-`AuthorsGeneratedController`. Only that exact parent plus its trailing dot is removed; the source root is never inferred
-from the selected APIs or from a varying longest-common-prefix calculation. API display names, selection order, other
-selected APIs, and build layout do not affect this identity. Independent same-module API artifacts use exactly
-the same policy as generation from a compiled API dependency.
+Every API gets one generated package made of a base package followed by the API's lowercased class name:
 
-For a one-segment prefix such as `generated`, the source root is empty and the entire binary name is retained.
-APIs outside a nonempty source root use the reserved `_external` namespace followed by their entire encoded binary
-name. For prefix `com.example.generated`, `other.Books` uses `com.example.generated._external.other.Books`.
-The marker prevents unrelated external APIs from colliding with relative local names. A literal `_external` segment
-in a local API name is escaped normally, so it cannot impersonate that reserved namespace.
+- Without `packageName`, the base is the API's own package. API `com.example.api.Books` generates into
+  `com.example.api.books`.
+- With `packageName`, the base is exactly `packageName`. For the same API, `packageName` `com.anotherexample` generates
+  into `com.anotherexample.books`, and `com.example.generated` generates into `com.example.generated.books`. Package
+  segments shared with the API package are never repeated or removed: the configured value is the complete base.
 
-Each dot-separated binary-name segment is encoded without loss: ASCII letters and digits remain unchanged; every
-other UTF-16 code unit, including `_` and the nested-class separator `$`, becomes `_` followed by four lowercase hex
-digits. If the result is not an ordinary Kotlin identifier, prefix it with `_k_`. For example, with prefix
-`com.example.generated`, `com.example.Outer$Books` uses namespace `Outer_0024Books` beneath the prefix, distinct from a class named
-`Outer_0024Books`. There is no selection-dependent shortening, hashing, or numeric allocation of top-level names.
+That package contains `BooksEndpoints`, `BooksClient`, `BooksServer`, and `BooksGeneratedController`, depending on the
+selected targets. An API in the root package without `packageName` uses only its lowercased name, such as `books`.
+
+The appended name comes from the API's JVM binary class name after its package. Each `$`-separated nesting segment
+becomes one package segment, so nested API `com.example.Outer$Books` uses `com.example.outer.books`. Every segment is
+lowercased with locale-independent rules. A segment that is then a Kotlin keyword, such as `Object` becoming `object`,
+is prefixed with `_` (`_object`). Without `packageName`, the API package is used the same way: a segment that is a
+Kotlin keyword, such as `object` in `com.example.object.Books`, is prefixed with `_`, giving
+`com.example._object.books`. Any segment that is still not a valid Kotlin identifier fails generation with the API
+class name.
+
+API display names, selection order, other selected APIs, and build layout do not affect this identity. Generation
+from a compiled API dependency and from same-module API sources use exactly the same policy; there is no external
+or reserved namespace.
+
+Different APIs may map to the same generated package. Their generated declarations, including the shared endpoint
+types, would then clash, so tapik separates or rejects them:
+
+- Within one target execution, two APIs that map to the same package, such as `com.a.Books` and `com.b.Books` under
+  one `packageName`, would both generate `BooksEndpoints` and the target's main declaration, such as `BooksClient`.
+  The target rejects the request before returning any artifact, with a diagnostic naming both API classes, the
+  clashing declarations, and the package. A repeated API class is rejected as a repeat.
+- Across executions, a package already claimed by an earlier execution for a different API is a clash. The later
+  execution then generates that API into one extra package segment named after its target ID, keeping only ASCII
+  letters and digits: `ktor-client` becomes `ktorclient`, `ktor-server` becomes `ktorserver`, `spring-restclient`
+  becomes `springrestclient`, and `spring-webmvc` becomes `springwebmvc`. For example, a server for `com.b.Books`
+  generated after a client for `com.a.Books` under `packageName` `com.example.generated` uses
+  `com.example.generated.books.ktorserver`. The host logs a warning for every separated API naming both API classes
+  and both packages, so the move is never silent. Executions for the same API still share its package and endpoint
+  types. If the separated package is also claimed by a different API, generation fails and asks for a different
+  `packageName`.
+
+The extra segment is added only for a clash; otherwise generated packages never contain a target segment. Only
+APIs that clash are separated; other APIs of the same execution keep their packages.
+
+Claims are identified by the shared endpoint-types sharing key, which contains the generated package and the API's
+binary name. Hosts pass earlier claims to targets as a map from generated package to API binary name. Gradle generates
+its executions in declaration order within one task and passes every earlier execution's claims to later executions.
+Maven generates each execution separately and reads the claims of other executions from the ownership manifest of the
+same output directory; executions run in build order, so after a clean build both hosts separate the same APIs.
+A Maven claim from an earlier build stays in that manifest until its execution releases it, so Maven keeps an already
+assigned package until a clean build even if execution order changes. Executions writing to different Maven output
+directories do not see each other's claims; generating related APIs into one package requires one output directory,
+as for shared endpoint types.
+
+Use a different `packageName` per execution, or rename an API, to choose packages explicitly instead.
 
 Source paths use the generated package and type name. WebMVC registration paths and handler/controller entries use
-those same fully qualified names. Repeating the same API class in a request is rejected, as are equal WebMVC server
-and controller suffixes. Different targets must use distinct suffixes if configured under the same prefix for the
-same API. Moving or renaming an API class, changing the prefix, or changing a suffix changes its generated public
-identity and is a source/binary compatibility change. The naming scheme is part of tapik's compatibility surface.
+those same fully qualified names. Equal WebMVC server and controller suffixes are rejected. Different targets must use
+distinct suffixes if configured under the same package for the same API. Moving or renaming an API class, changing
+`packageName`, or changing a suffix changes its generated public identity and is a source/binary compatibility
+change. The naming scheme is part of tapik's compatibility surface.
 
 Local generated declaration names are allocated deterministically in endpoint and output declaration order. A
 normalized name collision keeps the first name unchanged and appends `2`, `3`, and so on to later declarations.
@@ -225,10 +261,11 @@ encoded response bytes. Generation fails when an output that can carry a body al
 output declares `Content-Length`; header names are compared case-insensitively. A bodyless output may declare
 `Content-Type`, which is emitted as an ordinary endpoint header.
 
-`packageName` selects the generated package prefix and defaults to `dev.akif.tapik.generated`. `serverSuffix` selects the
-handler-interface suffix and defaults to `Server`. `controllerSuffix` selects the internal generated-controller suffix
-and defaults to `GeneratedController`, producing pairs such as `BooksServer` and `BooksGeneratedController`. Users may
-name their implementation independently; a `Handler` suffix, such as `BooksHandler`, is the conventional arrangement.
+`packageName` optionally selects the base package described in [Stable generated identity](#stable-generated-identity).
+`serverSuffix` selects the handler-interface suffix and defaults to `Server`. `controllerSuffix` selects the internal
+generated-controller suffix and defaults to `GeneratedController`, producing pairs such as `BooksServer` and
+`BooksGeneratedController`. Users may name their implementation independently; a `Handler` suffix, such as
+`BooksHandler`, is the conventional arrangement.
 
 WebMVC uses the same deterministic declaration-name allocation as RestClient. Handler methods share one interface
 namespace, adapter mappings share a separate adapter namespace, and shared endpoint types retain their own namespace.

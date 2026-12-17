@@ -22,9 +22,24 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import org.jetbrains.kotlin.cli.common.ExitCode
 import java.util.ServiceLoader
+import dev.akif.tapik.test.fixtures.archive.Books as ArchiveBooks
 
 class KtorServerTargetSpec :
     FunSpec({
+        test("reject APIs whose declarations clash in one generated package") {
+            shouldThrow<IllegalArgumentException> {
+                KtorServerTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books, ArchiveBooks),
+                        configuration = targetConfigurationOf("packageName" to "com.example.generated")
+                    )
+                )
+            }.message shouldBe
+                "Ktor server APIs 'dev.akif.tapik.test.fixtures.library.Books' and " +
+                "'dev.akif.tapik.test.fixtures.archive.Books' would both generate BooksEndpoints and BooksServer in " +
+                "package 'com.example.generated.books'; configure a different packageName or rename one API"
+        }
+
         test("register the ktor-server target for generation hosts") {
             KtorServerTarget.id shouldBe "ktor-server"
             ServiceLoader
@@ -38,7 +53,7 @@ class KtorServerTargetSpec :
 
             result.artifacts.map { artifact -> artifact.relativePath to artifact.kind } shouldContainExactly
                 listOf("Books", "Authors", "Rentals").flatMap { api ->
-                    val directory = "dev/akif/tapik/generated/test/fixtures/library/$api"
+                    val directory = "dev/akif/tapik/test/fixtures/library/${api.lowercase()}"
                     listOf(
                         "$directory/${api}Endpoints.kt" to ArtifactKind.SOURCE,
                         "$directory/${api}Server.kt" to ArtifactKind.SOURCE
@@ -72,7 +87,7 @@ class KtorServerTargetSpec :
             val expected =
                 endpointTypesArtifact(
                     CompiledApiReader.read(Books),
-                    "dev.akif.tapik.generated.test.fixtures.library.Books"
+                    "dev.akif.tapik.test.fixtures.library.books"
                 )
 
             result.artifacts.first() shouldBe expected
@@ -94,8 +109,8 @@ class KtorServerTargetSpec :
 
             result.artifacts.map(GeneratedArtifact::relativePath) shouldContainExactly
                 listOf(
-                    "com/example/generated/_external/dev/akif/tapik/test/fixtures/library/Books/BooksEndpoints.kt",
-                    "com/example/generated/_external/dev/akif/tapik/test/fixtures/library/Books/BooksHandler.kt"
+                    "com/example/generated/books/BooksEndpoints.kt",
+                    "com/example/generated/books/BooksHandler.kt"
                 )
             val source = result.serverSource()
             source shouldContain "public interface BooksHandler {"

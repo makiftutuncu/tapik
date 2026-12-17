@@ -124,6 +124,7 @@ tapik owns the generated `Server` interface, the routes function, its adapters, 
 owns handler behavior, the Ktor application and its plugins, dependencies, persistence, authorization, and other
 application policy.
 
-The defaults are package prefix `dev.akif.tapik.generated`, interface suffix `Server`, and routes suffix `Routes`; all
-three are configurable. The routes function name is the API type name with a lowercase first letter followed by the
+By default, each API generates into its own package followed by its lowercased type name, so
+`com.example.api.Books` produces `com.example.api.books.BooksServer`. Set `packageName` to choose a different base
+package. The interface suffix defaults to `Server` and the routes suffix to `Routes`; both are configurable. The routes function name is the API type name with a lowercase first letter followed by the
 routes suffix. See xref:reference/generation-options.adoc#_ktor_server[Ktor server target options].

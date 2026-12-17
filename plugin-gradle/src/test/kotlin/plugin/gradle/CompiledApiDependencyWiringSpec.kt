@@ -33,12 +33,12 @@ class CompiledApiDependencyWiringSpec :
                 true
             project
                 .path(
-                    "application/build/classes/kotlin/main/com/example/generated/api/Catalog/CatalogServer.class"
+                    "application/build/classes/kotlin/main/com/example/generated/catalog/CatalogServer.class"
                 ).exists() shouldBe
                 true
             project
                 .path(
-                    "application/build/classes/kotlin/main/com/example/generated/api/Catalog/CatalogClient.class"
+                    "application/build/classes/kotlin/main/com/example/api/catalog/CatalogClient.class"
                 ).exists() shouldBe
                 true
             project.path("application/build/generated/tapik/documentation/Catalog.openapi.json").exists() shouldBe true
@@ -53,7 +53,7 @@ class CompiledApiDependencyWiringSpec :
                         .map { entry -> entry.name }
                         .toList()
                 entries.joinToString("\n") shouldContain
-                    "META-INF/tapik/spring/webmvc/com.example.generated.api.Catalog.CatalogGeneratedController.properties"
+                    "META-INF/tapik/spring/webmvc/com.example.generated.catalog.CatalogGeneratedController.properties"
                 entries.joinToString("\n") shouldNotContain "Catalog.openapi.json"
                 entries.joinToString("\n") shouldNotContain "custom/Catalog.txt"
             }
@@ -177,7 +177,6 @@ private fun compiledApiProject(): CompiledApiProject {
             }
             springRestClient('client') {
                 includeApis('Catalog')
-                packageName('com.example.generated')
             }
             springWebMvc('server') {
                 includeApis('Catalog')
@@ -195,9 +194,9 @@ private fun compiledApiProject(): CompiledApiProject {
         package com.example.application
 
         import com.example.api.Catalog
-        import com.example.generated.api.Catalog.CatalogClient
-        import com.example.generated.api.Catalog.CatalogServer
-        import com.example.generated.api.Catalog.ListResponse
+        import com.example.api.catalog.CatalogClient
+        import com.example.generated.catalog.CatalogServer
+        import com.example.generated.catalog.ListResponse
 
         class CatalogHandler : CatalogServer {
             override val catalogApi = Catalog()

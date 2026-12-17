@@ -66,7 +66,8 @@ internal class GradleGenerationSession(
         targetId: String,
         configuration: Map<String, GradleConfigurationValue>,
         includeApis: Set<String>,
-        excludeApis: Set<String>
+        excludeApis: Set<String>,
+        claimedPackages: Map<String, String> = emptyMap()
     ): GenerationResult =
         apiSession.run { apiClassLoader ->
             if (targetId !in available) {
@@ -76,7 +77,8 @@ internal class GradleGenerationSession(
                 targetId = targetId,
                 apis = apis,
                 configuration = configuration.toTargetConfiguration(),
-                selection = ApiSelection(includes = includeApis, excludes = excludeApis)
+                selection = ApiSelection(includes = includeApis, excludes = excludeApis),
+                claimedPackages = claimedPackages
             )
         }
 

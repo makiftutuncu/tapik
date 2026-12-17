@@ -11,6 +11,25 @@ import kotlin.io.path.isDirectory
 /** Writes host-neutral generation results to a build-tool-owned directory. */
 object ArtifactWriter {
     /**
+     * Returns the sharing keys of artifacts that executions other than [owner] have written beneath [outputDirectory].
+     *
+     * Hosts derive the generated packages claimed by earlier executions from these keys.
+     *
+     * @param outputDirectory root directory owned by the host adapter.
+     * @param owner stable identity of the host execution asking for the claims of others.
+     * @return nonblank sharing keys claimed by other executions, in no particular order.
+     * @throws IllegalArgumentException when [owner] is blank.
+     */
+    @Synchronized
+    fun sharingKeysClaimedByOthers(
+        outputDirectory: Path,
+        owner: String
+    ): Set<String> {
+        require(owner.isNotBlank()) { "Generated artifact owner must not be blank" }
+        return ArtifactOwnership(outputDirectory.toAbsolutePath().normalize()).sharingKeysClaimedByOthers(owner)
+    }
+
+    /**
      * Writes every artifact in [result] beneath [outputDirectory].
      *
      * Existing files at paths owned by [owner] are replaced. Paths previously written by [owner] but absent from

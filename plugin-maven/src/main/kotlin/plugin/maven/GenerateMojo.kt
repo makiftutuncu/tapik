@@ -82,6 +82,7 @@ class GenerateMojo : AbstractMojo() {
                     projectTapikVersions = project.tapikDependencyVersions(),
                     mode = mode
                 )
+            generation.warnings.forEach { warning -> log.warn(warning) }
             if (mode.compileGeneratedSources) {
                 val classesDirectory = Path.of(project.build.outputDirectory)
                 val buildDirectory = Path.of(project.build.directory)

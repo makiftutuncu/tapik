@@ -7,6 +7,12 @@ selected for one execution, a host-neutral configuration tree, and returns gener
 Host adapters select lifecycle phases or tasks, translate their configuration syntax, declare inputs and outputs,
 and materialize the returned artifacts.
 
+A target also receives the generated packages already claimed by earlier executions writing to the same output, as a
+map from generated package to the binary name of the API that owns it. Hosts derive the map from the endpoint-types
+sharing keys of those executions; it is empty when no earlier execution exists. A target may return warnings with its
+artifacts. Hosts log every warning through the build tool's warning log in the order returned; warnings never fail a
+build. [Spring integrations](spring.md#stable-generated-identity) define how built-in targets use claimed packages.
+
 Every target has a unique non-blank ID. Selecting an unknown target, registering duplicate target IDs, supplying no
 APIs, or supplying APIs with duplicate IDs fails before target execution. Target-specific configuration is parsed and
 validated by the target so every host observes the same behavior.

@@ -1,5 +1,8 @@
 package dev.akif.tapik.plugin.gradle
 
+import dev.akif.tapik.common.plugin.GeneratedArtifact
+import dev.akif.tapik.common.plugin.GenerationResult
+import dev.akif.tapik.common.plugin.claimedApiPackages
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.ListProperty
@@ -29,14 +32,15 @@ internal abstract class GradleGenerationWorkAction : WorkAction<GradleGeneration
                 throw executions.first().failure(failure)
             }
         session.use {
-            executions.forEach { execution ->
+            generateInDeclarationOrder(executions) { execution, claimedPackages ->
                 try {
                     val result =
                         session.generate(
                             targetId = execution.targetId,
                             configuration = execution.configuration,
                             includeApis = execution.includeApis,
-                            excludeApis = execution.excludeApis
+                            excludeApis = execution.excludeApis,
+                            claimedPackages = claimedPackages
                         )
                     val resultFile =
                         parameters.resultDirectory
@@ -45,9 +49,30 @@ internal abstract class GradleGenerationWorkAction : WorkAction<GradleGeneration
                             .asFile
                             .toPath()
                     GradleGenerationResultCodec.write(resultFile, result)
+                    result
                 } catch (failure: Exception) {
                     throw execution.failure(failure)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Generates [executions] in declaration order, passing each one the generated packages claimed by earlier executions.
+ *
+ * All executions of one task write to the same output root, so a later execution separates an API whose package an
+ * earlier execution already claimed for a different API. The earliest claim of a package wins.
+ */
+internal fun <Execution> generateInDeclarationOrder(
+    executions: List<Execution>,
+    generate: (Execution, Map<String, String>) -> GenerationResult
+): List<GenerationResult> {
+    val claimedPackages = linkedMapOf<String, String>()
+    return executions.map { execution ->
+        generate(execution, LinkedHashMap(claimedPackages)).also { result ->
+            claimedApiPackages(result.artifacts.map(GeneratedArtifact::sharingKey)).forEach { (packageName, api) ->
+                claimedPackages.putIfAbsent(packageName, api)
             }
         }
     }

@@ -125,12 +125,13 @@ tapik owns the generated `Server` interface, internal controller, registration d
 application owns handler behavior, Spring bean annotations, dependencies, persistence, transactions, authorization,
 and other application policy.
 
-RestClient and WebMVC generation for the same APIs use the same package prefix and output directory. Their shared
+RestClient and WebMVC generation for the same APIs use the same `packageName` and output directory. Their shared
 endpoint types then have one physical source and one identity, allowing a handler to delegate to a generated client and
 return its response directly.
 
-The defaults are package prefix `dev.akif.tapik.generated`, suffix `Server`, and suffix `GeneratedController`; all three
-are configurable. Each API gets its own namespace under the prefix, relative to the prefix's parent package. See
+By default, each API generates into its own package followed by its lowercased type name, so
+`com.example.api.Books` produces `com.example.api.books.BooksServer`. Set `packageName` to choose a different base
+package. The suffixes default to `Server` and `GeneratedController`; both are configurable. See
 xref:reference/generation-options.adoc#_spring_webmvc[Spring WebMVC target options]. Use the compiled API layout
 when the current application's handlers need to implement generated interfaces; same-module generation happens after
 its ordinary source compilation.

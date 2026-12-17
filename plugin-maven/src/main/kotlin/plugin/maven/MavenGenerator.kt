@@ -6,6 +6,7 @@ import dev.akif.tapik.common.plugin.ArtifactWriter
 import dev.akif.tapik.common.plugin.GenerationEngine
 import dev.akif.tapik.common.plugin.ScalarConfigurationValue
 import dev.akif.tapik.common.plugin.TargetConfiguration
+import dev.akif.tapik.common.plugin.claimedApiPackages
 import java.nio.file.Path
 
 internal class MavenGenerator {
@@ -39,7 +40,9 @@ internal class MavenGenerator {
                     targetId = targetId,
                     apis = apis,
                     configuration = configuration,
-                    selection = ApiSelection(includes = includeApis, excludes = excludeApis)
+                    selection = ApiSelection(includes = includeApis, excludes = excludeApis),
+                    claimedPackages =
+                        claimedApiPackages(ArtifactWriter.sharingKeysClaimedByOthers(outputDirectory, executionId))
                 )
             val written = ArtifactWriter.write(result, outputDirectory, owner = executionId)
             MavenGeneration(
@@ -53,7 +56,8 @@ internal class MavenGenerator {
                 resourcePaths =
                     result.artifacts
                         .filter { artifact -> artifact.kind == ArtifactKind.RESOURCE }
-                        .map { artifact -> artifact.relativePath }
+                        .map { artifact -> artifact.relativePath },
+                warnings = result.warnings
             )
         }
     }
@@ -62,7 +66,8 @@ internal class MavenGenerator {
 internal data class MavenGeneration(
     val written: List<Path>,
     val sourcePaths: List<Path>,
-    val resourcePaths: List<String>
+    val resourcePaths: List<String>,
+    val warnings: List<String> = emptyList()
 ) {
     val containsSources: Boolean
         get() = sourcePaths.isNotEmpty()

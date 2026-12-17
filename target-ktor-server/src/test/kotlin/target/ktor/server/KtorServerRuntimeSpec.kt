@@ -159,11 +159,11 @@ private val BOOKS_HANDLER: String =
 
     package ktor.fixture
 
-    import dev.akif.tapik.generated.test.fixtures.library.Books.BooksServer
-    import dev.akif.tapik.generated.test.fixtures.library.Books.CreateResponse
-    import dev.akif.tapik.generated.test.fixtures.library.Books.GetResponse
-    import dev.akif.tapik.generated.test.fixtures.library.Books.ListResponse
-    import dev.akif.tapik.generated.test.fixtures.library.Books.booksRoutes
+    import dev.akif.tapik.test.fixtures.library.books.BooksServer
+    import dev.akif.tapik.test.fixtures.library.books.CreateResponse
+    import dev.akif.tapik.test.fixtures.library.books.GetResponse
+    import dev.akif.tapik.test.fixtures.library.books.ListResponse
+    import dev.akif.tapik.test.fixtures.library.books.booksRoutes
     import dev.akif.tapik.test.fixtures.library.AuthorId
     import dev.akif.tapik.test.fixtures.library.Book
     import dev.akif.tapik.test.fixtures.library.BookId

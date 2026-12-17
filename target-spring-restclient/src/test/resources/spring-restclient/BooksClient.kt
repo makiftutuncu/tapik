@@ -1,4 +1,4 @@
-package dev.akif.tapik.generated.test.fixtures.library.Books
+package dev.akif.tapik.generated.books
 
 import dev.akif.tapik.target.spring.restclient.RestClientRequestBody
 import dev.akif.tapik.target.spring.restclient.RestClientTransport

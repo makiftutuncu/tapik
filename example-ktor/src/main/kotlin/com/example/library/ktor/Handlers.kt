@@ -6,13 +6,13 @@ import com.example.library.contract.Book
 import com.example.library.contract.Books
 import com.example.library.contract.Catalog
 import com.example.library.contract.CreateAuthor
-import com.example.library.generated.contract.Authors.AuthorsServer
-import com.example.library.generated.contract.Authors.CreateResponse
-import com.example.library.generated.contract.Books.BooksServer
-import com.example.library.generated.contract.Catalog.CatalogServer
-import com.example.library.generated.contract.Authors.ListResponse as AuthorsListResponse
-import com.example.library.generated.contract.Books.ListResponse as BooksListResponse
-import com.example.library.generated.contract.Catalog.ListResponse as CatalogListResponse
+import com.example.library.generated.authors.AuthorsServer
+import com.example.library.generated.authors.CreateResponse
+import com.example.library.generated.books.BooksServer
+import com.example.library.generated.catalog.CatalogServer
+import com.example.library.generated.authors.ListResponse as AuthorsListResponse
+import com.example.library.generated.books.ListResponse as BooksListResponse
+import com.example.library.generated.catalog.ListResponse as CatalogListResponse
 
 // tag::authors-handler[]
 

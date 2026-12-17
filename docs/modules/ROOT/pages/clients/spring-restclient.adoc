@@ -86,9 +86,10 @@ application owns how the client is exposed, the `RestClient.Builder`, base URL, 
 observability, and Spring bean lifecycle. Regeneration may replace generated source; place application behavior in the
 user-owned component.
 
-The default generated package prefix is `dev.akif.tapik.generated`, and the default type suffix is `Client`. Each API
-gets its own namespace under that prefix based on its class name relative to the prefix's parent package. The example
-configures only `packageName`. See
+Each API generates into a base package followed by its lowercased type name. The base is the API's own package by
+default, or `packageName` when set: the example sets `com.example.library.generated`, so
+`com.example.library.contract.Books` produces `com.example.library.generated.books.BooksClient`. The default type
+suffix is `Client`. See
 xref:reference/generation-options.adoc#_spring_restclient[Spring RestClient target options] for naming configuration.
 
 Same-module generation at `process-classes` can package generated clients for downstream consumers, but source in that

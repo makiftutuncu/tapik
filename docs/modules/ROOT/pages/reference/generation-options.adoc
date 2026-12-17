@@ -58,8 +58,9 @@ include::example$application/pom.xml[tag=restclient-execution]
 |Option |Default |Meaning
 
 |`packageName`
-|`dev.akif.tapik.generated`
-|Valid Kotlin package prefix for per-API client namespaces.
+|The API's own package
+|Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  `com.example.generated.books`.
 
 |`clientSuffix`
 |`Client`
@@ -86,8 +87,9 @@ include::example$application/pom.xml[tag=webmvc-execution]
 |Option |Default |Meaning
 
 |`packageName`
-|`dev.akif.tapik.generated`
-|Valid Kotlin package prefix for per-API type namespaces.
+|The API's own package
+|Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  `com.example.generated.books`.
 
 |`serverSuffix`
 |`Server`
@@ -122,8 +124,9 @@ include::example$ktor/pom.xml[tag=ktor-execution]
 |Option |Default |Meaning
 
 |`packageName`
-|`dev.akif.tapik.generated`
-|Valid Kotlin package prefix for per-API type namespaces.
+|The API's own package
+|Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  `com.example.generated.books`.
 
 |`serverSuffix`
 |`Server`
@@ -135,7 +138,7 @@ include::example$ktor/pom.xml[tag=ktor-execution]
   function, such as `booksRoutes`.
 |===
 
-The Ktor target follows the same namespace rules as the Spring targets below and claims the same shareable
+The Ktor target follows the same package rules as the Spring targets below and claims the same shareable
 `BooksEndpoints.kt` path, so it can share an output directory and `packageName` with Spring RestClient. Use a different
 `serverSuffix` or `packageName` when it generates next to Spring WebMVC for the same API.
 
@@ -155,45 +158,84 @@ include::example$ktor/pom.xml[tag=ktor-client-execution]
 |Option |Default |Meaning
 
 |`packageName`
-|`dev.akif.tapik.generated`
-|Valid Kotlin package prefix for per-API type namespaces.
+|The API's own package
+|Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  `com.example.generated.books`.
 
 |`clientSuffix`
 |`Client`
 |Valid Kotlin identifier appended to the API type name for the client interface, such as `BooksClient`.
 |===
 
-The Ktor client target follows the same namespace rules and claims the same shareable `BooksEndpoints.kt` path, so it
+The Ktor client target follows the same package rules and claims the same shareable `BooksEndpoints.kt` path, so it
 can share an output directory and `packageName` with the Ktor server and Spring targets. Use a different
 `clientSuffix` or `packageName` when it generates next to Spring RestClient for the same API.
 
 == Naming and collisions
 
-Spring targets keep readable simple names such as `BooksClient` and `BooksServer`. Each API gets its own namespace
-under `packageName`, derived from its JVM class name relative to the configured package's parent, not `Api.apiId`.
-For API `com.example.library.contract.Authors` and `packageName` set to `com.example.library.generated`, import
-`com.example.library.generated.contract.Authors.AuthorsServer`: the shared `com.example.library` root appears only once.
-Endpoint response types and multi-representation request-body types are top-level declarations in that namespace and
-have the same fully qualified names regardless of which Spring targets are selected.
+Generated types keep readable simple names such as `BooksClient` and `BooksServer`. Each API gets its own package:
+a base package followed by the API's type name in lowercase. The type name, not `Api.apiId`, decides the package.
 
-The source root is fixed by the configuration, never inferred from selected APIs. APIs outside that root retain their
-full class identity beneath a reserved `_external` namespace, so external `contract.Authors` cannot collide with local
-`com.example.library.contract.Authors`. A literal underscore in an API name is escaped, making that marker unambiguous.
-A one-segment `packageName` such as `generated` has no parent root and retains the full API identity below it.
+* Without `packageName`, the base is the API's own package.
+* With `packageName`, the base is exactly that value.
 
-This policy is independent of API selection, declaration order, and whether generation runs in the API module or a
-consuming module. Two API artifacts with different qualified API classes cannot silently emit the same generated
-identity under the same prefix. Source paths, controller names, and WebMVC descriptor paths all use that namespace.
+For API `com.example.api.Books`:
 
-Dot-separated class-name segments retain ASCII letters and digits. Every other UTF-16 code unit becomes `_` followed
-by four lowercase hexadecimal digits; an invalid resulting Kotlin identifier gets prefix `_k_`. Thus a nested
-`Outer$Books` uses `Outer_0024Books`, while an actual underscore is encoded as `_005f` so it cannot collide with an
-escape. API simple names and configured suffixes must remain valid Kotlin identifiers.
+[cols="2,3", options="header"]
+|===
+|`packageName` |Generated package
+
+|_not set_
+|`com.example.api.books`
+
+|`com.anotherexample`
+|`com.anotherexample.books`
+
+|`com.example.generated`
+|`com.example.generated.books`
+|===
+
+Import `BooksClient`, `BooksServer`, response types such as `ListResponse`, and multi-representation request-body
+types from that package. They have the same fully qualified names regardless of which targets are selected.
+
+The rule is the same whether generation reads APIs from a compiled dependency or from sources in the same module, and
+it doesn't depend on API selection or declaration order. Source paths, controller names, and WebMVC descriptor paths
+all use the generated package.
+
+A nested API such as `com.example.Outer.Books` maps each enclosing type to its own lowercase segment:
+`com.example.outer.books`. A segment that would be a Kotlin keyword, such as `object`, gets a leading underscore
+(`_object`). This also applies to the API's own package when `packageName` isn't set: `com.example.object.Books`
+generates into `com.example._object.books`. API simple names and configured suffixes must be valid Kotlin identifiers.
+
+Different APIs can map to the same package. For example, `com.a.Books` and `com.b.Books` with the same `packageName`
+both map to `<packageName>.books`, and their generated declarations would clash there:
+
+* *In one execution*, both would generate `BooksEndpoints` and, for a client, `BooksClient`. Generation fails before
+  writing anything and names both API classes and the clashing declarations.
+* *In separate executions*, the later execution keeps generating, but moves the clashing API into one extra package
+  segment named after its target: `springrestclient`, `springwebmvc`, `ktorserver`, or `ktorclient`. It logs a
+  warning naming both APIs and both packages.
+
+For example, with `packageName` set to `com.example.generated`, a client execution for `com.a.Books` followed by a
+server execution for `com.b.Books` generates:
+
+* `com.example.generated.books.BooksClient` and `com.example.generated.books.BooksEndpoints` for `com.a.Books`
+* `com.example.generated.books.springwebmvc.BooksServer` and
+  `com.example.generated.books.springwebmvc.BooksEndpoints` for `com.b.Books`
+
+The extra segment only appears when there is a clash. Executions for the same API still share its package and
+`BooksEndpoints`. If the extra package is also taken by a different API, generation fails. Set a different
+`packageName` per execution to choose packages explicitly instead.
+
+Gradle and Maven both process executions in build order, so the earlier execution keeps the plain package. Gradle
+generates all executions together in declaration order. Maven compares against executions writing to the same output
+directory, using the ownership records in that directory, so a package assigned in an earlier build stays assigned
+until a clean build.
 
 Changing an API's qualified class name, `packageName`, or a suffix changes its generated public identity. Treat such
 changes as compatibility changes. The naming policy itself is part of tapik's compatibility policy. WebMVC server and
 controller suffixes must differ; different targets for the same API must also use distinct suffixes when sharing a
-prefix. Repeated API classes in one request are rejected. Local method and nested response-name collisions still use
+package. Repeated API classes in one request are rejected. Local method and nested response-name collisions still use
 deterministic numeric suffixes.
 
 OpenAPI file templates use `Api.apiId`. API filters also use `Api.apiId`. This distinction lets a Kotlin type name

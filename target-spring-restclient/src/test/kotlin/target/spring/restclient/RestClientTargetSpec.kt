@@ -17,9 +17,24 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import org.jetbrains.kotlin.cli.common.ExitCode
+import dev.akif.tapik.test.fixtures.archive.Books as ArchiveBooks
 
 class RestClientTargetSpec :
     FunSpec({
+        test("reject APIs whose declarations clash in one generated package") {
+            shouldThrow<IllegalArgumentException> {
+                RestClientTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books, ArchiveBooks),
+                        configuration = targetConfigurationOf("packageName" to "com.example.generated")
+                    )
+                )
+            }.message shouldBe
+                "Spring RestClient APIs 'dev.akif.tapik.test.fixtures.library.Books' and " +
+                "'dev.akif.tapik.test.fixtures.archive.Books' would both generate BooksEndpoints and BooksClient in " +
+                "package 'com.example.generated.books'; configure a different packageName or rename one API"
+        }
+
         test("generate every shared library API") {
             val result =
                 RestClientTarget.generate(
@@ -31,12 +46,12 @@ class RestClientTargetSpec :
 
             result.artifacts.map { it.relativePath } shouldContainExactly
                 listOf(
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksClient.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsClient.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsClient.kt"
+                    "dev/akif/tapik/generated/books/BooksEndpoints.kt",
+                    "dev/akif/tapik/generated/books/BooksClient.kt",
+                    "dev/akif/tapik/generated/authors/AuthorsEndpoints.kt",
+                    "dev/akif/tapik/generated/authors/AuthorsClient.kt",
+                    "dev/akif/tapik/generated/rentals/RentalsEndpoints.kt",
+                    "dev/akif/tapik/generated/rentals/RentalsClient.kt"
                 )
             result.artifacts.chunked(2).forEach { artifacts ->
                 val compilation = compileKotlin(*artifacts.map { artifact -> artifact.content }.toTypedArray())
@@ -59,7 +74,7 @@ class RestClientTargetSpec :
                 )
 
             result.artifacts.single { artifact -> artifact.relativePath.endsWith("BooksClient.kt") }.run {
-                relativePath shouldBe "dev/akif/tapik/generated/test/fixtures/library/Books/BooksClient.kt"
+                relativePath shouldBe "dev/akif/tapik/generated/books/BooksClient.kt"
                 mediaType shouldBe "text/x-kotlin"
                 kind shouldBe ArtifactKind.SOURCE
                 content shouldBe expected
@@ -68,7 +83,7 @@ class RestClientTargetSpec :
                 .single { artifact ->
                     artifact.relativePath.endsWith("BooksEndpoints.kt")
                 }.sharingKey shouldBe
-                "endpoint-types:dev.akif.tapik.generated.test.fixtures.library.Books:Books"
+                "endpoint-types:dev.akif.tapik.generated.books:dev.akif.tapik.test.fixtures.library.Books"
             result.shouldCompile()
         }
 
@@ -245,10 +260,10 @@ class RestClientTargetSpec :
 
             result.artifacts.map { artifact -> artifact.relativePath } shouldContainExactly
                 listOf(
-                    "dev/akif/tapik/generated/target/spring/restclient/RestClientNamespace1_0024Catalog/CatalogEndpoints.kt",
-                    "dev/akif/tapik/generated/target/spring/restclient/RestClientNamespace1_0024Catalog/CatalogClient.kt",
-                    "dev/akif/tapik/generated/target/spring/restclient/RestClientNamespace2_0024Catalog/CatalogEndpoints.kt",
-                    "dev/akif/tapik/generated/target/spring/restclient/RestClientNamespace2_0024Catalog/CatalogClient.kt"
+                    "dev/akif/tapik/target/spring/restclient/restclientnamespace1/catalog/CatalogEndpoints.kt",
+                    "dev/akif/tapik/target/spring/restclient/restclientnamespace1/catalog/CatalogClient.kt",
+                    "dev/akif/tapik/target/spring/restclient/restclientnamespace2/catalog/CatalogEndpoints.kt",
+                    "dev/akif/tapik/target/spring/restclient/restclientnamespace2/catalog/CatalogClient.kt"
                 )
             result.artifacts
                 .filter { artifact -> artifact.relativePath.endsWith("Client.kt") }

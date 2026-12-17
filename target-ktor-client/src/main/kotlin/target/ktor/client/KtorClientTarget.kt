@@ -10,7 +10,10 @@ import dev.akif.tapik.id
 /**
  * Generates a suspending Ktor client interface and shared endpoint types for each compiled tapik API.
  *
- * The scalar `packageName` option defaults to `dev.akif.tapik.generated` and `clientSuffix` defaults to `Client`.
+ * The optional scalar `packageName` option sets the generated base package; without it, each API's own package is the
+ * base. Generated files go to the base followed by the lowercased API name. When an earlier execution already claimed that
+ * package for a different API, the API is generated into an extra `ktorclient` package segment and the result carries a
+ * warning. `clientSuffix` defaults to `Client`.
  */
 object KtorClientTarget : GenerationTarget {
     override val id: String = "ktor-client"
@@ -25,16 +28,20 @@ object KtorClientTarget : GenerationTarget {
      */
     override fun generate(request: GenerationRequest): GenerationResult {
         val configuration = KtorClientTargetConfiguration.from(request.configuration)
-        val usedPackages = mutableSetOf<String>()
+        val packages =
+            generatedApiPackages(
+                packageName = configuration.packageName,
+                apiBinaryNames = request.apis.map { api -> api.javaClass.name },
+                targetId = id,
+                targetName = "Ktor client",
+                typeSuffix = configuration.clientSuffix,
+                claimedPackages = request.claimedPackages
+            )
         return GenerationResult(
-            request.apis.flatMap { api ->
+            request.apis.zip(packages.packages).flatMap { (api, packageName) ->
                 val apiTypeName = api.javaClass.simpleName
                 require(apiTypeName.isKotlinIdentifier()) {
                     "Ktor client generation requires a valid API type name, but was '$apiTypeName'"
-                }
-                val packageName = generatedApiPackage(configuration.packageName, api.javaClass.name)
-                require(usedPackages.add(packageName)) {
-                    "Ktor client request repeats API class '${api.javaClass.name}'"
                 }
                 val clientName = apiTypeName + configuration.clientSuffix
                 val compiled = CompiledApiReader.read(api)
@@ -58,7 +65,8 @@ object KtorClientTarget : GenerationTarget {
                         content = KtorClientGenerator(packageName, clientName).generate(compiled)
                     )
                 )
-            }
+            },
+            packages.warnings
         )
     }
 }
@@ -88,7 +96,7 @@ private fun validateKtorRequest(endpoint: CompiledEndpoint) {
 }
 
 private data class KtorClientTargetConfiguration(
-    val packageName: String,
+    val packageName: String?,
     val clientSuffix: String
 ) {
     companion object {
@@ -97,8 +105,8 @@ private data class KtorClientTargetConfiguration(
             require(unknown.isEmpty()) {
                 "Unknown Ktor client target configuration: ${unknown.sorted().joinToString()}"
             }
-            val packageName = configuration.scalar("packageName") ?: DEFAULT_PACKAGE
-            require(packageName.split('.').all(String::isKotlinIdentifier)) {
+            val packageName = configuration.scalar("packageName")
+            require(packageName == null || packageName.split('.').all(String::isKotlinIdentifier)) {
                 "Ktor client target 'packageName' must be a valid Kotlin package, but was '$packageName'"
             }
             val clientSuffix = configuration.scalar("clientSuffix") ?: DEFAULT_CLIENT_SUFFIX
@@ -120,5 +128,4 @@ private fun TargetConfiguration.scalar(name: String): String? =
 private const val TARGET_NAME: String = "Ktor client"
 private val KTOR_MANAGED_REQUEST_HEADERS: List<String> = listOf("Content-Length", "Transfer-Encoding", "Upgrade")
 private val SUPPORTED_CONFIGURATION: Set<String> = setOf("packageName", "clientSuffix")
-private const val DEFAULT_PACKAGE: String = "dev.akif.tapik.generated"
 private const val DEFAULT_CLIENT_SUFFIX: String = "Client"

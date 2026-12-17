@@ -65,6 +65,13 @@ internal class ArtifactOwnership(
         return claimed
     }
 
+    fun sharingKeysClaimedByOthers(owner: String): Set<String> =
+        read()
+            .filterKeys { candidate -> candidate != owner }
+            .values
+            .flatten()
+            .mapNotNullTo(linkedSetOf(), OwnershipClaim::sharingKey)
+
     fun pathsNotClaimedByOthers(
         owner: String,
         paths: Set<String>
