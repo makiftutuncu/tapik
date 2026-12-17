@@ -6,7 +6,10 @@ import dev.akif.tapik.common.plugin.*
  * Generates a suspending handler interface, a Ktor route-installation function, and shared endpoint types for each
  * compiled tapik API.
  *
- * The scalar `packageName` option defaults to `dev.akif.tapik.generated`, `serverSuffix` defaults to `Server`, and
+ * The optional scalar `packageName` option sets the generated base package; without it, each API's own package is the
+ * base. Generated files go to the base followed by the lowercased API name. When an earlier execution already claimed that
+ * package for a different API, the API is generated into an extra `ktorserver` package segment and the result carries a
+ * warning. `serverSuffix` defaults to `Server`, and
  * `routesSuffix` defaults to `Routes`.
  */
 object KtorServerTarget : GenerationTarget {
@@ -14,16 +17,20 @@ object KtorServerTarget : GenerationTarget {
 
     override fun generate(request: GenerationRequest): GenerationResult {
         val configuration = KtorServerTargetConfiguration.from(request.configuration)
-        val usedPackages = mutableSetOf<String>()
+        val packages =
+            generatedApiPackages(
+                packageName = configuration.packageName,
+                apiBinaryNames = request.apis.map { api -> api.javaClass.name },
+                targetId = id,
+                targetName = "Ktor server",
+                typeSuffix = configuration.serverSuffix,
+                claimedPackages = request.claimedPackages
+            )
         return GenerationResult(
-            request.apis.flatMap { api ->
+            request.apis.zip(packages.packages).flatMap { (api, packageName) ->
                 val apiTypeName = api.javaClass.simpleName
                 require(apiTypeName.isKotlinIdentifier()) {
                     "Ktor server generation requires a valid API type name, but was '$apiTypeName'"
-                }
-                val packageName = generatedApiPackage(configuration.packageName, api.javaClass.name)
-                require(usedPackages.add(packageName)) {
-                    "Ktor server request repeats API class '${api.javaClass.name}'"
                 }
                 val serverName = apiTypeName + configuration.serverSuffix
                 val routesName = apiTypeName.replaceFirstChar(Char::lowercaseChar) + configuration.routesSuffix
@@ -52,13 +59,14 @@ object KtorServerTarget : GenerationTarget {
                         content = KtorServerGenerator(packageName, serverName, routesName).generate(compiled)
                     )
                 )
-            }
+            },
+            packages.warnings
         )
     }
 }
 
 private data class KtorServerTargetConfiguration(
-    val packageName: String,
+    val packageName: String?,
     val serverSuffix: String,
     val routesSuffix: String
 ) {
@@ -68,8 +76,8 @@ private data class KtorServerTargetConfiguration(
             require(unknown.isEmpty()) {
                 "Unknown Ktor server target configuration: ${unknown.sorted().joinToString()}"
             }
-            val packageName = configuration.scalar("packageName") ?: DEFAULT_PACKAGE
-            require(packageName.split('.').all(String::isKotlinIdentifier)) {
+            val packageName = configuration.scalar("packageName")
+            require(packageName == null || packageName.split('.').all(String::isKotlinIdentifier)) {
                 "Ktor server target 'packageName' must be a valid Kotlin package, but was '$packageName'"
             }
             val serverSuffix = configuration.identifier("serverSuffix") ?: DEFAULT_SERVER_SUFFIX
@@ -94,6 +102,5 @@ private fun TargetConfiguration.scalar(name: String): String? =
     }
 
 private val SUPPORTED_CONFIGURATION: Set<String> = setOf("packageName", "serverSuffix", "routesSuffix")
-private const val DEFAULT_PACKAGE: String = "dev.akif.tapik.generated"
 private const val DEFAULT_SERVER_SUFFIX: String = "Server"
 private const val DEFAULT_ROUTES_SUFFIX: String = "Routes"

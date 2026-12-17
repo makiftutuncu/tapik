@@ -86,18 +86,18 @@ class MavenGeneratorSpec :
             generation.containsSources shouldBe true
             generation.sourcePaths.map(output::relativize).map { path -> path.toString() } shouldContainExactly
                 listOf(
-                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsServer.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsServer.kt"
+                    "dev/akif/tapik/generated/authors/AuthorsEndpoints.kt",
+                    "dev/akif/tapik/generated/authors/AuthorsServer.kt",
+                    "dev/akif/tapik/generated/books/BooksEndpoints.kt",
+                    "dev/akif/tapik/generated/books/BooksServer.kt",
+                    "dev/akif/tapik/generated/rentals/RentalsEndpoints.kt",
+                    "dev/akif/tapik/generated/rentals/RentalsServer.kt"
                 )
             generation.resourcePaths shouldContainExactly
                 listOf(
-                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Authors.AuthorsGeneratedController.properties",
-                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController.properties",
-                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Rentals.RentalsGeneratedController.properties"
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.authors.AuthorsGeneratedController.properties",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.books.BooksGeneratedController.properties",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.rentals.RentalsGeneratedController.properties"
                 )
         }
 

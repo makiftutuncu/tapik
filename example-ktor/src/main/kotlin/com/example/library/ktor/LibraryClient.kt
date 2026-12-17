@@ -1,7 +1,7 @@
 package com.example.library.ktor
 
 import com.example.library.contract.Authors
-import com.example.library.generated.contract.Authors.AuthorsClient
+import com.example.library.generated.authors.AuthorsClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.defaultRequest

@@ -35,10 +35,10 @@ class SameProjectSourceWiringSpec :
             result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
             result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
             project.copiedMainOutputEntries().apply {
-                shouldContain("com/example/generated/api/Books/BooksClient.class")
+                shouldContain("com/example/api/books/BooksClient.class")
                 shouldContain(
                     "META-INF/tapik/spring/webmvc/" +
-                        "com.example.generated.api.Books.BooksGeneratedController.properties"
+                        "com.example.api.books.BooksGeneratedController.properties"
                 )
             }
 
@@ -48,12 +48,12 @@ class SameProjectSourceWiringSpec :
             changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
             changed.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
             project.copiedMainOutputEntries().apply {
-                shouldNotContain("com/example/generated/api/Books/BooksClient.class")
+                shouldNotContain("com/example/api/books/BooksClient.class")
                 shouldNotContain(
                     "META-INF/tapik/spring/webmvc/" +
-                        "com.example.generated.api.Books.BooksGeneratedController.properties"
+                        "com.example.api.books.BooksGeneratedController.properties"
                 )
-                shouldContain("com/example/generated/api/Catalog/CatalogClient.class")
+                shouldContain("com/example/api/catalog/CatalogClient.class")
             }
         }
 
@@ -65,10 +65,10 @@ class SameProjectSourceWiringSpec :
             result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
             result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
             project.packagedMainOutputEntries().apply {
-                shouldContain("com/example/generated/api/Books/BooksServer.class")
+                shouldContain("com/example/api/books/BooksServer.class")
                 shouldContain(
                     "META-INF/tapik/spring/webmvc/" +
-                        "com.example.generated.api.Books.BooksGeneratedController.properties"
+                        "com.example.api.books.BooksGeneratedController.properties"
                 )
             }
 
@@ -78,7 +78,7 @@ class SameProjectSourceWiringSpec :
             changed.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
             changed.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
             project.packagedMainOutputEntries().apply {
-                none { entry -> entry.startsWith("com/example/generated/") && entry.endsWith(".class") } shouldBe true
+                none(String::isGeneratedApiClass) shouldBe true
                 none { entry -> entry.startsWith("META-INF/tapik/spring/webmvc/") } shouldBe true
                 shouldContain("com/example/application/RuntimeProbe.class")
             }
@@ -100,13 +100,13 @@ class SameProjectSourceWiringSpec :
             project.generatedSources().count { source -> source.endsWith("/BooksEndpoints.kt") } shouldBe 1
 
             project.jarEntries().apply {
-                shouldContain("com/example/generated/api/Books/BooksClient.class")
-                shouldContain("com/example/generated/api/Books/BooksServer.class")
-                shouldContain("com/example/generated/api/Books/BooksGeneratedController.class")
-                shouldContain("com/example/generated/api/Books/ListResponse.class")
-                shouldContain("com/example/generated/api/Books/ListResponse${'$'}Ok.class")
+                shouldContain("com/example/api/books/BooksClient.class")
+                shouldContain("com/example/api/books/BooksServer.class")
+                shouldContain("com/example/api/books/BooksGeneratedController.class")
+                shouldContain("com/example/api/books/ListResponse.class")
+                shouldContain("com/example/api/books/ListResponse${'$'}Ok.class")
                 shouldContain(
-                    "META-INF/tapik/spring/webmvc/com.example.generated.api.Books.BooksGeneratedController.properties"
+                    "META-INF/tapik/spring/webmvc/com.example.api.books.BooksGeneratedController.properties"
                 )
                 shouldContain("com/example/application/RuntimeProbe.class")
                 shouldNotContain("Books.openapi.json")
@@ -115,6 +115,52 @@ class SameProjectSourceWiringSpec :
                         "META-INF/same-project-sources.kotlin_module",
                         "META-INF/same-project-sources_tapik_generated.kotlin_module"
                     )
+            }
+        }
+
+        test("separate a later execution's API from a package claimed for a different API and warn") {
+            val project = sameProjectSourceFixture()
+            project.write(
+                "src/main/kotlin/com/example/other/Books.kt",
+                """
+                package com.example.other
+
+                import dev.akif.tapik.*
+
+                class Books : Api("OtherBooks") {
+                    val list by get(root / "other")
+                }
+                """.trimIndent()
+            )
+            project.writeBuild(
+                customSpringTargets =
+                    """
+                    springRestClient('client') {
+                        includeApis('Books')
+                        packageName('com.example.generated')
+                    }
+                    springWebMvc('server') {
+                        includeApis('OtherBooks')
+                        packageName('com.example.generated')
+                    }
+                    """.trimIndent()
+            )
+
+            val result = project.run("jar")
+
+            result.output shouldContain
+                "tapik Spring WebMVC: generated package 'com.example.generated.books' is already used by API " +
+                "'com.example.api.Books' in another execution, so API 'com.example.other.Books' is generated into " +
+                "'com.example.generated.books.springwebmvc' instead; configure a different packageName to choose " +
+                "its package explicitly"
+            project.jarEntries().apply {
+                shouldContain("com/example/generated/books/BooksClient.class")
+                shouldContain("com/example/generated/books/springwebmvc/BooksServer.class")
+                shouldContain(
+                    "META-INF/tapik/spring/webmvc/" +
+                        "com.example.generated.books.springwebmvc.BooksGeneratedController.properties"
+                )
+                shouldNotContain("com/example/generated/books/BooksServer.class")
             }
         }
 
@@ -127,14 +173,14 @@ class SameProjectSourceWiringSpec :
 
             project.jarEntries().apply {
                 none { entry ->
-                    entry.startsWith("com/example/generated/api/Books/") && entry.endsWith(".class")
+                    entry.startsWith("com/example/api/books/") && entry.endsWith(".class")
                 } shouldBe
                     true
                 shouldNotContain(
-                    "META-INF/tapik/spring/webmvc/com.example.generated.api.Books.BooksGeneratedController.properties"
+                    "META-INF/tapik/spring/webmvc/com.example.api.books.BooksGeneratedController.properties"
                 )
-                shouldContain("com/example/generated/api/Catalog/CatalogClient.class")
-                shouldContain("com/example/generated/api/Catalog/CatalogServer.class")
+                shouldContain("com/example/api/catalog/CatalogClient.class")
+                shouldContain("com/example/api/catalog/CatalogServer.class")
                 shouldContain("com/example/application/RuntimeProbe.class")
                 filter { entry -> entry.endsWith(".kotlin_module") }.sorted() shouldBe
                     listOf(
@@ -150,7 +196,7 @@ class SameProjectSourceWiringSpec :
             configurationChange.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
             configurationChange.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
             project.jarEntries().apply {
-                none { entry -> entry.startsWith("com/example/generated/") && entry.endsWith(".class") } shouldBe true
+                none(String::isGeneratedApiClass) shouldBe true
                 none { entry -> entry.startsWith("META-INF/tapik/spring/webmvc/") } shouldBe true
                 shouldContain("com/example/application/RuntimeProbe.class")
                 filter { entry -> entry.endsWith(".kotlin_module") } shouldBe
@@ -180,8 +226,8 @@ class SameProjectSourceWiringSpec :
             result.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
             result.task(":compileTapikGeneratedKotlin")?.outcome shouldBe TaskOutcome.SUCCESS
             project.jarEntries().apply {
-                shouldContain("com/example/generated/api/CompileOnly/CompileOnlyClient.class")
-                shouldContain("com/example/generated/api/CompileOnly/CompileOnlyServer.class")
+                shouldContain("com/example/api/compileonly/CompileOnlyClient.class")
+                shouldContain("com/example/api/compileonly/CompileOnlyServer.class")
                 none { entry -> entry == "com/example/compileonly/ExternalModel.class" } shouldBe true
             }
         }
@@ -236,15 +282,15 @@ private fun sameProjectSourceFixture(
             @JvmStatic
             fun main(args: Array<String>) {
                 listOf(
-                    "com.example.generated.api.Books.BooksClient",
-                    "com.example.generated.api.Books.BooksServer",
-                    "com.example.generated.api.Books.BooksGeneratedController",
-                    "com.example.generated.api.Books.ListResponse" + 36.toChar() + "Ok"
+                    "com.example.api.books.BooksClient",
+                    "com.example.api.books.BooksServer",
+                    "com.example.api.books.BooksGeneratedController",
+                    "com.example.api.books.ListResponse" + 36.toChar() + "Ok"
                 ).forEach { typeName -> Class.forName(typeName) }
                 checkNotNull(
                     RuntimeProbe::class.java.classLoader.getResource(
                         "META-INF/tapik/spring/webmvc/" +
-                            "com.example.generated.api.Books.BooksGeneratedController.properties"
+                            "com.example.api.books.BooksGeneratedController.properties"
                     )
                 )
                 println("tapik late runtime OK")
@@ -259,15 +305,18 @@ private class SameProjectSourceFixture(
     private val root: Path,
     private val compileOnlyModelVersion: String?
 ) {
-    fun writeBuild(includeSpringTargets: Boolean = true) {
+    fun writeBuild(
+        includeSpringTargets: Boolean = true,
+        customSpringTargets: String? = null
+    ) {
         val springTargets =
-            if (includeSpringTargets) {
+            if (customSpringTargets != null) {
+                customSpringTargets
+            } else if (includeSpringTargets) {
                 """
                 springRestClient('client') {
-                    packageName('com.example.generated')
                 }
                 springWebMvc('server') {
-                    packageName('com.example.generated')
                 }
                 """.trimIndent()
             } else {
@@ -397,7 +446,7 @@ private class SameProjectSourceFixture(
             """
             package com.example.application
 
-            import com.example.generated.api.Books.BooksClient
+            import com.example.api.books.BooksClient
 
             class GeneratedConsumer(val client: BooksClient)
             """.trimIndent()
@@ -488,3 +537,7 @@ private val sameProjectSourceRepository: Path =
     Path.of(requireNotNull(System.getProperty("tapik.repository")) { "Missing tapik.repository" })
 private val sameProjectSourceVersion: String =
     requireNotNull(System.getProperty("tapik.version")) { "Missing tapik.version" }
+
+/** Generated declarations live in per-API subpackages such as `com/example/api/books/`, beside the API classes. */
+private fun String.isGeneratedApiClass(): Boolean =
+    startsWith("com/example/api/") && removePrefix("com/example/api/").contains('/') && endsWith(".class")

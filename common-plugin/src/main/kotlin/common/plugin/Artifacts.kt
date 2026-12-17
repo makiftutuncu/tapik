@@ -59,16 +59,21 @@ data class GeneratedArtifact(
 private val WINDOWS_ABSOLUTE_PATH: Regex = Regex("^[A-Za-z]:/")
 
 /**
- * Artifacts returned by one target execution.
+ * Artifacts and warnings returned by one target execution.
  *
  * @param artifacts generated files in target return order.
+ * @param warnings diagnostics that hosts log as warnings in return order without failing the build.
  * @throws IllegalArgumentException when two artifacts have the same relative path.
  */
 class GenerationResult(
-    artifacts: List<GeneratedArtifact>
+    artifacts: List<GeneratedArtifact>,
+    warnings: List<String> = emptyList()
 ) {
     /** Unmodifiable snapshot of generated artifacts in the order returned by the target. */
     val artifacts: List<GeneratedArtifact> = artifacts.snapshotList()
+
+    /** Unmodifiable snapshot of warnings in the order returned by the target. */
+    val warnings: List<String> = warnings.snapshotList()
 
     init {
         val paths = artifacts.map(GeneratedArtifact::relativePath)
@@ -78,16 +83,22 @@ class GenerationResult(
     /** Returns [artifacts] for destructuring. */
     operator fun component1(): List<GeneratedArtifact> = artifacts
 
-    /** Returns a copy, snapshotting [artifacts]. */
-    fun copy(artifacts: List<GeneratedArtifact> = this.artifacts): GenerationResult = GenerationResult(artifacts)
+    /** Returns [warnings] for destructuring. */
+    operator fun component2(): List<String> = warnings
+
+    /** Returns a copy, snapshotting [artifacts] and [warnings]. */
+    fun copy(
+        artifacts: List<GeneratedArtifact> = this.artifacts,
+        warnings: List<String> = this.warnings
+    ): GenerationResult = GenerationResult(artifacts, warnings)
 
     /** Compares this value with [other]. */
     override fun equals(other: Any?): Boolean =
-        this === other || other is GenerationResult && artifacts == other.artifacts
+        this === other || other is GenerationResult && artifacts == other.artifacts && warnings == other.warnings
 
     /** Returns a hash code consistent with [equals]. */
-    override fun hashCode(): Int = artifacts.hashCode()
+    override fun hashCode(): Int = 31 * artifacts.hashCode() + warnings.hashCode()
 
     /** Returns a string representation of this value. */
-    override fun toString(): String = "GenerationResult(artifacts=$artifacts)"
+    override fun toString(): String = "GenerationResult(artifacts=$artifacts, warnings=$warnings)"
 }

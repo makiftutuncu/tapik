@@ -1,8 +1,8 @@
 package com.example.library.ktor
 
-import com.example.library.generated.contract.Authors.authorsRoutes
-import com.example.library.generated.contract.Books.booksRoutes
-import com.example.library.generated.contract.Catalog.catalogRoutes
+import com.example.library.generated.authors.authorsRoutes
+import com.example.library.generated.books.booksRoutes
+import com.example.library.generated.catalog.catalogRoutes
 import io.ktor.server.application.Application
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty

@@ -26,6 +26,22 @@ class GenerationEngineSpec :
             result.artifacts.single().relativePath shouldBe "result.txt"
         }
 
+        test("pass packages claimed by earlier executions and return target warnings") {
+            val books = object : Api("Books") {}
+            val target = RecordingTarget(warnings = listOf("moved"))
+            val claimed = mapOf("com.example.generated.books" to "com.a.Books")
+
+            val result =
+                GenerationEngine(listOf(target)).generate(
+                    targetId = "recording",
+                    apis = listOf(books),
+                    claimedPackages = claimed
+                )
+
+            target.request?.claimedPackages shouldBe claimed
+            result.warnings shouldContainExactly listOf("moved")
+        }
+
         test("select APIs before target execution") {
             val authors = object : Api("Authors") {}
             val books = object : Api("Books") {}
@@ -89,7 +105,9 @@ class GenerationEngineSpec :
         }
     })
 
-private class RecordingTarget : GenerationTarget {
+private class RecordingTarget(
+    private val warnings: List<String> = emptyList()
+) : GenerationTarget {
     override val id: String = "recording"
     var request: GenerationRequest? = null
 
@@ -103,7 +121,8 @@ private class RecordingTarget : GenerationTarget {
                     kind = ArtifactKind.RESOURCE,
                     content = "generated"
                 )
-            )
+            ),
+            warnings
         )
     }
 }

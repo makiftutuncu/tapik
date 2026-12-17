@@ -3,9 +3,9 @@ package com.example.library.application
 import com.example.library.contract.Author
 import com.example.library.contract.Authors
 import com.example.library.contract.CreateAuthor
-import com.example.library.generated.contract.Authors.AuthorsServer
-import com.example.library.generated.contract.Authors.CreateResponse
-import com.example.library.generated.contract.Authors.ListResponse
+import com.example.library.generated.authors.AuthorsServer
+import com.example.library.generated.authors.CreateResponse
+import com.example.library.generated.authors.ListResponse
 import org.springframework.stereotype.Component
 
 @Component

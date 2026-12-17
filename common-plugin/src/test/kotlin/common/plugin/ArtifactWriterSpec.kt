@@ -123,6 +123,31 @@ class ArtifactWriterSpec :
             Files.exists(output.resolve("BooksEndpoints.kt")) shouldBe false
         }
 
+        test("report sharing keys claimed by other executions") {
+            val output = Files.createTempDirectory("tapik-artifacts-").apply { toFile().deleteOnExit() }
+
+            fun result(
+                path: String,
+                sharingKey: String?
+            ) = GenerationResult(listOf(GeneratedArtifact(path, "text/x-kotlin", ArtifactKind.SOURCE, "", sharingKey)))
+
+            ArtifactWriter.sharingKeysClaimedByOthers(output, owner = "server") shouldBe emptySet()
+            ArtifactWriter.write(
+                result("a/BooksEndpoints.kt", "endpoint-types:a:com.a.Books"),
+                output,
+                owner = "client"
+            )
+            ArtifactWriter.write(
+                result("b/BooksEndpoints.kt", "endpoint-types:b:com.b.Books"),
+                output,
+                owner = "server"
+            )
+            ArtifactWriter.write(result("Books.openapi.yml", null), output, owner = "openapi")
+
+            ArtifactWriter.sharingKeysClaimedByOthers(output, owner = "server") shouldBe
+                setOf("endpoint-types:a:com.a.Books")
+        }
+
         test("reject different sharing identities for the same path") {
             val output = Files.createTempDirectory("tapik-artifacts-").apply { toFile().deleteOnExit() }
 

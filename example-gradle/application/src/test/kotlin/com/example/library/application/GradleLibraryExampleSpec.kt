@@ -1,9 +1,9 @@
 package com.example.library.application
 
 import com.example.library.contract.Book
-import com.example.library.generated.contract.Books.BooksClient
-import com.example.library.generated.contract.Books.BooksServer
-import com.example.library.generated.contract.Books.ListResponse
+import com.example.library.generated.books.BooksClient
+import com.example.library.generated.books.BooksServer
+import com.example.library.generated.books.ListResponse
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain

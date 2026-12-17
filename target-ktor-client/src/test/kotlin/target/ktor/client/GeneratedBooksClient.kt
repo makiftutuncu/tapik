@@ -58,7 +58,7 @@ private val BOOKS_CLIENT_CALLS: String =
 
     package ktor.client.fixture
 
-    import dev.akif.tapik.generated.test.fixtures.library.Books.BooksClient
+    import dev.akif.tapik.test.fixtures.library.books.BooksClient
     import dev.akif.tapik.test.fixtures.library.AuthorId
     import dev.akif.tapik.test.fixtures.library.BookId
     import dev.akif.tapik.test.fixtures.library.Books

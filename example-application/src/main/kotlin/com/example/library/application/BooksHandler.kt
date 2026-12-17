@@ -2,8 +2,8 @@ package com.example.library.application
 
 import com.example.library.contract.Book
 import com.example.library.contract.Books
-import com.example.library.generated.contract.Books.BooksServer
-import com.example.library.generated.contract.Books.ListResponse
+import com.example.library.generated.books.BooksServer
+import com.example.library.generated.books.ListResponse
 import org.springframework.stereotype.Component
 
 @Component

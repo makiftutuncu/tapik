@@ -5,9 +5,9 @@ import com.example.library.contract.Author
 import com.example.library.contract.Authors
 import com.example.library.contract.Catalog
 import com.example.library.contract.CreateAuthor
-import com.example.library.generated.contract.Authors.AuthorsClient
-import com.example.library.generated.contract.Authors.AuthorsServer
-import com.example.library.generated.contract.Catalog.CatalogServer
+import com.example.library.generated.authors.AuthorsClient
+import com.example.library.generated.authors.AuthorsServer
+import com.example.library.generated.catalog.CatalogServer
 import dev.akif.tapik.ApiRegistry
 import dev.akif.tapik.target.spring.restclient.RestClientTransport
 import dev.akif.tapik.target.spring.webmvc.EnableTapikWebMvc
@@ -43,9 +43,9 @@ import org.yaml.snakeyaml.Yaml
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.ServiceLoader
-import com.example.library.generated.contract.Authors.CreateResponse as AuthorsCreateResponse
-import com.example.library.generated.contract.Authors.ListResponse as AuthorsListResponse
-import com.example.library.generated.contract.Catalog.ListResponse as CatalogListResponse
+import com.example.library.generated.authors.CreateResponse as AuthorsCreateResponse
+import com.example.library.generated.authors.ListResponse as AuthorsListResponse
+import com.example.library.generated.catalog.ListResponse as CatalogListResponse
 import org.springframework.test.web.client.match.MockRestRequestMatchers.content as requestContent
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header as responseHeader
 
@@ -65,19 +65,19 @@ class MavenUsageSpec :
 
             Files.isRegularFile(
                 Path.of(
-                    "target/generated-sources/tapik-spring/com/example/library/generated/contract/Authors/AuthorsClient.kt"
+                    "target/generated-sources/tapik-spring/com/example/library/generated/authors/AuthorsClient.kt"
                 )
             ) shouldBe true
-            Class.forName("com.example.library.generated.contract.Authors.AuthorsClient").isInterface shouldBe true
+            Class.forName("com.example.library.generated.authors.AuthorsClient").isInterface shouldBe true
             Files.isRegularFile(
                 Path.of(
-                    "target/generated-sources/tapik-spring/com/example/library/generated/contract/Authors/AuthorsServer.kt"
+                    "target/generated-sources/tapik-spring/com/example/library/generated/authors/AuthorsServer.kt"
                 )
             ) shouldBe true
-            Class.forName("com.example.library.generated.contract.Authors.AuthorsServer").isInterface shouldBe true
+            Class.forName("com.example.library.generated.authors.AuthorsServer").isInterface shouldBe true
             Files.isRegularFile(
                 Path.of(
-                    "target/generated-sources/tapik-spring/com/example/library/generated/contract/Authors/AuthorsEndpoints.kt"
+                    "target/generated-sources/tapik-spring/com/example/library/generated/authors/AuthorsEndpoints.kt"
                 )
             ) shouldBe true
 

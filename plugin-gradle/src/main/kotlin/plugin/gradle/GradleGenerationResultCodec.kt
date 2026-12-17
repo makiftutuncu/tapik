@@ -27,6 +27,8 @@ internal object GradleGenerationResultCodec {
                 output.writeBoolean(artifact.sharingKey != null)
                 artifact.sharingKey?.let(output::writeString)
             }
+            output.writeInt(result.warnings.size)
+            result.warnings.forEach(output::writeString)
         }
     }
 
@@ -37,7 +39,7 @@ internal object GradleGenerationResultCodec {
             require(version == VERSION) { "Unsupported tapik Gradle generation result version '$version'" }
             val size = input.readInt()
             require(size >= 0) { "Invalid tapik Gradle generation result artifact count '$size'" }
-            GenerationResult(
+            val artifacts =
                 List(size) {
                     GeneratedArtifact(
                         relativePath = input.readString(),
@@ -47,7 +49,9 @@ internal object GradleGenerationResultCodec {
                         sharingKey = if (input.readBoolean()) input.readString() else null
                     )
                 }
-            )
+            val warningCount = input.readInt()
+            require(warningCount >= 0) { "Invalid tapik Gradle generation result warning count '$warningCount'" }
+            GenerationResult(artifacts, List(warningCount) { input.readString() })
         }
 }
 
@@ -69,4 +73,4 @@ private fun DataInputStream.readString(): String {
 }
 
 private const val MAGIC: Int = 0x54415049
-private const val VERSION: Int = 1
+private const val VERSION: Int = 2

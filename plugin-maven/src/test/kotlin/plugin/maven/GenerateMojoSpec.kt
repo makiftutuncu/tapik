@@ -1,7 +1,12 @@
 package dev.akif.tapik.plugin.maven
 
+import dev.akif.tapik.common.plugin.ArtifactKind
+import dev.akif.tapik.common.plugin.ArtifactWriter
+import dev.akif.tapik.common.plugin.GeneratedArtifact
+import dev.akif.tapik.common.plugin.GenerationResult
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.apache.maven.model.Build
@@ -49,6 +54,40 @@ class GenerateMojoSpec :
                 .single() shouldBe fixture.descriptorPath
             Files.exists(fixture.classes) shouldBe false
             Files.exists(fixture.workspace.resolve("target/tapik-generated-classes")) shouldBe false
+        }
+
+        test("separate an API from a package another execution claimed for a different API and warn") {
+            val fixture = GenerateMojoFixture("generate-sources")
+            ArtifactWriter.write(
+                GenerationResult(
+                    listOf(
+                        GeneratedArtifact(
+                            relativePath = "other/AuthorsEndpoints.kt",
+                            mediaType = "text/x-kotlin",
+                            kind = ArtifactKind.SOURCE,
+                            content = "",
+                            sharingKey = "endpoint-types:dev.akif.tapik.test.fixtures.library.authors:com.other.Authors"
+                        )
+                    )
+                ),
+                fixture.output,
+                owner = "other-execution"
+            )
+
+            fixture.mojo.execute()
+
+            Files.exists(
+                fixture.output.resolve("dev/akif/tapik/test/fixtures/library/authors/springwebmvc/AuthorsServer.kt")
+            ) shouldBe true
+            Files.exists(fixture.output.resolve(fixture.sourcePath)) shouldBe false
+            fixture.warnings shouldContainExactly
+                listOf(
+                    "tapik Spring WebMVC: generated package 'dev.akif.tapik.test.fixtures.library.authors' is " +
+                        "already used by API 'com.other.Authors' in another execution, so API " +
+                        "'dev.akif.tapik.test.fixtures.library.Authors' is generated into " +
+                        "'dev.akif.tapik.test.fixtures.library.authors.springwebmvc' instead; configure a different " +
+                        "packageName to choose its package explicitly"
+                )
         }
 
         test("process-classes compiles and synchronizes generated classes and resources") {
@@ -139,11 +178,12 @@ private class GenerateMojoFixture(
     val output = workspace.resolve("target/generated")
     val classes = workspace.resolve("target/classes")
     val messages = mutableListOf<String>()
-    val sourcePath = "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsServer.kt"
+    val warnings = mutableListOf<String>()
+    val sourcePath = "dev/akif/tapik/test/fixtures/library/authors/AuthorsServer.kt"
     val classPath = sourcePath.removeSuffix(".kt") + ".class"
     val descriptorPath =
         "META-INF/tapik/spring/webmvc/" +
-            "dev.akif.tapik.generated.test.fixtures.library.Authors.AuthorsGeneratedController.properties"
+            "dev.akif.tapik.test.fixtures.library.authors.AuthorsGeneratedController.properties"
     val project =
         object : MavenProject() {
             override fun getCompileClasspathElements(): List<String> =
@@ -167,6 +207,10 @@ private class GenerateMojoFixture(
                 object : SystemStreamLog() {
                     override fun info(content: CharSequence) {
                         messages.add(content.toString())
+                    }
+
+                    override fun warn(content: CharSequence) {
+                        warnings.add(content.toString())
                     }
                 }
             inject("project", project)

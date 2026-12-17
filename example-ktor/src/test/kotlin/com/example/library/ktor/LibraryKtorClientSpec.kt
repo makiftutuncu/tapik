@@ -1,7 +1,7 @@
 package com.example.library.ktor
 
 import com.example.library.contract.Author
-import com.example.library.generated.contract.Authors.ListResponse
+import com.example.library.generated.authors.ListResponse
 import dev.akif.tapik.target.ktor.client.UnexpectedResponseException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec

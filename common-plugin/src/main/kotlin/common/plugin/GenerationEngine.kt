@@ -29,7 +29,9 @@ class GenerationEngine(
      * @param apis all APIs selected for this execution.
      * @param configuration host-neutral target configuration.
      * @param selection exact API-ID filters applied before target execution.
-     * @return artifacts returned by the selected target.
+     * @param claimedPackages generated packages claimed by earlier executions writing to the same output, mapped to
+     * the binary name of the API that owns each package.
+     * @return artifacts and warnings returned by the selected target.
      * @throws IllegalArgumentException when the target is unknown, no APIs are supplied, API IDs are duplicated, or
      * the selection references unknown IDs or leaves no APIs.
      */
@@ -37,11 +39,12 @@ class GenerationEngine(
         targetId: String,
         apis: List<Api>,
         configuration: TargetConfiguration = TargetConfiguration(),
-        selection: ApiSelection = ApiSelection()
+        selection: ApiSelection = ApiSelection(),
+        claimedPackages: Map<String, String> = emptyMap()
     ): GenerationResult {
         val target = requireNotNull(targetsById[targetId]) { "Unknown generation target '$targetId'" }
         require(apis.isNotEmpty()) { "Generation requires at least one API" }
         requireUniqueApiIds(apis)
-        return target.generate(GenerationRequest(selection.select(apis), configuration))
+        return target.generate(GenerationRequest(selection.select(apis), configuration, claimedPackages))
     }
 }

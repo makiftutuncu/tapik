@@ -18,9 +18,24 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import org.jetbrains.kotlin.cli.common.ExitCode
 import java.net.URLClassLoader
+import dev.akif.tapik.test.fixtures.archive.Books as ArchiveBooks
 
 class WebMvcTargetSpec :
     FunSpec({
+        test("reject APIs whose declarations clash in one generated package") {
+            shouldThrow<IllegalArgumentException> {
+                WebMvcTarget.generate(
+                    GenerationRequest(
+                        apis = listOf(Books, ArchiveBooks),
+                        configuration = targetConfigurationOf("packageName" to "com.example.generated")
+                    )
+                )
+            }.message shouldBe
+                "Spring WebMVC APIs 'dev.akif.tapik.test.fixtures.library.Books' and " +
+                "'dev.akif.tapik.test.fixtures.archive.Books' would both generate BooksEndpoints and BooksServer in " +
+                "package 'com.example.generated.books'; configure a different packageName or rename one API"
+        }
+
         test("generate every shared library API") {
             val result =
                 WebMvcTarget.generate(
@@ -32,15 +47,15 @@ class WebMvcTargetSpec :
 
             result.artifacts.map { it.relativePath } shouldContainExactly
                 listOf(
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt",
-                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController.properties",
-                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Authors/AuthorsServer.kt",
-                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Authors.AuthorsGeneratedController.properties",
-                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Rentals/RentalsServer.kt",
-                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Rentals.RentalsGeneratedController.properties"
+                    "dev/akif/tapik/generated/books/BooksEndpoints.kt",
+                    "dev/akif/tapik/generated/books/BooksServer.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.books.BooksGeneratedController.properties",
+                    "dev/akif/tapik/generated/authors/AuthorsEndpoints.kt",
+                    "dev/akif/tapik/generated/authors/AuthorsServer.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.authors.AuthorsGeneratedController.properties",
+                    "dev/akif/tapik/generated/rentals/RentalsEndpoints.kt",
+                    "dev/akif/tapik/generated/rentals/RentalsServer.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.rentals.RentalsGeneratedController.properties"
                 )
             result.artifacts.chunked(3).forEach { artifacts ->
                 val compilation =
@@ -62,11 +77,11 @@ class WebMvcTargetSpec :
 
             result.artifacts.map { artifact -> artifact.relativePath to artifact.kind } shouldContainExactly
                 listOf(
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt" to ArtifactKind.SOURCE,
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt" to ArtifactKind.SOURCE,
+                    "dev/akif/tapik/generated/books/BooksEndpoints.kt" to ArtifactKind.SOURCE,
+                    "dev/akif/tapik/generated/books/BooksServer.kt" to ArtifactKind.SOURCE,
                     (
                         "META-INF/tapik/spring/webmvc/" +
-                            "dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController.properties"
+                            "dev.akif.tapik.generated.books.BooksGeneratedController.properties"
                     ) to
                         ArtifactKind.RESOURCE
                 )
@@ -83,8 +98,8 @@ class WebMvcTargetSpec :
             source shouldContain "public fun list("
             source shouldNotContain "public fun listHttp("
             result.artifacts.single { artifact -> artifact.kind == ArtifactKind.RESOURCE }.content shouldBe
-                "handler=dev.akif.tapik.generated.test.fixtures.library.Books.BooksServer\n" +
-                "adapter=dev.akif.tapik.generated.test.fixtures.library.Books.BooksGeneratedController\n"
+                "handler=dev.akif.tapik.generated.books.BooksServer\n" +
+                "adapter=dev.akif.tapik.generated.books.BooksGeneratedController\n"
         }
 
         test("configure generated type suffixes independently") {
@@ -102,9 +117,9 @@ class WebMvcTargetSpec :
 
             result.artifacts.map { artifact -> artifact.relativePath } shouldContainExactly
                 listOf(
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksEndpoints.kt",
-                    "dev/akif/tapik/generated/test/fixtures/library/Books/BooksContract.kt",
-                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.generated.test.fixtures.library.Books.BooksSpringController.properties"
+                    "dev/akif/tapik/test/fixtures/library/books/BooksEndpoints.kt",
+                    "dev/akif/tapik/test/fixtures/library/books/BooksContract.kt",
+                    "META-INF/tapik/spring/webmvc/dev.akif.tapik.test.fixtures.library.books.BooksSpringController.properties"
                 )
             result.generatedSource().run {
                 shouldContain("public interface BooksContract")
@@ -127,7 +142,7 @@ class WebMvcTargetSpec :
                 )
 
             result.artifacts.single { artifact -> artifact.relativePath.endsWith("BooksServer.kt") }.run {
-                relativePath shouldBe "dev/akif/tapik/generated/test/fixtures/library/Books/BooksServer.kt"
+                relativePath shouldBe "dev/akif/tapik/generated/books/BooksServer.kt"
                 mediaType shouldBe "text/x-kotlin"
                 kind shouldBe ArtifactKind.SOURCE
                 content shouldBe expected
@@ -330,10 +345,10 @@ class WebMvcTargetSpec :
             val sources = result.artifacts.filter { artifact -> artifact.kind == ArtifactKind.SOURCE }
             sources.map { artifact -> artifact.relativePath } shouldContainExactly
                 listOf(
-                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace1_0024Catalog/CatalogEndpoints.kt",
-                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace1_0024Catalog/CatalogServer.kt",
-                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace2_0024Catalog/CatalogEndpoints.kt",
-                    "dev/akif/tapik/generated/target/spring/webmvc/WebMvcNamespace2_0024Catalog/CatalogServer.kt"
+                    "dev/akif/tapik/target/spring/webmvc/webmvcnamespace1/catalog/CatalogEndpoints.kt",
+                    "dev/akif/tapik/target/spring/webmvc/webmvcnamespace1/catalog/CatalogServer.kt",
+                    "dev/akif/tapik/target/spring/webmvc/webmvcnamespace2/catalog/CatalogEndpoints.kt",
+                    "dev/akif/tapik/target/spring/webmvc/webmvcnamespace2/catalog/CatalogServer.kt"
                 )
             sources
                 .filter { artifact -> artifact.relativePath.endsWith("Server.kt") }

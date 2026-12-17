@@ -53,7 +53,9 @@ fun endpointTypeNames(compiled: CompiledApi): List<EndpointTypeNames> {
 /**
  * Generates the target-neutral endpoint input/output types for one compiled API.
  *
- * The artifact is explicitly shareable by independent client and server target executions.
+ * The artifact is explicitly shareable by independent client and server target executions for the same API. Its
+ * sharing key contains the API's binary name, so executions for different APIs that map to the same package and path
+ * are rejected as a collision instead of overwriting each other.
  *
  * @param compiled API and exact compiled endpoint types.
  * @param packageName stable generated package for the API.
@@ -83,7 +85,7 @@ fun endpointTypesArtifact(
         mediaType = "text/x-kotlin",
         kind = ArtifactKind.SOURCE,
         content = content,
-        sharingKey = "endpoint-types:$packageName:$apiTypeName"
+        sharingKey = endpointTypesSharingKey(packageName, compiled.value.javaClass.name)
     )
 }
 

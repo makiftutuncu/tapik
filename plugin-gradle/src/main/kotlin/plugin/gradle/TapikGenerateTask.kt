@@ -124,12 +124,12 @@ abstract class TapikGenerateTask
             }
             queue.await()
 
-            val aggregate =
-                aggregateGradleGenerationResults(
-                    configuredExecutions.zip(resultFiles).map { (execution, resultFile) ->
-                        GradleExecutionGeneration(execution.name, GradleGenerationResultCodec.read(resultFile))
-                    }
-                )
+            val generations =
+                configuredExecutions.zip(resultFiles).map { (execution, resultFile) ->
+                    GradleExecutionGeneration(execution.name, GradleGenerationResultCodec.read(resultFile))
+                }
+            generations.forEach { generation -> generation.result.warnings.forEach(logger::warn) }
+            val aggregate = aggregateGradleGenerationResults(generations)
             val written =
                 ArtifactWriter.write(
                     result = aggregate,

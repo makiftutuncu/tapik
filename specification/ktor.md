@@ -55,15 +55,16 @@ declaration names, and sharing key. Selecting `ktor-server` alone, or together w
 produces identical response and request-body types. A Ktor handler may delegate to a generated RestClient client and
 return its result without mapping.
 
-Generated packages follow the stable per-API identity policy in [Spring integrations](spring.md). `packageName` selects
-the package prefix and defaults to `dev.akif.tapik.generated`. `serverSuffix` selects the handler-interface suffix and
-defaults to `Server`. `routesSuffix` selects the route-function suffix and defaults to `Routes`. Both suffixes must be
-valid Kotlin identifiers. Unknown configuration names, non-scalar values, invalid packages or suffixes, an API type
-name that is not a Kotlin identifier, and a request that repeats an API class fail before any artifact is returned.
-A `serverSuffix` that gives the handler interface the same source path or declaration name as a shared endpoint type
-fails with a diagnostic naming `serverSuffix` and the conflicting declaration.
-The source artifact path is the generated package path followed by the handler interface name and `.kt`. The target
-emits no registration resources, because the application installs routes explicitly.
+Generated packages follow the stable per-API identity policy in
+[Spring integrations](spring.md#stable-generated-identity). `packageName` optionally selects the base package; without
+it, the API's own package is the base. `serverSuffix` selects the handler-interface suffix and defaults to `Server`.
+`routesSuffix` selects the route-function suffix and defaults to `Routes`. Both suffixes must be valid Kotlin
+identifiers. Unknown configuration names, non-scalar values, invalid packages or suffixes, an API type name that is not
+a Kotlin identifier, and two APIs that map to the same generated package fail before any artifact is returned. A
+`serverSuffix` that gives the handler interface the same source path or declaration name as a shared endpoint type fails
+with a diagnostic naming `serverSuffix` and the conflicting declaration. The source artifact path is the generated
+package path followed by the handler interface name and `.kt`. The target emits no registration resources, because the
+application installs routes explicitly.
 
 Local declaration names are allocated with the shared deterministic rules. Handler methods and shared endpoint types
 use separate namespaces. Composed APIs keep one property for the root API and follow each endpoint's inclusion path,
@@ -205,13 +206,13 @@ The target emits the same target-neutral `<Api>Endpoints.kt` source and sharing 
 client and a Ktor or WebMVC server generated from the same API exchange identical response types. A Ktor server handler
 may delegate to a generated Ktor client and return its result without mapping.
 
-Generated packages follow the stable per-API identity policy in [Spring integrations](spring.md). `packageName` selects
-the package prefix and defaults to `dev.akif.tapik.generated`. `clientSuffix` selects the interface suffix and defaults
-to `Client`; it must be a valid Kotlin identifier. Generating next to Spring RestClient for the same API under the same
-package therefore requires a different suffix or package. Unknown configuration names, non-scalar values, invalid
-packages or suffixes, an API type name that is not a Kotlin identifier, and a request that repeats an API class fail
-before any artifact is returned. The source artifact path is the generated package path followed by the interface name
-and `.kt`.
+Generated packages follow the stable per-API identity policy in
+[Spring integrations](spring.md#stable-generated-identity). `packageName` optionally selects the base package; without
+it, the API's own package is the base. `clientSuffix` selects the interface suffix and defaults to `Client`; it must be
+a valid Kotlin identifier. Generating next to Spring RestClient for the same API under the same package therefore
+requires a different suffix or package. Unknown configuration names, non-scalar values, invalid packages or suffixes, an
+API type name that is not a Kotlin identifier, and two APIs that map to the same generated package fail before any
+artifact is returned. The source artifact path is the generated package path followed by the interface name and `.kt`.
 
 ### Request encoding
 

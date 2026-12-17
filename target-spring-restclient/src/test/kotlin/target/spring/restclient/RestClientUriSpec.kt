@@ -80,7 +80,7 @@ class RestClientUriSpec :
             ).use { loader ->
                 val type =
                     loader.loadClass(
-                        "dev.akif.tapik.generated.target.spring.restclient.EncodedPaths.EncodedPathsImplementation"
+                        "dev.akif.tapik.target.spring.restclient.encodedpaths.EncodedPathsImplementation"
                     )
                 val client =
                     type

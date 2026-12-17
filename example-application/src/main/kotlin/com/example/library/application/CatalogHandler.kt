@@ -1,8 +1,8 @@
 package com.example.library.application
 
 import com.example.library.contract.Catalog
-import com.example.library.generated.contract.Catalog.CatalogServer
-import com.example.library.generated.contract.Catalog.ListResponse
+import com.example.library.generated.catalog.CatalogServer
+import com.example.library.generated.catalog.ListResponse
 import org.springframework.stereotype.Component
 
 @Component
