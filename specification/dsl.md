@@ -384,7 +384,9 @@ deriving a schema that contains a value class; derivation fails otherwise.
 Derivation inspects the type adapter Gson selects for every value. It rejects, at format construction, with
 `SchemaDerivationException` identifying the type or property and suggesting an explicit schema or a registry entry:
 custom type adapters, serializers, and deserializers registered for a type, including overrides of scalar, enum, and
-collection types; `@JsonAdapter`; a `LongSerializationPolicy` that writes numbers as strings; complex map-key
+collection types; `@JsonAdapter`; `@SerializedName` alternate names, which Gson accepts when decoding but a schema
+cannot describe; fields that Gson's exclusion rules exclude in only one direction, which would need different read and
+write schemas; a `LongSerializationPolicy` that writes numbers as strings; complex map-key
 serialization of non-scalar keys; sealed, abstract, and interface types; Java time types, which Gson cannot serialize
 without a custom adapter; and Kotlin properties without a backing field that Gson would serialize. Built-in Java time
 schemas are therefore available to Gson only through the registry or an explicit schema.

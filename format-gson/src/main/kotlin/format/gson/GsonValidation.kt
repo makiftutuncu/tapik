@@ -1,6 +1,7 @@
 package dev.akif.tapik.format.gson
 
 import com.google.gson.JsonElement
+import com.google.gson.JsonNull
 import com.google.gson.JsonParser
 import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
@@ -65,7 +66,7 @@ internal class GsonValidation(
                     val propertyPath = "$path.${property.name}"
                     if (member == null) {
                         require(!property.required) { "$propertyPath is required" }
-                        members.add(property.name, com.google.gson.JsonNull.INSTANCE)
+                        members.add(property.name, JsonNull.INSTANCE)
                     } else {
                         check(member, property.shape, propertyPath)
                     }

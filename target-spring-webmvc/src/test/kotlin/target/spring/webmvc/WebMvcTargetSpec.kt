@@ -300,6 +300,10 @@ class WebMvcTargetSpec :
             }
         }
 
+        test("compile request parameters named like the controller's handler and response") {
+            WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcReservedParameterNames))).shouldCompile()
+        }
+
         test("disambiguate handlers mappings responses and endpoint property names") {
             val result = WebMvcTarget.generate(GenerationRequest(apis = listOf(WebMvcNamingCollisions)))
             val source = result.generatedSource()
@@ -538,6 +542,12 @@ public object ConnectEndpoints : Api() {
 
 public object QueryEndpoints : Api() {
     public val inspect by query(root / "inspect")
+}
+
+public object WebMvcReservedParameterNames : Api() {
+    public val search by
+        get(root / "search" + query.string("handler") + query.string("response"))
+            .output(Status.Ok with noBody)
 }
 
 public object WebMvcNamingCollisions : Api() {

@@ -44,6 +44,7 @@ Derivation fails with `SchemaDerivationException` for shapes it cannot describe 
 
 * custom type adapters, serializers, or deserializers, including overrides of scalar, enum, and collection types;
 * `@JsonAdapter` on classes or fields, and `LongSerializationPolicy.STRING`;
+* `@SerializedName` alternate names, and fields that exclusion rules such as `@Expose` exclude in only one direction;
 * map keys that are not strings, enums, or primitives;
 * sealed, abstract, and interface types;
 * `java.time` types, which have no built-in Gson adapter;

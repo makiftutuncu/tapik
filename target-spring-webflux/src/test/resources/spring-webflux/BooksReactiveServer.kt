@@ -65,7 +65,7 @@ internal class BooksGeneratedController(
         val page = pageRaw?.let { raw -> decodeRequest(booksApi.list.uri.queries._1.format, raw, "Books.list query page") } ?: booksApi.list.uri.queries._1.presence.value
         val authorId = authorIdRaw?.let { raw -> decodeRequest(booksApi.list.uri.queries._2.format, raw, "Books.list query authorId") }
         val xRequestId = decodeRequest(booksApi.list.headers._1.format, xRequestIdRaw, "Books.list header X-Request-Id")
-        return handler.list(
+        return this.handler.list(
             xRequestId = xRequestId,
             page = page,
             authorId = authorId
@@ -92,7 +92,7 @@ internal class BooksGeneratedController(
     ): Mono<ResponseEntity<ByteArray>> {
         val bookId = decodeRequest(booksApi.get.uri.paths._1.format, bookIdRaw, "Books.get path bookId")
         val xRequestId = decodeRequest(booksApi.get.headers._1.format, xRequestIdRaw, "Books.get header X-Request-Id")
-        return handler.get(
+        return this.handler.get(
             bookId = bookId,
             xRequestId = xRequestId
         ).map { response ->
@@ -128,7 +128,7 @@ internal class BooksGeneratedController(
                 matchesRequestMediaType(contentType, booksApi.create.input.bodies._1.mediaType) -> decodeRequest(booksApi.create.input.bodies._1.format, bodyBytes, "Books.create body")
                 else -> webFluxUnsupportedMediaType(contentType, "Books.create")
             }
-        return handler.create(
+        return this.handler.create(
             xRequestId = xRequestId,
             body = body
         ).map { response ->
