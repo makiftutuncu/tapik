@@ -13,7 +13,14 @@ declaration links point to the matching tapik release source on GitHub.
 
 == Apply the plugin
 
-Declare the Kotlin/JVM and tapik plugin versions in the `pluginManagement` block of `settings.gradle.kts`, using the
+Declare the tapik version in `gradle.properties` so settings and project dependencies can share it:
+
+[source,properties]
+----
+include::example$gradle/gradle.properties[tag=tapik-version]
+----
+
+Then declare the Kotlin/JVM and tapik plugin versions in the `pluginManagement` block of `settings.gradle.kts`, using the
 same tapik version as project dependencies:
 
 [source,kotlin]

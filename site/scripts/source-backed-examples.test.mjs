@@ -63,7 +63,7 @@ test('shows every build-tool-dependent snippet as synchronized Maven and Gradle 
 })
 
 function isBuildFile(target) {
-  return /(^|\/)(pom\.xml|[^/]*\.gradle(\.kts)?)$/.test(target)
+  return /(^|\/)(pom\.xml|gradle\.properties|[^/]*\.gradle(\.kts)?)$/.test(target)
 }
 
 async function findAsciiDocFiles(directory) {
