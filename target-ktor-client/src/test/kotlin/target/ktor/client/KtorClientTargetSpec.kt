@@ -338,6 +338,13 @@ public object KtorClientNamingCollisions : Api() {
                 query.string("uriBuilder") +
                 query.string("dev.akif.tapik.target.ktor.client.selectResponseBodyMediaType(")
         )
+
+    public val shadow by
+        get(root / "shadow")
+            .output(
+                Status.Ok with body(MediaType.PlainText, textFormat) with
+                    headersOf(header.string("ktorClientNamingCollisionsApi"), header.string("X-Trace"))
+            )
 }
 
 public object KtorClientEscapes : Api(apiId = "Ktor\"Client${'$'}{x}") {

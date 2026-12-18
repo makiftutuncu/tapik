@@ -224,26 +224,32 @@ private fun CompiledEndpoint.toModel(
             }
         }
 
-    return ClientEndpointModel(
-        id = value.id,
-        endpointAccess = endpointAccess,
-        methodName = methodName,
-        summary = value.documentation.summary,
-        responseName = typeNames.response,
-        paths = paths.map { (path, _) -> path },
-        queries = queries.map { (query, _) -> query },
-        headers = headers.map { (header, _) -> header },
-        body = body,
-        parameters = requiredParameters + optionalParameters,
-        outputs =
-            outputs(
-                type.argument(4, value.id),
-                value.outputs,
-                endpointAccess,
-                value.id,
-                typeNames.responseVariants
-            )
-    )
+    fun model(outputRoot: String): ClientEndpointModel =
+        ClientEndpointModel(
+            id = value.id,
+            endpointAccess = endpointAccess,
+            methodName = methodName,
+            summary = value.documentation.summary,
+            responseName = typeNames.response,
+            paths = paths.map { (path, _) -> path },
+            queries = queries.map { (query, _) -> query },
+            headers = headers.map { (header, _) -> header },
+            body = body,
+            parameters = requiredParameters + optionalParameters,
+            outputs =
+                outputs(
+                    type.argument(4, value.id),
+                    value.outputs,
+                    outputRoot,
+                    value.id,
+                    typeNames.responseVariants
+                )
+        )
+
+    // Response decoding declares a local per response header field, and a field may share the API property's name.
+    // Output definitions are therefore reached through the method's endpoint local, whose name is allocated clear of
+    // every response field. Root names do not affect any allocated name, so the endpoint local is the same in both.
+    return model(endpointAccess).let { provisional -> model(provisional.localNames.endpoint) }
 }
 
 private fun requestBody(

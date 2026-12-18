@@ -35,6 +35,22 @@ class ClientModelSpec :
                 "ClientLocalNames(endpoint=endpoint2, response=response2, body=decodedBody2, uriBuilder=uriBuilder)"
         }
 
+        test("reach output definitions through the endpoint local, which response fields cannot shadow") {
+            val output =
+                clientApiModel(CompiledApiReader.read(ClientShadowingHeaders), "Test client")
+                    .endpoints
+                    .single()
+                    .outputs
+                    .single()
+
+            output.headers.map(ClientOutputHeader::name) shouldContainExactly
+                listOf("clientShadowingHeadersApi", "xTrace")
+            output.definitionAccess shouldBe "endpoint.outputs._1"
+            output.headers.map(ClientOutputHeader::definitionAccess) shouldContainExactly
+                listOf("endpoint.outputs._1.headers._1", "endpoint.outputs._1.headers._2")
+            output.bodies.single().definitionAccess shouldBe "endpoint.outputs._1.bodies._1"
+        }
+
         test("order required parameters before optional and defaulted ones") {
             val list = books.endpoints.first()
             list.parameters.map { parameter ->
@@ -61,6 +77,8 @@ class ClientModelSpec :
             body.choiceTypeName shouldBe null
             body.alternatives.map(ClientBodyAlternative::definitionAccess) shouldContainExactly
                 listOf("booksApi.create.input.bodies._1")
+            create.outputs.map(ClientOutput::definitionAccess) shouldContainExactly
+                listOf("endpoint.outputs._1", "endpoint.outputs._2")
             create.outputs.map { output -> output.variantName to output.carriesStatus } shouldContainExactly
                 listOf("Created" to false, "BadRequest" to false)
             create.outputs
@@ -167,4 +185,13 @@ public object ClientLocalCollisions : Api() {
             root / "search" / path.string("endpoint") + query.string("response") +
                 query.string("clientLocalCollisionsApi")
         ).output(Status.Ok with body(MediaType.PlainText, textFormat) with headersOf(header.string("decodedBody")))
+}
+
+public object ClientShadowingHeaders : Api() {
+    public val read by
+        get(root / "read")
+            .output(
+                Status.Ok with body(MediaType.PlainText, textFormat) with
+                    headersOf(header.string("clientShadowingHeadersApi"), header.string("X-Trace"))
+            )
 }

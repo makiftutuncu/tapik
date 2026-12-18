@@ -203,6 +203,13 @@ public object JavaHttpClientNamingCollisions : Api() {
         )
 
     public val unexpectedStatus by get(root / "unexpected")
+
+    public val shadow by
+        get(root / "shadow")
+            .output(
+                Status.Ok with body(MediaType.PlainText, textFormat) with
+                    headersOf(header.string("javaHttpClientNamingCollisionsApi"), header.string("X-Trace"))
+            )
 }
 
 public object JavaHttpClientConnect : Api() {

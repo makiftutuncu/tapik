@@ -43,9 +43,9 @@ public interface BooksClient {
             body = null
         ).map { response ->
             when {
-                booksApi.list.outputs._1.matcher.matches(response.status) -> {
-                    selectResponseBodyMediaType(response = response, offered = listOf(booksApi.list.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.list")
-                    val decodedBody = decodeResponseBody(booksApi.list.outputs._1.bodies._1.format, response.body, "Books.list")
+                endpoint.outputs._1.matcher.matches(response.status) -> {
+                    selectResponseBodyMediaType(response = response, offered = listOf(endpoint.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.list")
+                    val decodedBody = decodeResponseBody(endpoint.outputs._1.bodies._1.format, response.body, "Books.list")
                     ListResponse.Ok(decodedBody)
                 }
                 else -> error("Unexpected status " + response.status.code + " for Books.list")
@@ -76,12 +76,12 @@ public interface BooksClient {
             body = null
         ).map { response ->
             when {
-                booksApi.get.outputs._1.matcher.matches(response.status) -> {
-                    selectResponseBodyMediaType(response = response, offered = listOf(booksApi.get.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.get")
-                    val decodedBody = decodeResponseBody(booksApi.get.outputs._1.bodies._1.format, response.body, "Books.get")
+                endpoint.outputs._1.matcher.matches(response.status) -> {
+                    selectResponseBodyMediaType(response = response, offered = listOf(endpoint.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.get")
+                    val decodedBody = decodeResponseBody(endpoint.outputs._1.bodies._1.format, response.body, "Books.get")
                     GetResponse.Ok(decodedBody)
                 }
-                booksApi.get.outputs._2.matcher.matches(response.status) -> {
+                endpoint.outputs._2.matcher.matches(response.status) -> {
                     selectResponseBodyMediaType(response = response, offered = emptyList(), allowsNoBody = true, endpointId = "Books.get")
                     GetResponse.NotFound
                 }
@@ -110,13 +110,13 @@ public interface BooksClient {
             body = WebClientRequestBody(booksApi.create.input.bodies._1.mediaType, booksApi.create.input.bodies._1.format.encode(body))
         ).map { response ->
             when {
-                booksApi.create.outputs._1.matcher.matches(response.status) -> {
-                    selectResponseBodyMediaType(response = response, offered = listOf(booksApi.create.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.create")
-                    val decodedBody = decodeResponseBody(booksApi.create.outputs._1.bodies._1.format, response.body, "Books.create")
-                    val location = decodeResponseHeader(booksApi.create.outputs._1.headers._1.format, response.headers.entries.firstOrNull { (name, _) -> name.equals("Location", ignoreCase = true) }?.value?.firstOrNull() ?: error("Missing response header Location for Books.create"), "Books.create")
+                endpoint.outputs._1.matcher.matches(response.status) -> {
+                    selectResponseBodyMediaType(response = response, offered = listOf(endpoint.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.create")
+                    val decodedBody = decodeResponseBody(endpoint.outputs._1.bodies._1.format, response.body, "Books.create")
+                    val location = decodeResponseHeader(endpoint.outputs._1.headers._1.format, response.headers.entries.firstOrNull { (name, _) -> name.equals("Location", ignoreCase = true) }?.value?.firstOrNull() ?: error("Missing response header Location for Books.create"), "Books.create")
                     CreateResponse.Created(decodedBody, location)
                 }
-                booksApi.create.outputs._2.matcher.matches(response.status) -> {
+                endpoint.outputs._2.matcher.matches(response.status) -> {
                     selectResponseBodyMediaType(response = response, offered = emptyList(), allowsNoBody = true, endpointId = "Books.create")
                     CreateResponse.BadRequest
                 }

@@ -1,5 +1,6 @@
 package dev.akif.tapik.target.spring.webclient
 
+import dev.akif.tapik.*
 import dev.akif.tapik.common.plugin.ArtifactKind
 import dev.akif.tapik.common.plugin.GenerationRequest
 import dev.akif.tapik.common.plugin.GenerationResult
@@ -92,6 +93,11 @@ class WebClientTargetSpec :
             reactive.shouldCompile()
         }
 
+        test("keep response header fields from shadowing the API property in both modes") {
+            generate(WebClientNamingCollisions).shouldCompile()
+            generate(WebClientNamingCollisions, "coroutines" to "false").shouldCompile()
+        }
+
         test("reject an invalid coroutines value") {
             shouldThrow<IllegalArgumentException> { generate(Books, "coroutines" to "yes") }.message shouldBe
                 "Spring WebClient target 'coroutines' must be true or false, but was 'yes'"
@@ -153,4 +159,23 @@ private fun expected(name: String): String =
 private fun GenerationResult.shouldCompile() {
     val compilation = compileKotlin(*artifacts.map { artifact -> artifact.content }.toTypedArray())
     withClue(compilation.messages) { compilation.exitCode shouldBe ExitCode.OK }
+}
+
+public object WebClientNamingCollisions : Api() {
+    private val text: ByteArrayFormat<String> =
+        Format(
+            codec =
+                Codec(
+                    decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                    encoder = Encoder(String::encodeToByteArray)
+                ),
+            schema = ScalarSchema(SchemaType.STRING)
+        )
+
+    public val shadow by
+        get(root / "shadow")
+            .output(
+                Status.Ok with body(MediaType.PlainText, text) with
+                    headersOf(header.string("webClientNamingCollisionsApi"), header.string("X-Trace"))
+            )
 }

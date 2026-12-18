@@ -39,9 +39,9 @@ public interface BooksClient {
             )
 
         return when {
-            booksApi.list.outputs._1.matcher.matches(response.status) -> {
-                selectResponseBodyMediaType(response = response, offered = listOf(booksApi.list.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.list")
-                val decodedBody = decodeResponseBody(booksApi.list.outputs._1.bodies._1.format, response, "Books.list")
+            endpoint.outputs._1.matcher.matches(response.status) -> {
+                selectResponseBodyMediaType(response = response, offered = listOf(endpoint.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.list")
+                val decodedBody = decodeResponseBody(endpoint.outputs._1.bodies._1.format, response, "Books.list")
                 ListResponse.Ok(decodedBody)
             }
             else -> unexpectedStatus(response, "Books.list")
@@ -69,12 +69,12 @@ public interface BooksClient {
             )
 
         return when {
-            booksApi.get.outputs._1.matcher.matches(response.status) -> {
-                selectResponseBodyMediaType(response = response, offered = listOf(booksApi.get.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.get")
-                val decodedBody = decodeResponseBody(booksApi.get.outputs._1.bodies._1.format, response, "Books.get")
+            endpoint.outputs._1.matcher.matches(response.status) -> {
+                selectResponseBodyMediaType(response = response, offered = listOf(endpoint.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.get")
+                val decodedBody = decodeResponseBody(endpoint.outputs._1.bodies._1.format, response, "Books.get")
                 GetResponse.Ok(decodedBody)
             }
-            booksApi.get.outputs._2.matcher.matches(response.status) -> {
+            endpoint.outputs._2.matcher.matches(response.status) -> {
                 selectResponseBodyMediaType(response = response, offered = emptyList(), allowsNoBody = true, endpointId = "Books.get")
                 GetResponse.NotFound
             }
@@ -100,13 +100,13 @@ public interface BooksClient {
             )
 
         return when {
-            booksApi.create.outputs._1.matcher.matches(response.status) -> {
-                selectResponseBodyMediaType(response = response, offered = listOf(booksApi.create.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.create")
-                val decodedBody = decodeResponseBody(booksApi.create.outputs._1.bodies._1.format, response, "Books.create")
-                val location = decodeRequiredResponseHeader(booksApi.create.outputs._1.headers._1.format, response, "Location", "Books.create")
+            endpoint.outputs._1.matcher.matches(response.status) -> {
+                selectResponseBodyMediaType(response = response, offered = listOf(endpoint.outputs._1.bodies._1.mediaType), allowsNoBody = false, endpointId = "Books.create")
+                val decodedBody = decodeResponseBody(endpoint.outputs._1.bodies._1.format, response, "Books.create")
+                val location = decodeRequiredResponseHeader(endpoint.outputs._1.headers._1.format, response, "Location", "Books.create")
                 CreateResponse.Created(decodedBody, location)
             }
-            booksApi.create.outputs._2.matcher.matches(response.status) -> {
+            endpoint.outputs._2.matcher.matches(response.status) -> {
                 selectResponseBodyMediaType(response = response, offered = emptyList(), allowsNoBody = true, endpointId = "Books.create")
                 CreateResponse.BadRequest
             }
