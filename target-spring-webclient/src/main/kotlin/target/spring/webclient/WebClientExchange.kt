@@ -73,6 +73,8 @@ class WebClientResponse(
     val body: ByteArray
         get() = bodySnapshot.copyOf()
 
+    internal fun hasEmptyBody(): Boolean = bodySnapshot.isEmpty()
+
     /** Returns [status] for destructuring. */
     operator fun component1(): Status = status
 

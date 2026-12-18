@@ -47,6 +47,15 @@ class UriSpec :
             shouldThrow<IllegalArgumentException> { root / "/books///authors/" }
         }
 
+        test("reject query and fragment delimiters in literal fragments, keeping percent-encoded forms") {
+            listOf("books?admin=true", "books#part", "a/b?c", "?", "#").forEach { fragment ->
+                shouldThrow<IllegalArgumentException> { root / fragment }.message shouldBe
+                    "A literal path segment must not contain '?' or '#'; percent-encode them as %3F and %23: " +
+                    "'${fragment.split('/').first { segment -> '?' in segment || '#' in segment }}'"
+            }
+            (root / "books%3Fadmin%23part").toString() shouldBe "/books%3Fadmin%23part"
+        }
+
         test("render root and literal paths") {
             root.toString() shouldBe "/"
             (root / "books/authors").toString() shouldBe "/books/authors"

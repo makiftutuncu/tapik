@@ -55,6 +55,54 @@ fun String.optimizeKotlinImports(packageName: String): String {
     return optimized.withImports(imports)
 }
 
+/**
+ * Returns this generated Kotlin source with qualified calls to top-level [functions] of [declaringPackage] imported.
+ *
+ * Only calls in code are shortened: string literals, including their templates, and comments are preserved verbatim,
+ * so data that happens to spell a qualified call is never rewritten. One import per shortened function is added after
+ * the package declaration; combine with [optimizeKotlinImports] to order them. Leave a function out of [functions]
+ * when a declaration in the source shares its name and would shadow the import.
+ *
+ * @param declaringPackage package declaring the top-level functions.
+ * @param functions simple names of the functions whose calls may be shortened.
+ * @return source with qualified calls to [functions] shortened and their imports added.
+ * @throws IllegalArgumentException when the source has no package declaration and a call is shortened.
+ */
+fun String.importTopLevelFunctionCalls(
+    declaringPackage: String,
+    functions: Collection<String>
+): String {
+    if (functions.isEmpty()) return this
+    val code = kotlinCodeMask()
+    val call =
+        Regex(
+            "(?<![A-Za-z0-9_.])" + Regex.escape("$declaringPackage.") +
+                "(" + functions.joinToString("|", transform = Regex::escape) + ")(?=\\()"
+        )
+    val imported = linkedSetOf<String>()
+    val shortened =
+        call.replace(this) { match ->
+            if (match.range.all { index -> code[index] }) {
+                imported += match.groupValues[1]
+                match.groupValues[1]
+            } else {
+                match.value
+            }
+        }
+    if (imported.isEmpty()) return this
+    val shortenedCode = shortened.kotlinCodeMask()
+    val directive =
+        requireNotNull(
+            PACKAGE_DIRECTIVE.findAll(shortened).firstOrNull { match ->
+                match.range.all { index -> shortenedCode[index] }
+            }
+        ) { "Generated Kotlin source must declare a package" }
+    val packageLineEnd =
+        shortened.indexOf('\n', directive.range.last).takeIf { index -> index >= 0 } ?: shortened.length
+    val imports = imported.joinToString(separator = "\n") { function -> "import $declaringPackage.$function" }
+    return shortened.substring(0, packageLineEnd) + "\n\n" + imports + shortened.substring(packageLineEnd)
+}
+
 private data class KotlinImport(
     val qualifiedName: String,
     val alias: String? = null

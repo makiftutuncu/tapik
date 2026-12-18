@@ -89,10 +89,11 @@ class JavaHttpClientTargetSpec :
         }
 
         test("keep generated code compiling when inputs collide with runtime and local names") {
-            JavaHttpClientTarget
-                .generate(
-                    GenerationRequest(apis = listOf(JavaHttpClientNamingCollisions))
-                ).shouldCompile()
+            val result = JavaHttpClientTarget.generate(GenerationRequest(apis = listOf(JavaHttpClientNamingCollisions)))
+
+            result.shouldCompile()
+            result.client().content shouldContain
+                "put(\"dev.akif.tapik.target.java.httpclient.selectResponseBodyMediaType(\", listOf("
         }
 
         test("reject CONNECT, which HttpClient cannot send") {
@@ -197,7 +198,8 @@ public object JavaHttpClientNamingCollisions : Api() {
     public val transport by
         get(
             root / "transport" + query.string("javaHttpClientTransport") +
-                query.string("javaHttpClientNamingCollisionsApi")
+                query.string("javaHttpClientNamingCollisionsApi") +
+                query.string("dev.akif.tapik.target.java.httpclient.selectResponseBodyMediaType(")
         )
 
     public val unexpectedStatus by get(root / "unexpected")

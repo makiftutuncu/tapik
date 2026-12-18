@@ -12,6 +12,7 @@ import dev.akif.tapik.common.client.ClientOutputHeader
 import dev.akif.tapik.common.client.ClientRequestBody
 import dev.akif.tapik.common.client.clientApiModel
 import dev.akif.tapik.common.plugin.CompiledApi
+import dev.akif.tapik.common.plugin.importTopLevelFunctionCalls
 import dev.akif.tapik.common.plugin.kotlinString
 import dev.akif.tapik.common.plugin.optimizeKotlinImports
 
@@ -34,23 +35,19 @@ internal class KtorClientGenerator(
                 append('}')
             }
         val methodNames = model.endpoints.map(ClientEndpointModel::methodName).toSet()
-        val imported =
-            RUNTIME_FUNCTIONS.filter { function -> "$RUNTIME.$function(" in body && function !in methodNames }
-        val shortened =
-            imported.fold(body) { source, function -> source.replace("$RUNTIME.$function(", "$function(") }
         return buildString {
             appendLine("package $packageName")
             appendLine()
             if (model.endpoints.isNotEmpty()) appendLine("import $RUNTIME.exchangeTapik")
-            imported.forEach { function -> appendLine("import $RUNTIME.$function") }
             appendLine()
-            append(shortened)
-        }.optimizeKotlinImports(packageName)
+            append(body)
+        }.importTopLevelFunctionCalls(RUNTIME, RUNTIME_FUNCTIONS - methodNames)
+            .optimizeKotlinImports(packageName)
     }
 }
 
-private val RUNTIME_FUNCTIONS: List<String> =
-    listOf(
+private val RUNTIME_FUNCTIONS: Set<String> =
+    setOf(
         "decodeOptionalResponseHeader",
         "decodeRequiredResponseHeader",
         "decodeResponseBody",
