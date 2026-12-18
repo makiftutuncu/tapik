@@ -18,7 +18,7 @@ sealed interface PathSegment {
      * An already-encoded literal path [value].
      *
      * @property value path segment in encoded form.
-     * @throws IllegalArgumentException if [value] is empty or contains `/`.
+     * @throws IllegalArgumentException if [value] is empty or contains `/`, `?`, or `#`.
      */
     @JvmInline
     value class Literal(
@@ -28,6 +28,9 @@ sealed interface PathSegment {
         init {
             require(value.isNotEmpty()) { "A literal path segment must not be empty" }
             require('/' !in value) { "A literal path segment must not contain '/': '$value'" }
+            require('?' !in value && '#' !in value) {
+                "A literal path segment must not contain '?' or '#'; percent-encode them as %3F and %23: '$value'"
+            }
         }
     }
 }

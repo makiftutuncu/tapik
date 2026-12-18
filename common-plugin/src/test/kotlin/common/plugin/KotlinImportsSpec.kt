@@ -144,4 +144,37 @@ class KotlinImportsSpec :
                 }
                 """.trimIndent()
         }
+
+        test("import top-level function calls in code without rewriting literals or comments") {
+            val source =
+                """
+                package com.example
+
+                // runtime.check(
+                fun call() {
+                    runtime.check(1)
+                    runtime.check(runtime.other(2))
+                    put("runtime.check(", "${'$'}{runtime.check(3)}")
+                    runtime.unused
+                    myruntime.check(4)
+                }
+                """.trimIndent()
+
+            source.importTopLevelFunctionCalls("runtime", listOf("check", "missing")) shouldBe
+                """
+                package com.example
+
+                import runtime.check
+
+                // runtime.check(
+                fun call() {
+                    check(1)
+                    check(runtime.other(2))
+                    put("runtime.check(", "${'$'}{runtime.check(3)}")
+                    runtime.unused
+                    myruntime.check(4)
+                }
+                """.trimIndent()
+            source.importTopLevelFunctionCalls("runtime", emptyList()) shouldBe source
+        }
     })

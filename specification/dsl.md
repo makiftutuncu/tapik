@@ -108,7 +108,8 @@ required. `Paths` and `Queries` alias tuples of path values and query definition
 aliases are `Paths0` through `Paths8` and `Queries0` through `Queries8`. Domain APIs use these aliases instead of
 exposing the underlying tuple types.
 
-Literal path fragments are stored as already-encoded URI text. Typed path and query values remain separate from those
+Literal path fragments are stored as already-encoded URI text. A literal segment rejects an unencoded `?` or `#`,
+because either would end the path and turn the rest into a query or fragment; write `%3F` or `%23` instead. Typed path and query values remain separate from those
 fragments and are converted to wire text by their formats; percent-encoding of dynamic values belongs to the client or
 server target that handles the URI.
 

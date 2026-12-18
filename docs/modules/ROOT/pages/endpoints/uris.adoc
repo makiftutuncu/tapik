@@ -21,7 +21,8 @@ toward the path-value limit.
 boundary are normalized away, but empty fragments and repeated internal separators such as `"authors//books"` are
 rejected. A trailing slash does not define a distinct URI.
 
-tapik does not encode or decode literal fragments. Pass the exact wire representation you intend.
+tapik does not encode or decode literal fragments. Pass the exact wire representation you intend. A literal cannot contain an
+unencoded `?` or `#`, because either would end the path; write `%3F` or `%23` instead.
 
 == Path values
 

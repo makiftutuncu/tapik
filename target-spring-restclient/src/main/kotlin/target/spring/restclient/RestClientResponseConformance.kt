@@ -32,7 +32,7 @@ fun selectResponseBodyMediaType(
                 .values
                 .flatten(),
         actual = response.mediaType,
-        bodyIsEmpty = response.body.isEmpty(),
+        bodyIsEmpty = response.hasEmptyBody(),
         offered = offered,
         allowsNoBody = allowsNoBody,
         endpointId = endpointId,

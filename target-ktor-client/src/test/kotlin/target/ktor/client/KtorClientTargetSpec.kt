@@ -191,6 +191,7 @@ class KtorClientTargetSpec :
             source shouldContain "httpClient: String,"
             source shouldContain "ktorClientNamingCollisionsApi2: String"
             source shouldContain "this.httpClient.exchangeTapik("
+            source shouldContain "put(\"dev.akif.tapik.target.ktor.client.selectResponseBodyMediaType(\", listOf("
         }
 
         test("escape summaries and endpoint IDs in generated source") {
@@ -334,7 +335,8 @@ public object KtorClientNamingCollisions : Api() {
     public val transport by
         get(
             root / "transport" + query.string("httpClient") + query.string("ktorClientNamingCollisionsApi") +
-                query.string("uriBuilder")
+                query.string("uriBuilder") +
+                query.string("dev.akif.tapik.target.ktor.client.selectResponseBodyMediaType(")
         )
 }
 
