@@ -68,6 +68,28 @@ class MavenGeneratorSpec :
             generation.written shouldContainExactly listOf(output.resolve("Authors.openapi.yml"))
         }
 
+        test("write external TypeScript sources without registering them as sources or resources") {
+            val output = Files.createTempDirectory("tapik-maven-").apply { toFile().deleteOnExit() }
+
+            val generation =
+                MavenGenerator().generate(
+                    classpath = testApiClasspath,
+                    targetId = "typescript-fetch",
+                    targetConfiguration = emptyMap(),
+                    includeApis = setOf("Books"),
+                    outputDirectory = output,
+                    executionId = "typescript-fetch",
+                    parentClassLoader = MavenGeneratorSpec::class.java.classLoader,
+                    pluginVersion = tapikVersion,
+                    projectTapikVersions = setOf(tapikVersion)
+                )
+
+            generation.written shouldContainExactly
+                listOf("models.ts", "books.ts", "runtime.ts", "index.ts").map(output::resolve)
+            generation.sourcePaths shouldBe emptyList()
+            generation.resourcePaths shouldBe emptyList()
+        }
+
         test("retain generated runtime resource paths for the Maven host") {
             val output = Files.createTempDirectory("tapik-maven-").apply { toFile().deleteOnExit() }
 

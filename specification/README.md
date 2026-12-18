@@ -10,6 +10,7 @@ public behavior, then use tests to check the implementation against it.
 - [Spring integrations](spring.md): RestClient, WebClient, and WebMVC generation and runtime behavior
 - [Ktor integration](ktor.md): Ktor server route and client generation and runtime behavior
 - [Java HttpClient integration](java-httpclient.md): framework-free client generation with the JDK `HttpClient`
+- [TypeScript fetch integration](typescript-fetch.md): TypeScript models and `fetch` clients for frontend projects
 - [Generation](generation.md): host-neutral target execution and API registries
 - [Gradle](gradle.md): Gradle host identity, project scope, and execution DSL
 - [Validation](validation.md): compile-time, format-construction, endpoint-construction, and target-compatibility

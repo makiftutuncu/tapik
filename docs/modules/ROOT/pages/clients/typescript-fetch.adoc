@@ -1,0 +1,109 @@
+= Generate a TypeScript fetch client
+:description: Generate TypeScript types and fetch-based clients for a frontend project from the same tapik API.
+
+The `typescript-fetch` target generates TypeScript for a browser or Node.js frontend: a type for every named model, a
+request and response type for every endpoint, a client interface for every API, and an implementation that calls the
+API with the standard `fetch` function. The frontend needs no HTTP library and no tapik package; the generated folder
+contains everything, including a small runtime.
+
+The generated files are plain TypeScript ES modules for the frontend's own build to compile, so point the target at a
+folder inside the frontend project:
+
+----
+frontend/src/api/
+├── index.ts      re-exports everything below
+├── models.ts     named schemas, such as Book and CreateBook
+├── books.ts      Books request and response types, BooksClient, and FetchBooksClient
+└── runtime.ts    FetchClientOptions, UnexpectedResponseError, and request helpers
+----
+
+Imports between the files end in `.js`, which TypeScript resolves to the `.ts` sources, as do Vite, webpack, and
+esbuild. The code uses only erasable syntax, so it compiles with `verbatimModuleSyntax`, `isolatedModules`, and
+`erasableSyntaxOnly`, and runs under Node.js type stripping. A frontend compiled with `NodeNext` module resolution must
+declare `"type": "module"` in its `package.json`.
+
+== Configure the target
+
+The target needs only the API and a folder. It has no options and no runtime dependency on the JVM side:
+
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources` and point its `outputDirectory` at the frontend folder. The
+example writes below `target` to stay self-contained:
++
+[source,xml]
+----
+include::example$application/pom.xml[tag=typescript-fetch-execution,indent=0]
+----
+
+Gradle::
++
+Declare a `typescriptFetch` execution. Its `outputDirectory` is required, must lie outside tapik's `outputRoot`, and
+must be dedicated to generated code, because Gradle tracks it as a task output and restores it from the build cache as
+a whole:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;typescript-fetch-execution]
+}
+----
+====
+
+tapik replaces only files it generated and removes the ones it no longer generates. It refuses to overwrite a file it
+did not create, so a mistyped folder cannot silently replace frontend code. It keeps its bookkeeping in a
+`.tapik-ownership` file in the folder; commit or ignore the folder together with that file.
+
+== Call the API
+
+Create a client with the service's base URL. Endpoint paths are appended below the base URL's path, and its query
+comes before endpoint queries. `headers` are sent with every request and may be a function, so it can read a fresh
+token; `init` applies to every request; `fetch` replaces the global function, for example in tests:
+
+[source,typescript]
+----
+include::example$typescript/typed-use.ts[tag=client]
+----
+
+Each method takes one object with the endpoint's path, query, header, and body values, named as in the Kotlin clients.
+Optional and defaulted values may be omitted; defaults are filled in from the endpoint definition. A method without
+inputs takes no request object. Every method also accepts a `RequestInit` for an `AbortSignal`, credentials, or extra
+headers.
+
+The response is a discriminated union of the endpoint's outputs. `kind` names the output and `status` holds its
+status, so a `switch` narrows `body` and `headers` to the right types:
+
+[source,typescript]
+----
+include::example$typescript/typed-use.ts[tag=call]
+----
+
+JSON bodies use `JSON.stringify` and `JSON.parse`; plain-text bodies with string, number, boolean, or enum schemas are
+read as text. The client does not validate decoded JSON against its schema: the types describe what a conforming
+server sends.
+
+== Handle unexpected responses
+
+The client selects the first output whose status matches, then checks fixed headers, chooses the body by
+`Content-Type`, and decodes declared headers. A status no output accepts, or a response that does not conform to the
+selected output, rejects the call with `UnexpectedResponseError`, which carries the endpoint ID, status, headers, and
+body text. Network failures and aborts propagate from `fetch` unchanged.
+
+[source,typescript]
+----
+include::example$typescript/typed-use.ts[tag=error]
+----
+
+== Unsupported endpoints
+
+Generation fails, naming the endpoint, rather than producing a client that cannot work:
+
+* a `CONNECT` or `TRACE` endpoint, which `fetch` refuses to send;
+* an output with a custom status matcher, whose Kotlin predicate cannot run in TypeScript;
+* a `Content-Type` request header on an endpoint with a request body;
+* a path, query, or header value whose schema is not a scalar or an enum, or a non-JSON body whose schema is not one;
+* request body representations with different TypeScript types;
+* two different schemas that would share a model name, two APIs with the same simple name, or a model named like a
+  generated client.

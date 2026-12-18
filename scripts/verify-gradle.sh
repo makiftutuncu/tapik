@@ -136,6 +136,7 @@ PARITY_FIXTURE="$ROOT/scripts/fixtures/host-parity"
 PARITY_BUILD="$PARITY_FIXTURE/build"
 PARITY_MAVEN="$PARITY_BUILD/maven/raw"
 PARITY_GRADLE="$PARITY_BUILD/gradle/raw"
+PARITY_GRADLE_EXTERNAL="$PARITY_BUILD/gradle/typescript"
 PARITY_NORMALIZED="$WORK_ROOT/host-parity"
 rm -rf "$PARITY_BUILD" "$PARITY_NORMALIZED"
 
@@ -158,9 +159,19 @@ GRADLE_USER_HOME="$GRADLE_HOME" "$GRADLE_COMMAND" \
     -PtapikRepository="$MAVEN_REPOSITORY" \
     -PtapikVersion="$VERSION"
 
+copy_external_parity() {
+    local source_root="$1"
+    local destination="$2/external"
+    mkdir -p "$destination"
+    while IFS= read -r -d '' source; do
+        cp "$source" "$destination/${source#"$source_root/"}"
+    done < <(find "$source_root" -type f ! -name '.tapik-ownership' -print0)
+}
+
 normalize_maven_parity() {
     local destination="$PARITY_NORMALIZED/maven"
     mkdir -p "$destination/documentation" "$destination/sources" "$destination/resources"
+    copy_external_parity "$PARITY_MAVEN/typescript" "$destination"
     while IFS= read -r -d '' source; do
         local relative="${source#"$PARITY_MAVEN/documentation/"}"
         mkdir -p "$destination/documentation/$(dirname "$relative")"
@@ -180,6 +191,7 @@ normalize_maven_parity() {
 normalize_gradle_parity() {
     local destination="$PARITY_NORMALIZED/gradle"
     mkdir -p "$destination"
+    copy_external_parity "$PARITY_GRADLE_EXTERNAL" "$destination"
     for kind in documentation sources resources; do
         mkdir -p "$destination/$kind"
         while IFS= read -r -d '' source; do
@@ -211,7 +223,9 @@ for expected in \
     'sources/com/example/parity/webclient/authors/AuthorsClient.kt' \
     'sources/com/example/parity/authors/AuthorsReactiveClient.kt' \
     'sources/com/example/parity/jdk/authors/AuthorsClient.kt' \
-    'sources/com/example/parity/authors/AuthorsJdkClient.kt'
+    'sources/com/example/parity/authors/AuthorsJdkClient.kt' \
+    'external/authors.ts' \
+    'external/index.ts'
 do
     test -f "$PARITY_NORMALIZED/maven/$expected" || {
         echo "Missing Maven host-parity artifact: $expected" >&2

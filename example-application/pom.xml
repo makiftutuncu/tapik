@@ -200,6 +200,19 @@
                         </configuration>
                     </execution>
                     <!-- end::java-httpclient-execution[] -->
+                    <!-- tag::typescript-fetch-execution[] -->
+                    <execution>
+                        <id>generate-typescript-fetch</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <target>typescript-fetch</target>
+                            <outputDirectory>${project.build.directory}/typescript/api</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <!-- end::typescript-fetch-execution[] -->
                     <!-- tag::webmvc-execution[] -->
                     <execution>
                         <id>generate-webmvc</id>

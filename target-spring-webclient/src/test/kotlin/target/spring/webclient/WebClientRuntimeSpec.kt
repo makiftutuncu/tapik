@@ -257,12 +257,10 @@ private val BOOKS_CLIENT_CALLS: String =
     import java.util.UUID
 
     class Suspending(client: WebClient) : webclient.suspending.books.BooksClient {
-        override val booksApi: Books = Books
         override val webClientTransport: WebClientTransport = WebClientTransport(client)
     }
 
     class Reactive(client: WebClient) : webclient.reactive.books.BooksClient {
-        override val booksApi: Books = Books
         override val webClientTransport: WebClientTransport = WebClientTransport(client)
     }
 

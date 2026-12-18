@@ -26,6 +26,7 @@ internal class JavaHttpClientGenerator(
             buildString {
                 appendLine("public interface $clientName {")
                 appendLine("    public val ${model.apiProperty}: ${model.apiType}")
+                model.apiDefault?.let { default -> appendLine("        get() = $default") }
                 appendLine()
                 appendLine("    public val javaHttpClientTransport: $RUNTIME.JavaHttpClientTransport")
                 model.endpoints.forEach { endpoint ->

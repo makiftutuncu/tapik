@@ -43,6 +43,7 @@ internal class WebClientGenerator(
             appendLine()
             appendLine("public interface $clientName {")
             appendLine("    public val ${model.apiProperty}: ${model.apiType}")
+            model.apiDefault?.let { default -> appendLine("        get() = $default") }
             appendLine()
             appendLine(
                 "    public val webClientTransport: dev.akif.tapik.target.spring.webclient.WebClientTransport"

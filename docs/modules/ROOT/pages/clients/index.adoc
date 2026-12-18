@@ -1,7 +1,8 @@
 = Generate clients
 :description: Generate typed HTTP clients from tapik endpoints.
 
-tapik generates typed Kotlin clients from your endpoint definitions. Generated client methods use the paths, inputs,
+tapik generates typed clients from your endpoint definitions: Kotlin clients for JVM applications and TypeScript
+clients for frontends. Generated client methods use the paths, inputs,
 and response choices defined by each endpoint. Your application supplies the runtime settings the client needs.
 
 The supported client integrations are:
@@ -10,10 +11,13 @@ The supported client integrations are:
 * xref:clients/spring-webclient.adoc[Spring WebClient], with `suspend` methods or methods returning `Mono`;
 * xref:clients/ktor.adoc[Ktor], with `suspend` methods;
 * xref:clients/java-httpclient.adoc[Java HttpClient], with blocking methods on the JDK's built-in client and no
-  framework.
+  framework;
+* xref:clients/typescript-fetch.adoc[TypeScript fetch], with TypeScript types and promise-returning methods on the
+  standard `fetch` function, generated into a frontend project.
 
-Their guides cover setup, generated methods, and runtime configuration. Every client takes the same arguments for an
+Their guides cover setup, generated methods, and runtime configuration. Every Kotlin client takes the same arguments for an
 endpoint and shares the same endpoint response types, so one application can generate several clients for one API.
+The TypeScript client uses the same names for its request fields and response variants.
 
 When application source needs the generated client types, put the endpoints in a separate compiled API module. The
 integration guide explains this setup.

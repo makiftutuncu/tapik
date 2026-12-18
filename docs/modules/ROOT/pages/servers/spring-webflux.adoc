@@ -112,8 +112,9 @@ handler's `Mono` to the HTTP response, and an error signal propagates through Sp
 
 == Implement the handler
 
-The generated interface exposes the original API value and one abstract method per endpoint. The user-owned handler
-deals only with decoded Kotlin inputs and typed outputs:
+The generated interface exposes the API value and one abstract method per endpoint. `Authors` is created from a class,
+so the handler supplies its instance; for an API declared as a Kotlin `object`, the generated property already returns
+it. The user-owned handler deals only with decoded Kotlin inputs and typed outputs:
 
 [source,kotlin]
 ----

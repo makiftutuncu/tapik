@@ -126,16 +126,34 @@ abstract class TapikGenerateTask
 
             val generations =
                 configuredExecutions.zip(resultFiles).map { (execution, resultFile) ->
-                    GradleExecutionGeneration(execution.name, GradleGenerationResultCodec.read(resultFile))
+                    GradleExecutionGeneration(
+                        executionName = execution.name,
+                        result = GradleGenerationResultCodec.read(resultFile),
+                        externalOutputDirectory = execution.externalOutputDirectory()?.toPath()
+                    )
                 }
             generations.forEach { generation -> generation.result.warnings.forEach(logger::warn) }
+            val root = outputRoot.get().asFile.toPath()
+            val externals =
+                try {
+                    externalGradleGenerations(generations, root)
+                } catch (failure: IllegalStateException) {
+                    throw GradleException(failure.message ?: "Invalid tapik external output", failure)
+                }
             val aggregate = aggregateGradleGenerationResults(generations)
             val written =
                 ArtifactWriter.write(
                     result = aggregate,
-                    outputDirectory = outputRoot.get().asFile.toPath(),
+                    outputDirectory = root,
                     owner = "gradle:tapikGenerate"
-                )
+                ) +
+                    externals.flatMap { external ->
+                        ArtifactWriter.write(
+                            result = external.result,
+                            outputDirectory = external.outputDirectory,
+                            owner = "gradle:tapikGenerate:${external.executionName}"
+                        )
+                    }
             val projectPath =
                 projectDirectory
                     .get()

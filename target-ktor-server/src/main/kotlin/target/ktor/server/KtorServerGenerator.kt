@@ -27,6 +27,7 @@ internal class KtorServerGenerator(
             appendLine()
             appendLine("public interface ${model.serverName} {")
             appendLine("    public val ${model.server.apiProperty}: ${model.server.apiType}")
+            model.server.apiDefault?.let { default -> appendLine("        get() = $default") }
             endpoints.forEach { endpoint ->
                 appendLine()
                 appendHandler(endpoint)

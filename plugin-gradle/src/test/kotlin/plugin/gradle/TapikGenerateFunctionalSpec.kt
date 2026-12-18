@@ -123,6 +123,36 @@ class TapikGenerateFunctionalSpec :
             project.generatedFiles().map(Path::name).any { name -> name == "Authors.openapi.json" } shouldBe false
         }
 
+        test("write external TypeScript sources to their own tracked directory") {
+            val project = generationProject()
+            val frontend = Files.createTempDirectory("tapik-gradle-frontend-").resolve("src/api")
+            project.writeBuild(
+                """
+                openApi('docs') {
+                    includeApis('Catalog')
+                    version('1.0.0')
+                }
+                typescriptFetch('frontend') {
+                    includeApis('Catalog')
+                    outputDirectory(file('${frontend.gradleGroovyPath()}'))
+                }
+                """.trimIndent()
+            )
+
+            val (first, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
+
+            first.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
+            listOf("models.ts", "catalog.ts", "runtime.ts", "index.ts").forEach { name ->
+                Files.isRegularFile(frontend.resolve(name)) shouldBe true
+            }
+            project.generatedFiles().map(Path::name).any { name -> name.endsWith(".ts") } shouldBe false
+
+            Files.delete(frontend.resolve("index.ts"))
+            project.run("tapikGenerate").task(":tapikGenerate")?.outcome shouldBe TaskOutcome.SUCCESS
+            Files.isRegularFile(frontend.resolve("index.ts")) shouldBe true
+        }
+
         test("report successful output on a different filesystem root")
             .config(enabled = crossRootOutput != null) {
                 val output = requireNotNull(crossRootOutput)

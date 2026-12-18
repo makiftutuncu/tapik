@@ -363,6 +363,28 @@ class TapikExtensionSpec :
             targets shouldContain "tapik-target-java-httpclient"
         }
 
+        test("register TypeScript fetch executions that require an output directory") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+
+            extension.typescriptFetch(Action { execution -> execution.outputDirectory(project.file("frontend/api")) })
+            extension.typescriptFetch("unset", Action {})
+
+            val executions = extension.orderedExecutions.get()
+            executions.map { execution -> execution.name } shouldContainExactly listOf("typescript-fetch", "unset")
+            val configured = executions[0] as TypeScriptFetchExecution
+            configured.targetId shouldBe "typescript-fetch"
+            configured.externalOutputDirectory() shouldBe project.file("frontend/api")
+            configured.generationConfiguration() shouldBe emptyMap()
+            shouldThrow<IllegalArgumentException> { executions[1].validateConfiguration() }.message shouldBe
+                "tapik execution 'unset' requires an outputDirectory"
+            project.configurations
+                .getByName("tapikTarget")
+                .dependencies
+                .map { dependency -> dependency.name } shouldContain "tapik-target-typescript-fetch"
+        }
+
         test("register Spring WebFlux executions with the target ID as the default name") {
             val project = ProjectBuilder.builder().build()
             project.pluginManager.apply(TapikGradlePlugin::class.java)

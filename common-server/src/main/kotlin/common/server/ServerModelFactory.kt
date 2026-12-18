@@ -10,6 +10,7 @@ import dev.akif.tapik.common.plugin.argument
 import dev.akif.tapik.common.plugin.endpointTypeNames
 import dev.akif.tapik.common.plugin.kotlinIdentifier
 import dev.akif.tapik.common.plugin.kotlinNameSource
+import dev.akif.tapik.common.plugin.kotlinObjectReference
 import dev.akif.tapik.common.plugin.kotlinPropertyAccess
 import dev.akif.tapik.common.plugin.lowerCamel
 import dev.akif.tapik.common.plugin.pathTemplate
@@ -43,6 +44,7 @@ fun serverApiModel(
     return ServerApiModel(
         apiType = apiType,
         apiProperty = apiProperty,
+        apiDefault = api.kotlinObjectReference(),
         endpoints =
             compiled.endpoints.zip(endpointTypes).map { (endpoint, typeNames) ->
                 val propertyName = endpoint.kotlinNameSource()

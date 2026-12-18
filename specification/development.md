@@ -140,6 +140,7 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | `target-ktor-server` | `dev.akif:tapik-target-ktor-server` |
 | `target-ktor-client` | `dev.akif:tapik-target-ktor-client` |
 | `target-java-httpclient` | `dev.akif:tapik-target-java-httpclient` |
+| `target-typescript-fetch` | `dev.akif:tapik-target-typescript-fetch` |
 | `test-fixtures` | `dev.akif:tapik-test-fixtures` |
 | `example-contract` | `dev.akif:tapik-example-contract` |
 | `example-application` | `dev.akif:tapik-example-application` |
@@ -217,7 +218,8 @@ as well. The module must not depend on any build-tool API.
 Shared Spring integration code lives in `common-spring` under `dev.akif.tapik.common.spring`. The
 `target-spring-restclient`, `target-spring-webclient`, `target-spring-webmvc`, and `target-spring-webflux` packages are
 respectively `dev.akif.tapik.target.spring.restclient`, `dev.akif.tapik.target.spring.webclient`,
-`dev.akif.tapik.target.spring.webmvc`, and `dev.akif.tapik.target.spring.webflux`. `target-java-httpclient` uses `dev.akif.tapik.target.java.httpclient`.
+`dev.akif.tapik.target.spring.webmvc`, and `dev.akif.tapik.target.spring.webflux`. `target-java-httpclient` uses `dev.akif.tapik.target.java.httpclient`, and
+`target-typescript-fetch` uses `dev.akif.tapik.target.typescript.fetch`.
 
 Other module packages follow the same folder-name hierarchy: `common-format` uses `dev.akif.tapik.common.format`,
 `common-plugin` uses `dev.akif.tapik.common.plugin`, `plugin-compiler` uses `dev.akif.tapik.plugin.compiler`,

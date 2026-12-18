@@ -62,6 +62,8 @@ internal fun TapikExecution.generationConfiguration(): Map<String, GradleConfigu
                 clientSuffix.orNull?.let { value -> put("clientSuffix", value.scalar()) }
             }
 
+        is TypeScriptFetchExecution -> linkedMapOf()
+
         is CustomTargetExecution -> configuration.get()
         else -> error("Unsupported tapik Gradle execution type '${javaClass.name}'")
     }

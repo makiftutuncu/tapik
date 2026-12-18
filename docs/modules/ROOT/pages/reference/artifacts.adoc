@@ -63,6 +63,10 @@ the application dependency supplies the runtime classes referenced by generated 
 |The Java HttpClient generation target and runtime support used by generated clients. It needs no framework.
 |The build host supplies the target; the application also needs it on its compile and runtime classpaths.
 
+|`dev.akif:tapik-target-typescript-fetch`
+|The TypeScript fetch generation target. Generated TypeScript carries its own runtime.
+|The build host supplies the target. The JVM application does not depend on it.
+
 |`dev.akif:tapik-plugin-maven`
 |The Maven `generate` goal and tapik compiler-plugin integration.
 |Maven build-plugin configuration and the Kotlin Maven plugin's compiler-plugin dependencies.

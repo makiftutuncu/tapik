@@ -173,8 +173,6 @@ private val BOOKS_HANDLER: String =
     import java.util.UUID
 
     class BooksHandler : BooksServer {
-        override val booksApi: Books = Books
-
         override suspend fun list(xRequestId: UUID, page: Int, authorId: List<AuthorId>?): ListResponse =
             ListResponse.Ok(
                 listOf(Book(BookId("page-${'$'}page"), authorId.orEmpty().joinToString("|") { it.value }, emptyList()))

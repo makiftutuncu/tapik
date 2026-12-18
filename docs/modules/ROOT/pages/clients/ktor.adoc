@@ -74,7 +74,8 @@ one `AuthorsEndpoints.kt`.
 
 == Supply the HttpClient
 
-Implement the generated interface with the API value and your client. Configure the base URL with Ktor's
+Implement the generated interface with your client, and with the API value when the API is created from a class,
+as `Authors` is. An API declared as a Kotlin `object` needs no value: its property already returns it. Configure the base URL with Ktor's
 `defaultRequest`; generated requests use relative URLs, so a base URL ending with `/` keeps its path, such as
 `https://example.com/api/`:
 

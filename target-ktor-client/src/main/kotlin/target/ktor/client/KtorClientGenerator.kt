@@ -26,6 +26,7 @@ internal class KtorClientGenerator(
             buildString {
                 appendLine("public interface $clientName {")
                 appendLine("    public val ${model.apiProperty}: ${model.apiType}")
+                model.apiDefault?.let { default -> appendLine("        get() = $default") }
                 appendLine()
                 appendLine("    public val httpClient: io.ktor.client.HttpClient")
                 model.endpoints.forEach { endpoint ->

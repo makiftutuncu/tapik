@@ -40,7 +40,12 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Install Node.js dependencies
+        run: npm ci
+
       - name: Verify
+        env:
+          TAPIK_REQUIRE_TYPESCRIPT: 'true'
         run: ./mvnw --batch-mode --no-transfer-progress clean verify
 
       - name: Install artifacts for site validation
@@ -50,9 +55,7 @@ jobs:
         run: ./mvnw --batch-mode --no-transfer-progress -f site/pom.xml package
 
       - name: Build narrative documentation
-        run: |
-          npm ci
-          npm run docs:preview
+        run: npm run docs:preview
 
       - name: Install documentation test browser
         run: npx playwright install --with-deps chromium

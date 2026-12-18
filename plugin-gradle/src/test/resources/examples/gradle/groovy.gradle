@@ -26,5 +26,10 @@ tapik {
         serverSuffix('Server')
         controllerSuffix('GeneratedController')
     }
+
+    typescriptFetch('frontend') {
+        includeApis('Books')
+        outputDirectory(file('../frontend/src/api/generated'))
+    }
 }
 // end::groovy-configuration[]

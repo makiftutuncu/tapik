@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RestController
 
 public interface BooksServer {
     public val booksApi: Books
+        get() = Books
 
     /** List books */
     public fun list(

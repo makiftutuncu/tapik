@@ -15,6 +15,7 @@ import kotlinx.coroutines.reactor.awaitSingle
 
 public interface BooksClient {
     public val booksApi: Books
+        get() = Books
 
     public val webClientTransport: WebClientTransport
 

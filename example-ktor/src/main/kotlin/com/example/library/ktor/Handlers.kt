@@ -3,7 +3,6 @@ package com.example.library.ktor
 import com.example.library.contract.Author
 import com.example.library.contract.Authors
 import com.example.library.contract.Book
-import com.example.library.contract.Books
 import com.example.library.contract.Catalog
 import com.example.library.contract.CreateAuthor
 import com.example.library.generated.authors.AuthorsServer
@@ -52,8 +51,6 @@ class AuthorsHandler : AuthorsServer {
 
 /** Serves the books API from a fixed list. */
 class BooksHandler : BooksServer {
-    override val booksApi: Books = Books
-
     override suspend fun list(): BooksListResponse =
         BooksListResponse.Ok(
             body = listOf(Book(isbn = "978-0-575-07065-3", title = "The Left Hand of Darkness"))

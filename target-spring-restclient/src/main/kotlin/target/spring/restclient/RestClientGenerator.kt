@@ -41,6 +41,7 @@ internal class RestClientGenerator(
             appendLine()
             appendLine("public interface $clientName {")
             appendLine("    public val ${model.apiProperty}: ${model.apiType}")
+            model.apiDefault?.let { default -> appendLine("        get() = $default") }
             appendLine()
             appendLine(
                 "    public val restClientTransport: dev.akif.tapik.target.spring.restclient.RestClientTransport"

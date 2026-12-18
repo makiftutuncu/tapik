@@ -16,9 +16,14 @@ class ClientModelSpec :
         test("name the API property and methods in declaration order") {
             books.apiType shouldBe "dev.akif.tapik.test.fixtures.library.Books"
             books.apiProperty shouldBe "booksApi"
+            books.apiDefault shouldBe "dev.akif.tapik.test.fixtures.library.Books"
             books.endpoints.map(ClientEndpointModel::methodName) shouldContainExactly listOf("list", "get", "create")
             books.endpoints.map(ClientEndpointModel::responseName) shouldContainExactly
                 listOf("ListResponse", "GetResponse", "CreateResponse")
+        }
+
+        test("leave the API property without a default when the API is created from a class") {
+            clientApiModel(CompiledApiReader.read(ClientClassApi()), "Test client").apiDefault shouldBe null
         }
 
         test("append the API property suffix to a keyword API type name without backticks") {
@@ -194,4 +199,8 @@ public object ClientShadowingHeaders : Api() {
                 Status.Ok with body(MediaType.PlainText, textFormat) with
                     headersOf(header.string("clientShadowingHeadersApi"), header.string("X-Trace"))
             )
+}
+
+public class ClientClassApi : Api() {
+    public val ping by get(root / "ping")
 }

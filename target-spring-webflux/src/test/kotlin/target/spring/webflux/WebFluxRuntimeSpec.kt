@@ -244,8 +244,6 @@ private fun handlerSource(
         import reactor.core.publisher.Mono
 
         class BooksHandler : BooksServer {
-            override val booksApi: Books = Books
-
             override $function list(xRequestId: UUID, page: Int, authorId: List<AuthorId>?): $listType {
                 val authors = authorId?.joinToString("|") { id -> id.value } ?: "none"
                 return $listBody

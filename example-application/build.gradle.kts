@@ -110,6 +110,12 @@ tapik {
     }
     // end::java-httpclient-execution[]
 
+    // tag::typescript-fetch-execution[]
+    typescriptFetch("frontend") {
+        outputDirectory = layout.buildDirectory.dir("typescript/api")
+    }
+    // end::typescript-fetch-execution[]
+
     // tag::webmvc-execution[]
     springWebMvc("server") {
         packageName("com.example.library.generated")

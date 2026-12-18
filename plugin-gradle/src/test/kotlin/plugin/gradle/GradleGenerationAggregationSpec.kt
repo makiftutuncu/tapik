@@ -7,6 +7,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import java.nio.file.Path
 
 class GradleGenerationAggregationSpec :
     FunSpec({
@@ -32,6 +33,66 @@ class GradleGenerationAggregationSpec :
 
             aggregate.artifacts.map(GeneratedArtifact::relativePath) shouldContainExactly
                 listOf("sources/Client.kt", "resources/client.properties", "documentation/openapi.json")
+        }
+
+        test("leave external artifacts out of the output root and route them to their execution directory") {
+            val frontend = Path.of("frontend/src/api")
+            val generations =
+                listOf(
+                    GradleExecutionGeneration(
+                        "docs",
+                        GenerationResult(listOf(artifact("openapi.json", ArtifactKind.DOCUMENTATION)))
+                    ),
+                    GradleExecutionGeneration(
+                        "typescript",
+                        GenerationResult(
+                            listOf(
+                                artifact("index.ts", ArtifactKind.EXTERNAL),
+                                artifact("books.ts", ArtifactKind.EXTERNAL)
+                            )
+                        ),
+                        externalOutputDirectory = frontend
+                    )
+                )
+
+            aggregateGradleGenerationResults(
+                generations
+            ).artifacts.map(GeneratedArtifact::relativePath) shouldContainExactly
+                listOf("documentation/openapi.json")
+            externalGradleGenerations(generations, Path.of("build/generated/tapik")).single().run {
+                executionName shouldBe "typescript"
+                outputDirectory shouldBe frontend.toAbsolutePath()
+                result.artifacts.map(GeneratedArtifact::relativePath) shouldContainExactly
+                    listOf("index.ts", "books.ts")
+            }
+        }
+
+        test("reject external artifacts without a directory and overlapping external directories") {
+            val root = Path.of("build/generated/tapik")
+            val external = GenerationResult(listOf(artifact("index.ts", ArtifactKind.EXTERNAL)))
+
+            shouldThrow<IllegalStateException> {
+                externalGradleGenerations(listOf(GradleExecutionGeneration("custom", external)), root)
+            }.message shouldBe
+                "tapik execution 'custom' generated external artifacts, but its execution type declares no output " +
+                "directory for them"
+            shouldThrow<IllegalStateException> {
+                externalGradleGenerations(
+                    listOf(GradleExecutionGeneration("inside", external, root.resolve("typescript"))),
+                    root
+                )
+            }.message shouldBe
+                "tapik execution 'inside' output directory ${root.resolve("typescript").toAbsolutePath()} must be " +
+                "outside the task output root ${root.toAbsolutePath()}"
+            shouldThrow<IllegalStateException> {
+                externalGradleGenerations(
+                    listOf(
+                        GradleExecutionGeneration("first", external, Path.of("frontend/api")),
+                        GradleExecutionGeneration("second", external, Path.of("frontend/api/admin"))
+                    ),
+                    root
+                )
+            }.message shouldBe "tapik executions 'first' and 'second' must use separate output directories"
         }
 
         test("merge compatible shared artifacts at their first claim") {

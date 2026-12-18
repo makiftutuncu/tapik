@@ -75,3 +75,6 @@ ext:
       - dir: target-openapi/src/test/kotlin/target/openapi
         files: OpenApiExamples.kt
         into: modules/ROOT/examples/openapi
+      - dir: target-typescript-fetch/src/test/resources/typescript-runtime
+        files: typed-use.ts
+        into: modules/ROOT/examples/typescript

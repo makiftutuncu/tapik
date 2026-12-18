@@ -370,6 +370,37 @@ include::example$gradle/application/build.gradle.kts[tags=mode;java-httpclient-e
 Generation fails for a `CONNECT` endpoint and for request headers that `HttpClient` manages; see
 xref:clients/java-httpclient.adoc#_unsupported_endpoints[unsupported endpoints].
 
+== TypeScript fetch
+
+Target ID: `typescript-fetch`
+
+The target has no options. It produces `models.ts`, one file per selected API named after the API in lowercase,
+`runtime.ts`, and `index.ts`, all as `EXTERNAL` artifacts: Maven writes them to the execution's `outputDirectory`
+without adding them to the build, and Gradle writes them to the execution's required `outputDirectory`.
+
+[tabs]
+====
+Maven::
++
+[source,xml]
+----
+include::example$application/pom.xml[tag=typescript-fetch-execution,indent=0]
+----
+
+Gradle::
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;typescript-fetch-execution]
+}
+----
+====
+
+Generated names start with the API's type name, such as `BooksListRequest`, `BooksGetResponse`, `BooksClient`, and
+`FetchBooksClient`. Models use the last segment of their schema name, such as `Book`. See
+xref:clients/typescript-fetch.adoc#_unsupported_endpoints[unsupported endpoints] for the shapes the target rejects.
+
 == Naming and collisions
 
 Generated types keep readable simple names such as `BooksClient` and `BooksServer`. Each API gets its own package:
