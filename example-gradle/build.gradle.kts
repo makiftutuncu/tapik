@@ -4,5 +4,5 @@ plugins {
 
 allprojects {
     group = "com.example.library"
-    version = "0.7.1-SNAPSHOT"
+    version = providers.gradleProperty("tapikVersion").get()
 }

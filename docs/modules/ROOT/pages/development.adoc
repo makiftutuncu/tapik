@@ -23,8 +23,8 @@ explicit repository, never implicitly from `mavenLocal()`. After staging matchin
   -PtapikVersion={tapik-version}
 ----
 
-The same repository can run the source-backed example. Its build files declare the tapik version literally, and
-`scripts/set-version.mjs` updates them together with the POMs:
+The same repository can run the source-backed example. Its build reads the tapik version from the `tapikVersion`
+property in `example-gradle/gradle.properties`, which `scripts/set-version.mjs` updates together with the POMs:
 
 [,shell]
 ----

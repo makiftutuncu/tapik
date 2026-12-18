@@ -27,15 +27,21 @@ Maven::
 [source,xml]
 ----
 <dependencies>
+include::example$ktor/pom.xml[tag=compiled-api-dependency,indent=4]
 include::example$ktor/pom.xml[tag=ktor-dependencies,indent=4]
 </dependencies>
 ----
 
 Gradle::
 +
+Declare the API on both `implementation` and `tapikApiDependency`: the first lets application source import it, the
+second makes its registry available to generation.
++
 [source,kotlin]
 ----
 dependencies {
+include::example$gradle/ktor/build.gradle.kts[tags=bom;compiled-api-dependencies]
+
 include::example$gradle/ktor/build.gradle.kts[tag=ktor-dependencies]
 }
 ----

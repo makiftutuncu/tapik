@@ -10,8 +10,10 @@ plugins {
 }
 
 // tag::api-dependencies[]
+val tapikVersion = providers.gradleProperty("tapikVersion").get()
+
 dependencies {
-    implementation(platform("dev.akif:tapik-bom:0.7.1-SNAPSHOT"))
+    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
     implementation("dev.akif:tapik-core")
     implementation("dev.akif:tapik-format-jackson")
 }

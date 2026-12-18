@@ -9,13 +9,19 @@ plugins {
     id("dev.akif.tapik.plugin.gradle")
 }
 
+val tapikVersion = providers.gradleProperty("tapikVersion").get()
+
 dependencies {
-    implementation(platform("dev.akif:tapik-bom:0.7.1-SNAPSHOT"))
+    // tag::bom[]
+    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
     implementation(platform("io.ktor:ktor-bom:3.6.2"))
+    // end::bom[]
     testImplementation(platform("io.kotest:kotest-bom:6.2.4"))
 
+    // tag::compiled-api-dependencies[]
     implementation(project(":contract"))
     tapikApiDependency(project(":contract"))
+    // end::compiled-api-dependencies[]
 
     // tag::ktor-dependencies[]
     implementation("dev.akif:tapik-target-ktor-server")

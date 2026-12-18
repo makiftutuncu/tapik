@@ -29,16 +29,37 @@ does not search project classes for APIs.
 ====
 Maven::
 +
+--
+Declare the tapik version once as a property; every later snippet refers to it as `${tapik.version}`:
+
+[source,xml]
+----
+<properties>
+include::example$contract/pom.xml[tag=tapik-version,indent=4]
+</properties>
+----
+
 Add tapik to `kotlin-maven-plugin`. `kotlin.version` is the Kotlin version your build already uses:
-+
+
 [source,xml]
 ----
 include::example$contract/pom.xml[tag=compiler-plugin,indent=0]
 ----
+--
 
 Gradle::
 +
 --
+Declare the tapik version once in `gradle.properties`; later snippets read it as `tapikVersion`:
+
+[source,properties]
+----
+include::example$gradle/gradle.properties[tag=tapik-version]
+----
+
+If your build uses a version catalog, declare the version there instead; see
+xref:reference/gradle.adoc#version-catalog[Use a version catalog].
+
 Declare the tapik Gradle plugin version next to the Kotlin plugin in the `pluginManagement` block of
 `settings.gradle.kts`. tapik publishes the plugin to Maven Central, so include `mavenCentral()` in
 `pluginManagement.repositories`:

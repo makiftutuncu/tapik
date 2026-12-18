@@ -45,6 +45,9 @@ ext:
       - dir: example-gradle
         files: settings.gradle.kts
         into: modules/ROOT/examples/gradle
+      - dir: example-gradle
+        files: gradle.properties
+        into: modules/ROOT/examples/gradle
       - dir: plugin-gradle/src/test/resources/examples/gradle
         files: '*'
         into: modules/ROOT/examples/gradle/dsl

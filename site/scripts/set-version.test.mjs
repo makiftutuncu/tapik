@@ -35,13 +35,16 @@ test('update discovered POMs and Antora metadata while preserving marked and his
     await writeFile(path.join(repository, 'expected.json'), '{"version":"@TAPIK_VERSION@"}\n')
     await mkdir(path.join(repository, 'example-gradle'), { recursive: true })
     await writeFile(
-      path.join(repository, 'example-gradle', 'settings.gradle.kts'),
-      'plugins { id("dev.akif.tapik.plugin.gradle") version "0.6.0" }\n'
+      path.join(repository, 'example-gradle', 'gradle.properties'),
+      'org.gradle.caching=true\nlibraryVersion=0.6.0\ntapikVersion=0.6.0\n'
     )
-    await writeFile(
-      path.join(repository, 'example-gradle', 'build.gradle.kts'),
-      'dependencies { implementation(platform("dev.akif:tapik-bom:0.6.0")) }\nval unrelated = "10.6.0"\n'
-    )
+    const gradleBuild =
+      'val tapikVersion = providers.gradleProperty("tapikVersion").get()\n' +
+      'dependencies {\n' +
+      '    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))\n' +
+      '    implementation("com.example:library-api:0.6.0")\n' +
+      '}\n'
+    await writeFile(path.join(repository, 'example-gradle', 'build.gradle.kts'), gradleBuild)
 
     await setProjectVersion(repository, '0.6.1-SNAPSHOT')
 
@@ -62,13 +65,10 @@ test('update discovered POMs and Antora metadata while preserving marked and his
     )
     assert.equal(await readFile(path.join(repository, 'expected.json'), 'utf8'), '{"version":"@TAPIK_VERSION@"}\n')
     assert.equal(
-      await readFile(path.join(repository, 'example-gradle', 'settings.gradle.kts'), 'utf8'),
-      'plugins { id("dev.akif.tapik.plugin.gradle") version "0.6.1-SNAPSHOT" }\n'
+      await readFile(path.join(repository, 'example-gradle', 'gradle.properties'), 'utf8'),
+      'org.gradle.caching=true\nlibraryVersion=0.6.0\ntapikVersion=0.6.1-SNAPSHOT\n'
     )
-    assert.equal(
-      await readFile(path.join(repository, 'example-gradle', 'build.gradle.kts'), 'utf8'),
-      'dependencies { implementation(platform("dev.akif:tapik-bom:0.6.1-SNAPSHOT")) }\nval unrelated = "10.6.0"\n'
-    )
+    assert.equal(await readFile(path.join(repository, 'example-gradle', 'build.gradle.kts'), 'utf8'), gradleBuild)
   } finally {
     await rm(repository, { recursive: true, force: true })
   }

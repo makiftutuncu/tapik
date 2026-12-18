@@ -76,17 +76,27 @@ signatures and other non-executable notation may remain inline.
 
 Every build-tool-dependent snippet is shown for both Maven and Gradle at the same place on the same page, as a tab set
 built with the pinned Asciidoctor Tabs extension. Its tabs are labeled `Maven` and `Gradle`, in that order, and are
-synchronized: choosing a build tool selects it in every tab set and is remembered across pages. The site UI styles tabs
-for both light and dark themes. Build-tool-neutral content, such as endpoint definitions and generated output, is not
+synchronized: choosing a build tool selects it in every tab set and is remembered across pages. Tabs follow the WAI-ARIA
+tabs keyboard pattern: arrow keys, Home, and End move to and select a tab, and Enter or Space selects the focused one.
+When the browser denies Web Storage, tabs still work and synchronize within the page; only the remembered choice is
+lost. The site UI styles tabs for both light and dark themes. Build-tool-neutral content, such as endpoint definitions and generated output, is not
 duplicated into tabs. Where a capability exists for only one build tool, the page says so instead of showing an empty
 tab. Documentation validation rejects a collected Maven or Gradle build-file fragment that is not inside such a tab set,
 and a tab set whose tabs are not exactly `Maven` then `Gradle`; only the Maven and Gradle reference pages, which are
 dedicated to one build tool, are exempt.
 
-A collected fragment shows exactly what a reader would write in their own build. Build files of the runnable examples
-declare tapik's version as a literal value, kept in step with the root Maven version by the release version script, and
-tagged regions exclude repository plumbing such as version lookups, local repository wiring, and test-only settings.
-Build-tool-dependent shell commands and output locations use the same Maven and Gradle tabs.
+A collected fragment shows exactly what a reader would write in their own build. Each runnable example build declares
+tapik's version once, as the `tapik.version` property in Maven and the `tapikVersion` Gradle property in
+`gradle.properties`, and every tapik coordinate and plugin version refers to that property rather than repeating the
+version. The release version script updates only those declarations, together with the root Maven version, so it
+never rewrites unrelated versions. Tagged regions exclude repository plumbing such as local repository wiring and
+test-only settings. Build-tool-dependent shell commands and output locations use the same Maven and Gradle tabs.
+
+The Gradle reference also shows how to declare tapik in a Gradle version catalog: one `tapik` version shared by the BOM
+and the plugin, BOM-managed libraries without versions, and how the catalog accessors replace the version declarations
+in the other snippets. The runnable examples do not use a catalog, so this TOML is shown inline and takes its version
+from the `tapik-version` attribute; catalog accessors appear only as single-line inline code. The quickstart links to
+it from its Gradle setup step.
 
 Dokka generates the Kotlin API reference. Because its Maven plugin does not aggregate Maven modules natively, the
 website build may present the Maven production source roots as one documentation module with a complete
