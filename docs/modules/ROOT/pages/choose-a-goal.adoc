@@ -11,7 +11,8 @@ other tools, follow the xref:documentation/openapi.adoc[OpenAPI guide].
 
 == Build an HTTP client
 
-Use the xref:clients/spring-restclient.adoc[Spring RestClient guide] to generate a typed client from your endpoints.
+Use the xref:clients/index.adoc[client guides] to generate a typed client from your endpoints for Spring RestClient,
+Spring WebClient, Ktor, or the JDK's built-in `HttpClient`.
 
 == Implement an HTTP server
 

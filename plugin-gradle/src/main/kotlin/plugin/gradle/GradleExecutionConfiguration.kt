@@ -21,6 +21,13 @@ internal fun TapikExecution.generationConfiguration(): Map<String, GradleConfigu
                 clientSuffix.orNull?.let { value -> put("clientSuffix", value.scalar()) }
             }
 
+        is SpringWebClientExecution ->
+            linkedMapOf<String, GradleConfigurationValue>().apply {
+                packageName.orNull?.let { value -> put("packageName", value.scalar()) }
+                clientSuffix.orNull?.let { value -> put("clientSuffix", value.scalar()) }
+                coroutines.orNull?.let { value -> put("coroutines", value.toString().scalar()) }
+            }
+
         is SpringWebMvcExecution ->
             linkedMapOf<String, GradleConfigurationValue>().apply {
                 packageName.orNull?.let { value -> put("packageName", value.scalar()) }
@@ -36,6 +43,12 @@ internal fun TapikExecution.generationConfiguration(): Map<String, GradleConfigu
             }
 
         is KtorClientExecution ->
+            linkedMapOf<String, GradleConfigurationValue>().apply {
+                packageName.orNull?.let { value -> put("packageName", value.scalar()) }
+                clientSuffix.orNull?.let { value -> put("clientSuffix", value.scalar()) }
+            }
+
+        is JavaHttpClientExecution ->
             linkedMapOf<String, GradleConfigurationValue>().apply {
                 packageName.orNull?.let { value -> put("packageName", value.scalar()) }
                 clientSuffix.orNull?.let { value -> put("clientSuffix", value.scalar()) }

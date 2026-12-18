@@ -79,6 +79,57 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>webclient-default</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>spring-webclient</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity.webclient</packageName>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>webclient-explicit</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>spring-webclient</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity</packageName>
+                                <clientSuffix>ReactiveClient</clientSuffix>
+                                <coroutines>false</coroutines>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>java-httpclient-default</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>java-httpclient</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity.jdk</packageName>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>java-httpclient-explicit</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>java-httpclient</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity</packageName>
+                                <clientSuffix>JdkClient</clientSuffix>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>webmvc-default</id>
                         <phase>generate-sources</phase>
                         <goals><goal>generate</goal></goals>

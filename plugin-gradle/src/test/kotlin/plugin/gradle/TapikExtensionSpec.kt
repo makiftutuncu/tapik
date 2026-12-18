@@ -326,4 +326,40 @@ class TapikExtensionSpec :
                 .dependencies
                 .map { dependency -> dependency.name } shouldContain "tapik-target-ktor-client"
         }
+
+        test("register Spring WebClient and Java HttpClient executions with their target IDs as default names") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+
+            extension.springWebClient(Action {})
+            extension.springWebClient("reactive", Action { execution -> execution.coroutines(false) })
+            extension.javaHttpClient(Action {})
+            extension.javaHttpClient("named", Action { execution -> execution.clientSuffix("JdkClient") })
+
+            val executions = extension.orderedExecutions.get()
+            executions.map { execution -> execution.name } shouldContainExactly
+                listOf("spring-webclient", "reactive", "java-httpclient", "named")
+            val webClient = executions[0] as SpringWebClientExecution
+            webClient.targetId shouldBe "spring-webclient"
+            webClient.coroutines.isPresent shouldBe false
+            (executions[1] as SpringWebClientExecution).coroutines.get() shouldBe false
+            val javaClient = executions[2] as JavaHttpClientExecution
+            javaClient.targetId shouldBe "java-httpclient"
+            javaClient.clientSuffix.isPresent shouldBe false
+            (executions[3] as JavaHttpClientExecution).clientSuffix.get() shouldBe "JdkClient"
+        }
+
+        test("add the built-in Spring WebClient and Java HttpClient targets to the target classpath") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+
+            val targets =
+                project.configurations
+                    .getByName("tapikTarget")
+                    .dependencies
+                    .map { dependency -> dependency.name }
+            targets shouldContain "tapik-target-spring-webclient"
+            targets shouldContain "tapik-target-java-httpclient"
+        }
     })

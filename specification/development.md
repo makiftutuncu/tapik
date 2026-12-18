@@ -133,8 +133,11 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | `plugin-maven` | `dev.akif:tapik-plugin-maven` |
 | `target-openapi` | `dev.akif:tapik-target-openapi` |
 | `target-spring-restclient` | `dev.akif:tapik-target-spring-restclient` |
+| `target-spring-webclient` | `dev.akif:tapik-target-spring-webclient` |
 | `target-spring-webmvc` | `dev.akif:tapik-target-spring-webmvc` |
 | `target-ktor-server` | `dev.akif:tapik-target-ktor-server` |
+| `target-ktor-client` | `dev.akif:tapik-target-ktor-client` |
+| `target-java-httpclient` | `dev.akif:tapik-target-java-httpclient` |
 | `test-fixtures` | `dev.akif:tapik-test-fixtures` |
 | `example-contract` | `dev.akif:tapik-example-contract` |
 | `example-application` | `dev.akif:tapik-example-application` |
@@ -205,8 +208,9 @@ Target modules and Maven or Gradle adapters depend on `common-plugin`; a future 
 as well. The module must not depend on any build-tool API.
 
 Shared Spring integration code lives in `common-spring` under `dev.akif.tapik.common.spring`. The
-`target-spring-restclient` and `target-spring-webmvc` packages are respectively
-`dev.akif.tapik.target.spring.restclient` and `dev.akif.tapik.target.spring.webmvc`.
+`target-spring-restclient`, `target-spring-webclient`, and `target-spring-webmvc` packages are respectively
+`dev.akif.tapik.target.spring.restclient`, `dev.akif.tapik.target.spring.webclient`, and
+`dev.akif.tapik.target.spring.webmvc`. `target-java-httpclient` uses `dev.akif.tapik.target.java.httpclient`.
 
 Other module packages follow the same folder-name hierarchy: `common-format` uses `dev.akif.tapik.common.format`,
 `common-plugin` uses `dev.akif.tapik.common.plugin`, `plugin-compiler` uses `dev.akif.tapik.plugin.compiler`,
@@ -227,8 +231,9 @@ production modules.
 The `example-contract` and `example-application` modules form the runnable Maven example and own the end-to-end Maven
 coverage. The API module publishes ordinary endpoint values, Jackson-backed formats, and a compiler-generated registry; its
 OpenAPI execution also verifies the same-module `process-classes` workflow. The application consumes that compiled
-API artifact and runs OpenAPI, Spring RestClient, and Spring WebMVC generation during `generate-sources`, allowing its main
-source to implement generated servers and construct a generated client backed by Spring's `RestClient`. API selection,
+API artifact and runs OpenAPI, Spring RestClient, Spring WebClient, Java HttpClient, and Spring WebMVC generation
+during `generate-sources`, allowing its main source to implement generated servers and construct generated clients
+backed by Spring's `RestClient` and `WebClient` and by the JDK's `HttpClient`. API selection,
 BOM coverage, generated-source compilation, Spring runtime behavior, and golden OpenAPI artifacts are verified here
 rather than in parallel Maven-only fixture modules. The example is built and tested in the normal reactor so its
 documented configuration cannot drift from supported behavior.

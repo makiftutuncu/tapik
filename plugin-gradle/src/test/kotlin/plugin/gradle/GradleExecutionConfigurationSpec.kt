@@ -115,4 +115,42 @@ class GradleExecutionConfigurationSpec :
                     "clientSuffix" to ScalarGradleConfigurationValue("KtorClient")
                 )
         }
+
+        test("translate Spring WebClient and Java HttpClient values and omit unset ones") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+            extension.springWebClient("webclient-defaults", Action {})
+            extension.springWebClient(
+                "webclient-explicit",
+                Action { execution ->
+                    execution.packageName("com.example.reactive")
+                    execution.clientSuffix("ReactiveClient")
+                    execution.coroutines(false)
+                }
+            )
+            extension.javaHttpClient("java-defaults", Action {})
+            extension.javaHttpClient(
+                "java-explicit",
+                Action { execution ->
+                    execution.packageName("com.example.jdk")
+                    execution.clientSuffix("JdkClient")
+                }
+            )
+
+            val executions = extension.orderedExecutions.get()
+            executions[0].generationConfiguration() shouldContainExactly emptyMap()
+            executions[1].generationConfiguration() shouldContainExactly
+                linkedMapOf(
+                    "packageName" to ScalarGradleConfigurationValue("com.example.reactive"),
+                    "clientSuffix" to ScalarGradleConfigurationValue("ReactiveClient"),
+                    "coroutines" to ScalarGradleConfigurationValue("false")
+                )
+            executions[2].generationConfiguration() shouldContainExactly emptyMap()
+            executions[3].generationConfiguration() shouldContainExactly
+                linkedMapOf(
+                    "packageName" to ScalarGradleConfigurationValue("com.example.jdk"),
+                    "clientSuffix" to ScalarGradleConfigurationValue("JdkClient")
+                )
+        }
     })

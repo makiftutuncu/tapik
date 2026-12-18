@@ -110,6 +110,28 @@ abstract class TapikExtension
         }
 
         /**
+         * Registers a Spring WebClient execution named `spring-webclient`.
+         *
+         * @param action configures the Spring WebClient execution.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun springWebClient(action: Action<in SpringWebClientExecution>) = springWebClient("spring-webclient", action)
+
+        /**
+         * Registers a Spring WebClient execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the Spring WebClient execution.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun springWebClient(
+            name: String,
+            action: Action<in SpringWebClientExecution>
+        ) {
+            register(name, objects.newInstance(SpringWebClientExecution::class.java, name), action)
+        }
+
+        /**
          * Registers a Spring WebMVC execution named `spring-webmvc`.
          *
          * @param action configures the Spring WebMVC execution.
@@ -173,6 +195,28 @@ abstract class TapikExtension
             action: Action<in KtorClientExecution>
         ) {
             register(name, objects.newInstance(KtorClientExecution::class.java, name), action)
+        }
+
+        /**
+         * Registers a Java HttpClient execution named `java-httpclient`.
+         *
+         * @param action configures the Java HttpClient execution.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun javaHttpClient(action: Action<in JavaHttpClientExecution>) = javaHttpClient("java-httpclient", action)
+
+        /**
+         * Registers a Java HttpClient execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the Java HttpClient execution.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun javaHttpClient(
+            name: String,
+            action: Action<in JavaHttpClientExecution>
+        ) {
+            register(name, objects.newInstance(JavaHttpClientExecution::class.java, name), action)
         }
 
         /**

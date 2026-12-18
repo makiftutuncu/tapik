@@ -86,6 +86,17 @@ tapik {
         clientSuffix("Client")
     }
 
+    springWebClient("catalogReactiveClient") {
+        packageName("com.example.generated.reactive")
+        clientSuffix("Client")
+        coroutines(true)
+    }
+
+    javaHttpClient("catalogJdkClient") {
+        packageName("com.example.generated.jdk")
+        clientSuffix("Client")
+    }
+
     springWebMvc("catalogServer") {
         packageName("com.example.generated")
         serverSuffix("Server")
@@ -105,12 +116,14 @@ selected by default: applying the plugin without invoking generation remains val
 without a mode fails. Repeating the same mode is harmless, but selecting a different mode after one has already been
 selected fails during configuration.
 
-`openApi`, `springRestClient`, `springWebMvc`, and `ktorServer` each enable and configure their target, retaining the earlier plugin's
+`openApi`, `springRestClient`, `springWebClient`, `springWebMvc`, `ktorServer`, `ktorClient`, and `javaHttpClient`
+each enable and configure their target, retaining the earlier plugin's
 useful generator-block behavior. The optional argument is the execution's stable Gradle name, not the target ID or an
 output name. A target has no executions when its method is absent, and the same target may have several differently
 configured executions. The overload without a name uses the target ID as its execution name; additional executions of
 that target therefore require explicit unique names. OpenAPI format and component naming are enums.
-Known Spring and Ktor naming options are dedicated string properties and are validated as Kotlin names by their targets.
+Known Spring, Ktor, and Java HttpClient naming options are dedicated string properties and are validated as Kotlin
+names by their targets. The WebClient `coroutines` option is a boolean property.
 
 Custom service-loaded targets use `target(executionName, targetId) { ... }`. Only that escape hatch accepts target-owned
 configuration names. Its overloaded scalar, list, and object builders construct the complete host-neutral
@@ -331,9 +344,10 @@ runtime configurations:
 - `tapikApiDependency` contains compiled API artifacts and their runtime dependencies. It has no default dependency;
   `tapikApiDependencyClasspath` is the registry input only in compiled API dependency mode. A project dependency retains its
   producing task dependency.
-- `tapikTarget` contains generation-target providers and their runtime dependencies. The plugin adds
-  `dev.akif:tapik-target-openapi`, `dev.akif:tapik-target-spring-restclient`, and
-  `dev.akif:tapik-target-spring-webmvc` at the applied plugin version. User-declared custom target artifacts are
+- `tapikTarget` contains generation-target providers and their runtime dependencies. The plugin adds every built-in
+  target artifact, `dev.akif:tapik-target-openapi`, `dev.akif:tapik-target-spring-restclient`,
+  `dev.akif:tapik-target-spring-webclient`, `dev.akif:tapik-target-spring-webmvc`, `dev.akif:tapik-target-ktor-server`,
+  `dev.akif:tapik-target-ktor-client`, and `dev.akif:tapik-target-java-httpclient`, at the applied plugin version. User-declared custom target artifacts are
   additive. `tapikTargetClasspath` presents built-in and custom targets through the same service-provider boundary.
 
 The public dependency syntax is ordinary Gradle dependency notation:
@@ -497,8 +511,8 @@ The repository contains one runnable Gradle multi-project build with an API proj
 project. It reuses the same ordinary Kotlin API and application sources as the Maven example: it does not translate
 endpoints into another model or maintain Gradle-specific endpoint definitions. The API project demonstrates same-project
 OpenAPI generation; the application consumes that project through both its ordinary dependency and
-`tapikApiDependency`, then generates OpenAPI, Spring RestClient, and Spring WebMVC artifacts in compiled API dependency
-mode.
+`tapikApiDependency`, then generates OpenAPI, Spring RestClient, Spring WebClient, Java HttpClient, and Spring WebMVC
+artifacts in compiled API dependency mode.
 
 Public Gradle documentation takes Kotlin and Groovy DSL fragments from files exercised by the Gradle test suite or the
 runnable example. It documents automatic compiler-plugin activation, explicit modes, dependency configurations,

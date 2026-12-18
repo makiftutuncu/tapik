@@ -32,6 +32,21 @@ tapik {
         packageName("com.example.parity")
         clientSuffix("HttpClient")
     }
+    springWebClient("webclient-default") {
+        packageName("com.example.parity.webclient")
+    }
+    springWebClient("webclient-explicit") {
+        packageName("com.example.parity")
+        clientSuffix("ReactiveClient")
+        coroutines(false)
+    }
+    javaHttpClient("java-httpclient-default") {
+        packageName("com.example.parity.jdk")
+    }
+    javaHttpClient("java-httpclient-explicit") {
+        packageName("com.example.parity")
+        clientSuffix("JdkClient")
+    }
     springWebMvc("webmvc-default") {}
     springWebMvc("webmvc-explicit") {
         packageName("com.example.parity")

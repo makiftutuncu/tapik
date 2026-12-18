@@ -33,6 +33,11 @@ the application dependency supplies the runtime classes referenced by generated 
 |The RestClient generation target and runtime support used by generated clients.
 |The build host supplies the target; the application also needs it on its compile and runtime classpaths.
 
+|`dev.akif:tapik-target-spring-webclient`
+|The WebClient generation target and runtime support used by generated clients.
+|The build host supplies the target; the application also needs it on its compile and runtime classpaths, with
+  `kotlinx-coroutines-reactor` when generated methods suspend.
+
 |`dev.akif:tapik-target-spring-webmvc`
 |The WebMVC generation target and runtime support used by generated servers.
 |The build host supplies the target; the application also needs it on its compile and runtime classpaths.
@@ -43,6 +48,10 @@ the application dependency supplies the runtime classes referenced by generated 
 
 |`dev.akif:tapik-target-ktor-client`
 |The Ktor client generation target and runtime support used by generated clients.
+|The build host supplies the target; the application also needs it on its compile and runtime classpaths.
+
+|`dev.akif:tapik-target-java-httpclient`
+|The Java HttpClient generation target and runtime support used by generated clients. It needs no framework.
 |The build host supplies the target; the application also needs it on its compile and runtime classpaths.
 
 |`dev.akif:tapik-plugin-maven`

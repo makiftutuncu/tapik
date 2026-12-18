@@ -1,0 +1,126 @@
+= Generate a Spring WebClient client
+:description: Generate a typed, non-blocking Spring WebClient interface from tapik endpoints.
+
+The `spring-webclient` target generates a non-blocking Kotlin client interface for each selected API. Each method takes
+the Kotlin values declared by an endpoint, sends an HTTP request through Spring `WebClient`, and returns a typed
+response. By default, generated methods are `suspend` functions that await the reactive exchange. Set `coroutines` to
+`false` to generate ordinary methods that return `Mono` instead.
+
+== Generate from a compiled API module
+
+Application code must be able to import the generated client before it compiles. Put endpoints in an API module, then
+generate from that module before the application compiles. Add the API dependency, client runtime, Spring starter, and
+`kotlinx-coroutines-reactor`. The coroutine bridge is optional in tapik's runtime, so a client generated with
+`coroutines` set to `false` can leave it out:
+
+[tabs]
+====
+Maven::
++
+[source,xml]
+----
+<dependencies>
+include::example$application/pom.xml[tag=compiled-api-dependency,indent=4]
+include::example$application/pom.xml[tag=webclient-dependencies,indent=4]
+</dependencies>
+----
+
+Gradle::
++
+Declare the API on both `implementation` and `tapikApiDependency`: the first lets application source import it, the
+second makes its registry available to generation.
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/application/build.gradle.kts[tags=bom;compiled-api-dependencies]
+
+include::example$gradle/application/build.gradle.kts[tag=webclient-dependencies]
+}
+----
+====
+
+The WebClient target accepts every HTTP method in tapik's DSL, including `CONNECT` and `QUERY`. Sending either method
+still depends on the configured Spring connector.
+
+Configure the target. The example also generates a RestClient client for the same API, so it sets `clientSuffix` to
+keep the two interface names apart:
+
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources`:
++
+[source,xml]
+----
+include::example$application/pom.xml[tag=webclient-execution,indent=0]
+----
+
+Gradle::
++
+Select compiled API dependency mode and declare a `springWebClient` execution:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;webclient-execution]
+}
+----
+====
+
+== Choose suspending or reactive methods
+
+[cols="1,3,3", options="header"]
+|===
+|`coroutines` |Generated method |Runtime requirement
+
+|`true` (default)
+|`public suspend fun list(): ListResponse`
+|`kotlinx-coroutines-reactor`, which provides the `awaitSingle()` bridge.
+
+|`false`
+|`public fun list(): Mono<ListResponse>`
+|Only Spring WebFlux.
+|===
+
+Both variants send the same request and decode responses the same way. A returned `Mono` is lazy: nothing is sent until
+it is subscribed, and each subscription sends a new request. In both variants, a response that does not match the
+endpoint fails with the same exception the RestClient target throws. A suspending method throws it, and a `Mono`
+signals it as an error.
+
+== Supply the runtime client
+
+For `Books`, the example generates a `BooksReactiveClient` interface with:
+
+* a `booksApi` property containing the API value;
+* a `webClientTransport` property containing the configured Spring transport;
+* a `list()` implementation that constructs, sends, and decodes the request;
+* a top-level shared `ListResponse` hierarchy containing `ListResponse.Ok(body: List<Book>)`.
+
+Application code supplies the actual API instance and transport. The runnable example wraps them in a normal Spring
+component:
+
+[source,kotlin]
+----
+include::example$application/BooksWebClient.kt[]
+----
+
+Inject `BooksWebClient` and call `list()` from a coroutine. The generated implementation encodes path, query, header,
+and body arguments with their endpoint formats, then matches the response status. It checks fixed headers and the
+media type, decodes values, and returns the corresponding sealed response. URI encoding, multiple request
+representations, and response conformance follow the
+xref:clients/spring-restclient.adoc#_supply_the_runtime_client[RestClient rules] exactly.
+
+The transport reads each response body fully into memory before decoding it. Generated clients suit ordinary
+request-response APIs; stream large downloads with `WebClient` directly.
+
+== Ownership boundary
+
+tapik generates the interface, endpoint method implementations, shared endpoint types, and wire conversion. Your
+application owns how the client is exposed, the `WebClient.Builder`, base URL, connector, filters, authentication,
+timeouts, observability, and Spring bean lifecycle.
+
+The WebClient target generates into the same packages as the other client targets and shares their
+`BooksEndpoints.kt` source. See
+xref:reference/generation-options.adoc#_spring_webclient[Spring WebClient target options] for naming configuration.
