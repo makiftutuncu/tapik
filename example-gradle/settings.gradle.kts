@@ -18,9 +18,10 @@ pluginManagement {
         }
     }
     // tag::plugin-versions[]
+    val tapikVersion = providers.gradleProperty("tapikVersion").get()
     plugins {
         id("org.jetbrains.kotlin.jvm") version "2.5.0"
-        id("dev.akif.tapik.plugin.gradle") version "0.7.1-SNAPSHOT"
+        id("dev.akif.tapik.plugin.gradle") version tapikVersion
     }
     // end::plugin-versions[]
 }

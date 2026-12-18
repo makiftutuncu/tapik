@@ -45,19 +45,29 @@ order, so clients, servers, and documentation can use the same endpoints.
 
 ## Supported integrations
 
-- **Build tools:** Maven and Gradle
-- **API documentation:** OpenAPI
-- **HTTP clients:** Spring RestClient
-- **HTTP servers:** Spring WebMVC
-- **Data formats:** Kotlin serialization and Jackson 3
+| Integration          | Artifact                                                                 |
+|----------------------|--------------------------------------------------------------------------|
+| Maven                | `dev.akif:tapik-plugin-maven`                                            |
+| Gradle               | `dev.akif:tapik-plugin-gradle`, plugin ID `dev.akif.tapik.plugin.gradle` |
+| OpenAPI 3.2.0        | `dev.akif:tapik-target-openapi`                                          |
+| Spring RestClient    | `dev.akif:tapik-target-spring-restclient`                                |
+| Spring WebMVC        | `dev.akif:tapik-target-spring-webmvc`                                    |
+| Ktor client          | `dev.akif:tapik-target-ktor-client`                                      |
+| Ktor server          | `dev.akif:tapik-target-ktor-server`                                      |
+| Kotlin serialization | `dev.akif:tapik-format-kotlinx`                                          |
+| Jackson 3            | `dev.akif:tapik-format-jackson`                                          |
+
+Every API module needs `dev.akif:tapik-core`. Import `dev.akif:tapik-bom` to keep all tapik artifacts on one version.
+The [artifacts reference](https://tapik.akif.dev/docs/reference/artifacts.html) explains where each one belongs.
 
 ## Requirements
 
 - Java 25
 - Kotlin 2.5.0
-- Maven 3.9+ or Gradle 9.1–9.9
+- Maven 3.9+ or Gradle 9.1 through 9.9
 
 The [quickstart](https://tapik.akif.dev/docs/getting-started.html) shows working paths for Maven and Gradle. See the
+[Maven reference](https://tapik.akif.dev/docs/reference/maven.html) and
 [Gradle reference](https://tapik.akif.dev/docs/reference/gradle.html) for complete configuration details.
 
 ## Build tapik for contributions

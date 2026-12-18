@@ -14,6 +14,7 @@
     <name>tapik runnable library example</name>
 
     <properties>
+        <tapik.version>0.7.1-SNAPSHOT</tapik.version>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
@@ -22,7 +23,7 @@
             <dependency>
                 <groupId>dev.akif</groupId>
                 <artifactId>tapik-bom</artifactId>
-                <version>0.7.1-SNAPSHOT</version>
+                <version>${tapik.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -34,7 +35,7 @@
         <dependency>
             <groupId>dev.akif</groupId>
             <artifactId>tapik-example-contract</artifactId>
-            <version>0.7.1-SNAPSHOT</version>
+            <version>${tapik.version}</version>
         </dependency>
         <!-- end::compiled-api-dependency[] -->
         <!-- tag::restclient-dependencies[] -->
@@ -89,7 +90,7 @@
             <plugin>
                 <groupId>dev.akif</groupId>
                 <artifactId>tapik-plugin-maven</artifactId>
-                <version>0.7.1-SNAPSHOT</version>
+                <version>${tapik.version}</version>
                 <executions>
                     <!-- tag::compiled-api-dependency-openapi[] -->
                     <execution>

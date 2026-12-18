@@ -3,7 +3,24 @@
 <script src="{{{uiRootPath}}}/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="{{{uiRootPath}}}/js/theme.js"></script>
-<script src="{{{uiRootPath}}}/js/vendor/tabs.js" data-sync-storage-key="tapik-tabs" data-sync-storage-scope="local"></script>
+<script src="{{{uiRootPath}}}/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '{{{uiRootPath}}}/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 {{#if env.SITE_SEARCH_PROVIDER}}
 <script src="{{{uiRootPath}}}/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="{{{siteRootPath}}}" data-snippet-length="120" src="{{{uiRootPath}}}/js/search-ui.js"></script>

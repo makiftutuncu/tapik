@@ -98,6 +98,47 @@ test('choosing a build tool selects it in every tab set and on later pages', asy
   )
 })
 
+test('build-tool tabs can be chosen with the keyboard', async ({ page }) => {
+  await page.goto('/docs/getting-started.html')
+  const tabSets = page.locator('.doc .tabs')
+  const maven = tabSets.first().getByRole('tab', { name: 'Maven' })
+  const gradle = tabSets.first().getByRole('tab', { name: 'Gradle' })
+  await expect(maven).toHaveAttribute('aria-selected', 'true')
+
+  await maven.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(gradle).toBeFocused()
+  for (const tabs of await tabSets.all()) {
+    await expect(tabs.getByRole('tab', { name: 'Gradle' })).toHaveAttribute('aria-selected', 'true')
+  }
+
+  await page.keyboard.press('Home')
+  await expect(maven).toBeFocused()
+  await expect(maven).toHaveAttribute('aria-selected', 'true')
+  await expect(tabSets.last().getByRole('tab', { name: 'Maven' })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('build-tool tabs still work when Web Storage is denied', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('Storage is denied.', 'SecurityError')
+      }
+    })
+  })
+  await page.goto('/docs/getting-started.html')
+  const tabs = page.locator('.doc .tabs').first()
+  await expect(tabs.locator('.tabpanel:visible')).toHaveCount(1)
+  await expect(tabs.getByRole('tab', { name: 'Maven' })).toHaveAttribute('aria-selected', 'true')
+
+  await tabs.getByRole('tab', { name: 'Gradle' }).click()
+  await expect(page.locator('.doc .tabs').last().getByRole('tab', { name: 'Gradle' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+})
+
 async function openMainMenu(page) {
   const toggle = page.getByRole('button', { name: 'Toggle main menu' })
   if (await toggle.isVisible()) await toggle.click()

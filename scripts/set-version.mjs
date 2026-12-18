@@ -45,10 +45,11 @@ export async function setProjectVersion(repository, requestedVersion) {
     throw new Error('The root POM does not contain its own current version.')
   }
 
-  for (const relativePath of await findFiles(repository, name => name.endsWith('.gradle.kts'))) {
+  const gradlePropertiesPaths = await findFiles(repository, name => name === 'gradle.properties')
+  for (const relativePath of gradlePropertiesPaths) {
     const filePath = path.join(repository, relativePath)
     const source = await readFile(filePath, 'utf8')
-    const updated = updateGradleVersions(source, currentVersion, requestedVersion)
+    const updated = updateGradleProperties(source, currentVersion, requestedVersion)
     if (updated !== source) {
       await writeFile(filePath, updated)
       changedFiles.push(relativePath)
@@ -71,6 +72,7 @@ export async function setProjectVersion(repository, requestedVersion) {
   if (updatedDescriptors === 0) throw new Error('No Antora component declares the tapik-version attribute.')
 
   await assertPomsSynchronized(repository, updatedPomPaths, currentVersion)
+  await assertGradlePropertiesSynchronized(repository, gradlePropertiesPaths, requestedVersion)
   await assertAntoraSynchronized(repository, antoraDescriptors, requestedVersion)
   return { currentVersion, requestedVersion, changed: true, changedFiles }
 }
@@ -83,10 +85,10 @@ function updatePomVersions(source, currentVersion, requestedVersion) {
   return updated
 }
 
-// Gradle examples declare tapik's version literally, as a plugin version ("x") or a coordinate suffix (:x").
-function updateGradleVersions(source, currentVersion, requestedVersion) {
-  const literal = new RegExp(`([":])${escapeRegExp(currentVersion)}"`, 'g')
-  return source.replace(literal, `$1${requestedVersion}"`)
+// Gradle builds declare tapik's version once, as the tapikVersion property; build scripts only reference it.
+function updateGradleProperties(source, currentVersion, requestedVersion) {
+  const property = new RegExp(`^([ \\t]*tapikVersion[ \\t]*[=:][ \\t]*)${escapeRegExp(currentVersion)}([ \\t]*)$`, 'gm')
+  return source.replace(property, `$1${requestedVersion}$2`)
 }
 
 function updateAntoraVersion(source, currentVersion, requestedVersion, relativePath) {
@@ -144,6 +146,17 @@ async function assertPomsSynchronized(repository, pomPaths, previousVersion) {
       source.includes(`<tapik.version>${previousVersion}</tapik.version>`)
     ) {
       throw new Error(`${relativePath} still contains the old project version '${previousVersion}'.`)
+    }
+  }
+}
+
+async function assertGradlePropertiesSynchronized(repository, propertiesPaths, requestedVersion) {
+  for (const relativePath of propertiesPaths) {
+    const source = await readFile(path.join(repository, relativePath), 'utf8')
+    for (const [, version] of source.matchAll(/^[ \t]*tapikVersion[ \t]*[=:][ \t]*(\S*)[ \t]*$/gm)) {
+      if (version !== requestedVersion) {
+        throw new Error(`${relativePath} declares tapikVersion '${version}' instead of '${requestedVersion}'.`)
+      }
     }
   }
 }

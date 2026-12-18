@@ -10,9 +10,11 @@ plugins {
     id("dev.akif.tapik.plugin.gradle")
 }
 
+val tapikVersion = providers.gradleProperty("tapikVersion").get()
+
 dependencies {
     // tag::bom[]
-    implementation(platform("dev.akif:tapik-bom:0.7.1-SNAPSHOT"))
+    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
     // end::bom[]
     implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
     testImplementation(platform("io.kotest:kotest-bom:6.2.4"))

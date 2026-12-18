@@ -42,6 +42,37 @@ Import `dev.akif:tapik-bom:{tapik-version}` for ordinary tapik dependencies. The
 in the plugins block. All resolved `dev.akif:tapik-*` modules used during generation must match that plugin version; tapik
 reports every mismatched coordinate before loading providers or changing output.
 
+[[version-catalog]]
+=== Use a version catalog
+
+In a build with a version catalog, declare tapik's version once in `gradle/libs.versions.toml` and refer to it from both
+the BOM and the plugin, so they cannot drift apart. Libraries managed by the BOM need no version of their own:
+
+[source,toml,subs="+attributes"]
+----
+[versions]
+tapik = "{tapik-version}"
+
+[libraries]
+tapik-bom = { module = "dev.akif:tapik-bom", version.ref = "tapik" }
+tapik-core = { module = "dev.akif:tapik-core" }
+tapik-format-jackson = { module = "dev.akif:tapik-format-jackson" }
+
+[plugins]
+tapik = { id = "dev.akif.tapik.plugin.gradle", version.ref = "tapik" }
+----
+
+The catalog then replaces the version declarations shown elsewhere in this guide:
+
+* Apply the plugin with `alias(libs.plugins.tapik)` in the project's `plugins` block instead of declaring its version in
+  `settings.gradle.kts`. Gradle still resolves it from `pluginManagement.repositories`, so keep `mavenCentral()` there.
+* Import the BOM with `implementation(platform(libs.tapik.bom))`.
+* Add tapik libraries without versions, such as `implementation(libs.tapik.core)` and
+  `implementation(libs.tapik.format.jackson)`.
+
+Everything else, including the `tapik { ... }` configuration and `tapikApiDependency`, is the same with or without a
+catalog.
+
 == Choose one explicit mode
 
 Generation has no default mode. Calling `tapikGenerate` without one fails, while applying the plugin only for compiler
