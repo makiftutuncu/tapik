@@ -160,7 +160,7 @@ types, would then clash, so tapik separates or rejects them:
   execution then generates that API into one extra package segment named after its target ID, keeping only ASCII
   letters and digits: `ktor-client` becomes `ktorclient`, `ktor-server` becomes `ktorserver`, `spring-restclient`
   becomes `springrestclient`, `spring-webclient` becomes `springwebclient`, `spring-webmvc` becomes `springwebmvc`,
-  and `java-httpclient` becomes `javahttpclient`. For example, a server for `com.b.Books`
+  `spring-webflux` becomes `springwebflux`, and `java-httpclient` becomes `javahttpclient`. For example, a server for `com.b.Books`
   generated after a client for `com.a.Books` under `packageName` `com.example.generated` uses
   `com.example.generated.books.ktorserver`. The host logs a warning for every separated API naming both API classes
   and both packages, so the move is never silent. Executions for the same API still share its package and endpoint
@@ -370,6 +370,53 @@ The Maven integration fixture consumes an API from a separate compiled API artif
 handler, adapter, and registration resource during `generate-sources`, and compiles an implementation of the generated
 interface. Boot and plain Spring application contexts discover the same adapters and serve typed responses through
 Spring's mock MVC runtime without per-API adapter configuration.
+
+## WebFlux generation target
+
+The `spring-webflux` target generates one public Kotlin handler interface, one internal Spring adapter, one shared
+endpoint-types source, and one registration resource for each selected API, with the same structure, naming, identity,
+request decoding, content negotiation, response encoding, and generation failures as the `spring-webmvc` target. The
+handler interface stays free of Spring annotations and wire types; the internal `@RestController` adapter receives wire
+values through Spring WebFlux's annotated-controller binding, decodes them through the endpoint's formats, calls the
+handler, and returns `ResponseEntity<ByteArray>` built from the selected output. `CONNECT` and `QUERY` fail generation
+because Spring WebFlux cannot map them, and outputs that declare `Content-Length`, or `Content-Type` alongside a body,
+fail as for WebMVC.
+
+The target configuration option `coroutines` selects how handlers and adapters expose asynchrony, with the same values
+and default as the [WebClient target](#webclient-generation-target):
+
+- With `coroutines` enabled, every handler method is a `suspend` function returning the shared response type, and every
+  adapter mapping is a `suspend` function returning `ResponseEntity<ByteArray>`. Spring WebFlux bridges them to Reactor
+  itself, so the application needs `kotlinx-coroutines-reactor` as Spring's own coroutine support does.
+- With `coroutines` disabled, every handler method is an ordinary function returning `Mono` of the shared response type,
+  and every adapter mapping returns `Mono<ResponseEntity<ByteArray>>`. The adapter decodes request values before calling
+  the handler and maps the handler's `Mono` through response encoding, so encoding failures and `406 Not Acceptable`
+  are emitted as error signals. Generated code does not reference coroutines.
+
+Any other `coroutines` value fails generation. Both modes share request decoding, error construction, and response
+construction, so switching modes changes only method signatures and how results are awaited. Request bodies are read
+completely into a byte array before decoding, like WebMVC; the target does not stream request or response bodies.
+
+Stable request decoding, HTTP error construction, and `ResponseEntity` construction live once in
+`tapik-target-spring-webflux`. `kotlinx-coroutines-reactor` is an optional dependency of the runtime artifact so
+applications using reactive return types do not receive it.
+
+`packageName`, `serverSuffix`, and `controllerSuffix` behave as for WebMVC, with the same defaults, and the extra
+package segment used for cross-execution separation is `springwebflux`. Unknown configuration names, non-scalar values,
+and invalid packages or suffixes fail before any artifact is returned.
+
+Generated adapters are registered exactly as WebMVC adapters are, from resources below
+`META-INF/tapik/spring/webflux/`. The runtime artifact provides `@EnableTapikWebFlux` for plain Spring applications and
+one Spring Boot auto-configuration entry that applies it, with the same canonical-bean, fail-fast handler resolution,
+and component-scan replacement rules described in [Adapter registration](#adapter-registration). Registration reads
+only the descriptors of its own integration, so WebMVC and WebFlux adapters never register one another. The registrar
+and descriptor loading are shared by both server targets in `tapik-common-spring`, which configures neither Spring MVC
+nor Spring WebFlux itself.
+
+The target has generated-source snapshot specifications for both modes, compiles generated sources against Spring
+WebFlux, and serves generated adapters in both modes through `WebTestClient`, checking request decoding, defaults,
+repeated queries, `400`, `406`, and `415` failures, response headers and bodies, and declared errors. The host-parity
+fixture includes default and explicitly configured `spring-webflux` executions.
 
 ## Target runtime conformance
 

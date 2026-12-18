@@ -50,6 +50,7 @@
         <module>plugin-compiler</module>
         <module>common-plugin</module>
         <module>common-format</module>
+        <module>format-gson</module>
         <module>format-jackson</module>
         <module>format-kotlinx</module>
         <module>test-fixtures</module>
@@ -59,6 +60,7 @@
         <module>target-spring-restclient</module>
         <module>target-spring-webclient</module>
         <module>target-spring-webmvc</module>
+        <module>target-spring-webflux</module>
         <module>target-ktor-server</module>
         <module>target-ktor-client</module>
         <module>target-java-httpclient</module>
@@ -67,6 +69,7 @@
         <module>example-contract</module>
         <module>example-application</module>
         <module>example-ktor</module>
+        <module>example-webflux</module>
     </modules>
 
     <properties>
@@ -428,6 +431,7 @@
                                 <excludeArtifact>tapik-example-contract</excludeArtifact>
                                 <excludeArtifact>tapik-example-application</excludeArtifact>
                                 <excludeArtifact>tapik-example-ktor</excludeArtifact>
+                                <excludeArtifact>tapik-example-webflux</excludeArtifact>
                             </excludeArtifacts>
                         </configuration>
                     </plugin>

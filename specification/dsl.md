@@ -343,6 +343,63 @@ nested custom behavior; callers own its accuracy and the matching mapper's encod
 formats do not enter the inferred-format cache, and cannot affect another call's schema. Supplying a schema must not
 change wire encoding or decoding.
 
+Gson body builders are provided independently by `dev.akif:tapik-format-gson`:
+
+```kotlin
+import dev.akif.tapik.format.gson.jsonBody
+
+val defaultJson = jsonBody<Book>()
+val configuredJson = jsonBody<Book>(format = applicationGson)
+```
+
+The default Gson format uses a `Gson` instance with tapik's Kotlin value-class adapter factory registered. A supplied
+`Gson` controls wire encoding, decoding, field naming, and exclusion. Gson formats are cached by registry, `Gson`, and
+Kotlin-type identity, with the same isolation and weak-retention rules as Jackson formats.
+
+Gson binds JSON to fields reflectively and ignores Kotlin nullability and constructor defaults, and its built-in
+adapters coerce JSON strings into numbers and Booleans. tapik keeps decoding type-safe instead of inheriting that
+leniency: a derived Gson format parses the body as strict JSON, rejects trailing content, and validates the parsed tree
+against the derived schema before binding. Every non-null Kotlin property is required and must not be `null`; only
+nullable properties may be absent or `null`, and an absent nullable property decodes as `null` even when its constructor
+declares a default. Scalars must have their schema's JSON kind, enums one of their encoded values, and arrays, maps, and
+objects their schema's shape at every depth, including through recursive references. A violation is a
+`DecodeResult.Failure`, like any other decoding failure. Encoding uses the supplied `Gson` unchanged, so whether a
+`null` property is omitted or written follows its `serializeNulls` setting; derived schemas mark nullable properties as
+optional either way.
+
+Gson schema derivation covers primitives, `String`, enums, lists, sets, arrays, maps whose keys encode as JSON strings,
+nullable values, objects, Kotlin value classes, and recursive references. An object schema follows Gson's effective
+reflective view of the class: its non-excluded fields, including superclass fields, named by `@SerializedName` or the
+configured field-naming strategy, in Gson's field order. Each field's Kotlin property supplies its type and nullability,
+and `@Deprecated` properties are marked deprecated. Gson serializes enums by name or `@SerializedName`; derivation uses
+each constant's actual encoded string and fails unless every constant encodes as a distinct string.
+
+Kotlin value classes are a Gson hazard: the JVM inlines them in some positions and boxes them in others, so plain Gson
+writes the same value either as its underlying value or as an object holding it. tapik's
+`KotlinValueClassTypeAdapterFactory` makes boxed positions, such as collection elements and roots, encode and decode
+as the underlying value too, so every position shares one wire shape. Inlined positions never call the value class's
+constructor, so Gson does not run its `init` validation there. A supplied `Gson` must register the factory before
+deriving a schema that contains a value class; derivation fails otherwise.
+
+Derivation inspects the type adapter Gson selects for every value. It rejects, at format construction, with
+`SchemaDerivationException` identifying the type or property and suggesting an explicit schema or a registry entry:
+custom type adapters, serializers, and deserializers registered for a type, including overrides of scalar, enum, and
+collection types; `@JsonAdapter`; a `LongSerializationPolicy` that writes numbers as strings; complex map-key
+serialization of non-scalar keys; sealed, abstract, and interface types; Java time types, which Gson cannot serialize
+without a custom adapter; and Kotlin properties without a backing field that Gson would serialize. Built-in Java time
+schemas are therefore available to Gson only through the registry or an explicit schema.
+
+`GsonSchemaRegistry` is an immutable set of schema registrations with the same matching, nullability, provider, and
+validation-bypass rules as `JacksonSchemaRegistry`. Providers receive Gson's resolved `TypeToken`. A registered value is
+caller-owned: decoding validation accepts any JSON value where a registered schema applies, and the matching adapter
+alone decides whether the value decodes. `jsonFormat`, `jsonBody`, and `deriveSchema` accept a registry through a
+`registry` parameter, defaulting to `GsonSchemaRegistry.Default`.
+
+`jsonFormat<Value>(format = gson, schema = schema)` and `jsonBody<Value>(format = gson, schema = schema)` attach the
+caller's root schema without attempting derivation, consulting the registry, or validating decoded trees; the caller
+owns its accuracy and Gson's leniency for that value. Explicit-schema formats do not enter the inferred-format cache.
+Decoding still parses strict JSON and rejects a decoded `null` root value.
+
 ## Request headers and input
 
 Request headers belong directly to an endpoint and append in declaration order:

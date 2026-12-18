@@ -16,6 +16,7 @@
 ** xref:endpoints/formats-and-schemas.adoc[Formats and schemas]
 *** xref:endpoints/formats/kotlin-serialization.adoc[Kotlin serialization]
 *** xref:endpoints/formats/jackson.adoc[Jackson]
+*** xref:endpoints/formats/gson.adoc[Gson]
 ** xref:endpoints/documentation-and-composition.adoc[Documentation and composition]
 * Generate documentation
 ** xref:documentation/index.adoc[Overview]
@@ -29,6 +30,7 @@
 * Implement servers
 ** xref:servers/index.adoc[Overview]
 ** xref:servers/spring-webmvc.adoc[Spring WebMVC]
+** xref:servers/spring-webflux.adoc[Spring WebFlux]
 ** xref:servers/ktor.adoc[Ktor]
 * Generation
 ** xref:generation/index.adoc[Generation model]

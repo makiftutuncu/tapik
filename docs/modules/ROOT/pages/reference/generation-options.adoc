@@ -185,6 +185,57 @@ When both Spring targets use the same `packageName` with Maven, they must also u
 always writes every execution below one root. Both executions then claim one shareable `BooksEndpoints.kt` path instead
 of placing duplicate declarations on separate compile roots.
 
+== Spring WebFlux
+
+Target ID: `spring-webflux`
+
+The target produces Kotlin `SOURCE` artifacts plus runtime `RESOURCE` descriptors below
+`META-INF/tapik/spring/webflux/`, used to register generated controllers. The runnable WebFlux example uses:
+
+[tabs]
+====
+Maven::
++
+[source,xml]
+----
+include::example$webflux/pom.xml[tag=webflux-execution,indent=0]
+----
+
+Gradle::
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/webflux/build.gradle.kts[tag=webflux-execution]
+}
+----
+====
+
+[cols="2,2,4", options="header"]
+|===
+|Option |Default |Meaning
+
+|`packageName`
+|The API's own package
+|Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  `com.example.generated.books`.
+
+|`serverSuffix`
+|`Server`
+|Valid Kotlin identifier appended to the API type name for the pure handler interface, such as `BooksServer`.
+
+|`controllerSuffix`
+|`GeneratedController`
+|Valid Kotlin identifier appended to the API type name for the Spring adapter, such as `BooksGeneratedController`.
+
+|`coroutines`
+|`true`
+|`true` generates `suspend` handler and controller methods and requires `kotlinx-coroutines-reactor` at runtime.
+  `false` generates handler methods returning `Mono`. Any other value fails.
+|===
+
+Use a different `serverSuffix` or `packageName` when it generates next to Spring WebMVC or Ktor server for the same API.
+
 == Ktor server
 
 Target ID: `ktor-server`
@@ -361,8 +412,8 @@ both map to `<packageName>.books`, and their generated declarations would clash 
 * *In one execution*, both would generate `BooksEndpoints` and, for a client, `BooksClient`. Generation fails before
   writing anything and names both API classes and the clashing declarations.
 * *In separate executions*, the later execution keeps generating, but moves the clashing API into one extra package
-  segment named after its target: `springrestclient`, `springwebclient`, `springwebmvc`, `ktorserver`, `ktorclient`,
-  or `javahttpclient`. It logs a warning naming both APIs and both packages.
+  segment named after its target: `springrestclient`, `springwebclient`, `springwebmvc`, `springwebflux`,
+  `ktorserver`, `ktorclient`, or `javahttpclient`. It logs a warning naming both APIs and both packages.
 
 For example, with `packageName` set to `com.example.generated`, a client execution for `com.a.Books` followed by a
 server execution for `com.b.Books` generates:

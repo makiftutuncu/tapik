@@ -53,6 +53,11 @@
             </dependency>
             <dependency>
                 <groupId>dev.akif</groupId>
+                <artifactId>tapik-format-gson</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.akif</groupId>
                 <artifactId>tapik-format-kotlinx</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -89,6 +94,11 @@
             <dependency>
                 <groupId>dev.akif</groupId>
                 <artifactId>tapik-target-spring-webmvc</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.akif</groupId>
+                <artifactId>tapik-target-spring-webflux</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

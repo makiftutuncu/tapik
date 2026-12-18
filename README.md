@@ -53,11 +53,13 @@ order, so clients, servers, and documentation can use the same endpoints.
 | Spring RestClient    | `dev.akif:tapik-target-spring-restclient`                                |
 | Spring WebClient     | `dev.akif:tapik-target-spring-webclient`                                 |
 | Spring WebMVC        | `dev.akif:tapik-target-spring-webmvc`                                    |
+| Spring WebFlux       | `dev.akif:tapik-target-spring-webflux`                                   |
 | Ktor client          | `dev.akif:tapik-target-ktor-client`                                      |
 | Ktor server          | `dev.akif:tapik-target-ktor-server`                                      |
 | Java HttpClient      | `dev.akif:tapik-target-java-httpclient`                                  |
 | Kotlin serialization | `dev.akif:tapik-format-kotlinx`                                          |
 | Jackson 3            | `dev.akif:tapik-format-jackson`                                          |
+| Gson                 | `dev.akif:tapik-format-gson`                                             |
 
 Every API module needs `dev.akif:tapik-core`. Import `dev.akif:tapik-bom` to keep all tapik artifacts on one version.
 The [artifacts reference](https://tapik.akif.dev/docs/reference/artifacts.html) explains where each one belongs.

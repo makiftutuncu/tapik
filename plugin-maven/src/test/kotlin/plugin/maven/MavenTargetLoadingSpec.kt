@@ -36,7 +36,7 @@ class MavenTargetLoadingSpec :
             error.message shouldContain "Unknown generation target 'missing'"
             error.message shouldContain
                 "Available targets: java-httpclient, ktor-client, ktor-server, openapi, spring-restclient, " +
-                "spring-webclient, spring-webmvc"
+                "spring-webclient, spring-webflux, spring-webmvc"
             error.message shouldContain "plugin dependencies"
         }
 

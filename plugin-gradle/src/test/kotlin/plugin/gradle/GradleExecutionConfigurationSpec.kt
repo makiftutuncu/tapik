@@ -153,4 +153,29 @@ class GradleExecutionConfigurationSpec :
                     "clientSuffix" to ScalarGradleConfigurationValue("JdkClient")
                 )
         }
+
+        test("translate Spring WebFlux values and omit unset ones") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+            extension.springWebFlux("defaults", Action {})
+            extension.springWebFlux(
+                "explicit",
+                Action { execution ->
+                    execution.packageName("com.example.reactive")
+                    execution.serverSuffix("ReactiveServer")
+                    execution.controllerSuffix("ReactiveController")
+                    execution.coroutines(false)
+                }
+            )
+
+            extension.orderedExecutions.get()[0].generationConfiguration() shouldContainExactly emptyMap()
+            extension.orderedExecutions.get()[1].generationConfiguration() shouldContainExactly
+                linkedMapOf(
+                    "packageName" to ScalarGradleConfigurationValue("com.example.reactive"),
+                    "serverSuffix" to ScalarGradleConfigurationValue("ReactiveServer"),
+                    "controllerSuffix" to ScalarGradleConfigurationValue("ReactiveController"),
+                    "coroutines" to ScalarGradleConfigurationValue("false")
+                )
+        }
     })

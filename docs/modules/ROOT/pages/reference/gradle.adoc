@@ -118,7 +118,7 @@ include::example$gradle/contract/build.gradle.kts[tag=same-project,indent=0]
 
 == Configure named executions
 
-Each `openApi`, `springRestClient`, `springWebClient`, `springWebMvc`, `ktorServer`, `ktorClient`, `javaHttpClient`,
+Each `openApi`, `springRestClient`, `springWebClient`, `springWebMvc`, `springWebFlux`, `ktorServer`, `ktorClient`, `javaHttpClient`,
 or `target` block registers one execution. Its optional argument is the execution's unique diagnostic name, not a target ID or output filename. Omitting the method means that target does
 not run. Omitting the name uses the target ID, so additional executions of the same target need explicit names.
 Declarations run in source order.
@@ -139,6 +139,8 @@ Built-in target options are typed:
 `springRestClient`:: Accepts `packageName(String)` and `clientSuffix(String)`.
 `springWebClient`:: Accepts `packageName(String)`, `clientSuffix(String)`, and `coroutines(Boolean)`.
 `springWebMvc`:: Accepts `packageName(String)`, `serverSuffix(String)`, and `controllerSuffix(String)`.
+`springWebFlux`:: Accepts `packageName(String)`, `serverSuffix(String)`, `controllerSuffix(String)`, and
+`coroutines(Boolean)`.
 `ktorServer`:: Accepts `packageName(String)`, `serverSuffix(String)`, and `routesSuffix(String)`.
 `ktorClient`:: Accepts `packageName(String)` and `clientSuffix(String)`.
 `javaHttpClient`:: Accepts `packageName(String)` and `clientSuffix(String)`.

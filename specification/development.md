@@ -126,6 +126,7 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | `common-plugin` | `dev.akif:tapik-common-plugin` |
 | `common-server` | `dev.akif:tapik-common-server` |
 | `common-spring` | `dev.akif:tapik-common-spring` |
+| `format-gson` | `dev.akif:tapik-format-gson` |
 | `format-jackson` | `dev.akif:tapik-format-jackson` |
 | `format-kotlinx` | `dev.akif:tapik-format-kotlinx` |
 | `plugin-compiler` | `dev.akif:tapik-plugin-compiler` |
@@ -135,6 +136,7 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | `target-spring-restclient` | `dev.akif:tapik-target-spring-restclient` |
 | `target-spring-webclient` | `dev.akif:tapik-target-spring-webclient` |
 | `target-spring-webmvc` | `dev.akif:tapik-target-spring-webmvc` |
+| `target-spring-webflux` | `dev.akif:tapik-target-spring-webflux` |
 | `target-ktor-server` | `dev.akif:tapik-target-ktor-server` |
 | `target-ktor-client` | `dev.akif:tapik-target-ktor-client` |
 | `target-java-httpclient` | `dev.akif:tapik-target-java-httpclient` |
@@ -142,6 +144,7 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | `example-contract` | `dev.akif:tapik-example-contract` |
 | `example-application` | `dev.akif:tapik-example-application` |
 | `example-ktor` | `dev.akif:tapik-example-ktor` |
+| `example-webflux` | `dev.akif:tapik-example-webflux` |
 
 `tapik-bom` is a published Maven BOM that manages one release version for every published tapik production artifact.
 It excludes all non-production `test-` and `example-` artifacts. Users import the BOM in project
@@ -202,15 +205,19 @@ encoded.
 `ObjectMapper` behavior and Kotlin types into the same core codec and schema values without depending on
 `format-kotlinx`.
 
+`format-gson` depends on `common-format`, Gson, and Kotlin reflection, and uses `dev.akif.tapik.format.gson`. It
+converts a configured `Gson` instance and Kotlin types into the same core codec and schema values without depending on
+another format integration.
+
 `core` exposes the API registry provider interface used by compiler-generated code. The `common-plugin` module defines
 host-neutral registry loading, target configuration, target execution, and generated artifact types.
 Target modules and Maven or Gradle adapters depend on `common-plugin`; a future command-line adapter would depend on it
 as well. The module must not depend on any build-tool API.
 
 Shared Spring integration code lives in `common-spring` under `dev.akif.tapik.common.spring`. The
-`target-spring-restclient`, `target-spring-webclient`, and `target-spring-webmvc` packages are respectively
-`dev.akif.tapik.target.spring.restclient`, `dev.akif.tapik.target.spring.webclient`, and
-`dev.akif.tapik.target.spring.webmvc`. `target-java-httpclient` uses `dev.akif.tapik.target.java.httpclient`.
+`target-spring-restclient`, `target-spring-webclient`, `target-spring-webmvc`, and `target-spring-webflux` packages are
+respectively `dev.akif.tapik.target.spring.restclient`, `dev.akif.tapik.target.spring.webclient`,
+`dev.akif.tapik.target.spring.webmvc`, and `dev.akif.tapik.target.spring.webflux`. `target-java-httpclient` uses `dev.akif.tapik.target.java.httpclient`.
 
 Other module packages follow the same folder-name hierarchy: `common-format` uses `dev.akif.tapik.common.format`,
 `common-plugin` uses `dev.akif.tapik.common.plugin`, `plugin-compiler` uses `dev.akif.tapik.plugin.compiler`,

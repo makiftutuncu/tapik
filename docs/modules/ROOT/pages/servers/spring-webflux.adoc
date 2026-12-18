@@ -1,0 +1,159 @@
+= Generate a Spring WebFlux server
+:description: Generate Kotlin server interfaces and non-blocking Spring WebFlux controllers from tapik endpoints.
+
+For each selected API, the `spring-webflux` target generates:
+
+* a pure Kotlin `Server` interface implemented by application handlers;
+* an internal generated Spring controller that owns mapping annotations, wire conversion, and delegation.
+
+It is the non-blocking counterpart of the xref:servers/spring-webmvc.adoc[Spring WebMVC target]. By default, handler
+methods are `suspend` functions. Set `coroutines` to `false` to generate ordinary methods that return `Mono` instead.
+
+Spring WebFlux cannot map the `CONNECT` and `QUERY` methods. An API that contains either method fails target
+generation; the other HTTP methods in the DSL are supported.
+
+== Generate from a compiled API module
+
+Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
+then generate from that module before the application compiles. Add the API dependency, WebFlux runtime, Spring Boot
+WebFlux starter, and `kotlinx-coroutines-reactor`. The coroutine bridge is optional in tapik's runtime, so an
+application generated with `coroutines` set to `false` can leave it out:
+
+[tabs]
+====
+Maven::
++
+[source,xml]
+----
+<dependencies>
+include::example$webflux/pom.xml[tag=compiled-api-dependency,indent=4]
+include::example$webflux/pom.xml[tag=webflux-dependencies,indent=4]
+</dependencies>
+----
+
+Gradle::
++
+Declare the API on both `implementation` and `tapikApiDependency`, as for
+xref:servers/spring-webmvc.adoc#_generate_from_a_compiled_api_module[WebMVC]:
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/webflux/build.gradle.kts[tag=webflux-dependencies]
+}
+----
+====
+
+Configure the target:
+
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources`:
++
+[source,xml]
+----
+include::example$webflux/pom.xml[tag=webflux-execution,indent=0]
+----
+
+Gradle::
++
+Select compiled API dependency mode and declare a `springWebFlux` execution:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/webflux/build.gradle.kts[tag=webflux-execution]
+}
+----
+====
+
+Then compile the application:
+
+[tabs]
+====
+Maven::
++
+[,shell]
+----
+./mvnw -pl example-webflux -am compile
+----
+
+Gradle::
++
+[,shell]
+----
+./plugin-gradle/gradlew -p example-gradle :webflux:compileKotlin
+----
+====
+
+For `Authors`, generation writes `AuthorsEndpoints.kt` and `AuthorsServer.kt` below the configured package and a
+registration descriptor below `META-INF/tapik/spring/webflux/`. The first source owns the shared endpoint response
+types; the second contains the public `AuthorsServer` interface and internal `AuthorsGeneratedController` adapter.
+
+== Choose suspending or reactive handlers
+
+[cols="1,3,3", options="header"]
+|===
+|`coroutines` |Generated handler method |Runtime requirement
+
+|`true` (default)
+|`public suspend fun list(...): ListResponse`
+|`kotlinx-coroutines-reactor`, which Spring uses to run suspending controller methods.
+
+|`false`
+|`public fun list(...): Mono<ListResponse>`
+|Only Spring WebFlux.
+|===
+
+Both variants decode requests and encode responses the same way. In the reactive variant, the controller maps the
+handler's `Mono` to the HTTP response, and an error signal propagates through Spring's error handling.
+
+== Implement the handler
+
+The generated interface exposes the original API value and one abstract method per endpoint. The user-owned handler
+deals only with decoded Kotlin inputs and typed outputs:
+
+[source,kotlin]
+----
+include::example$webflux/Handlers.kt[tag=authors-handler]
+----
+
+== Let Spring Boot register the controller
+
+`tapik-target-spring-webflux` publishes Spring Boot auto-configuration. On startup, it reads tapik's generated adapter
+descriptors, finds a handler bean for each generated `Server` interface, and registers the matching internal
+controller bean, exactly as the WebMVC target does. The example only needs an ordinary Spring Boot application and the
+`@Component` handlers:
+
+[source,kotlin]
+----
+include::example$webflux/LibraryWebFluxApplication.kt[]
+----
+
+Handler resolution, ambiguity diagnostics, and one handler implementing several interfaces follow the
+xref:servers/spring-webmvc.adoc#_let_spring_boot_register_the_controller[WebMVC rules].
+
+In a non-Boot Spring application, annotate a configuration class with
+`@dev.akif.tapik.target.spring.webflux.EnableTapikWebFlux`. It registers generated adapters only; it does not enable or
+configure Spring WebFlux itself.
+
+== Request and response boundary
+
+The generated controller validates and decodes inputs, negotiates request and response media types, and encodes the
+selected response exactly like the
+xref:servers/spring-webmvc.adoc#_request_and_response_boundary[WebMVC controller]: invalid input returns
+`400 Bad Request`, an unsupported request `Content-Type` returns `415 Unsupported Media Type`, and an `Accept` header
+that no response representation satisfies returns `406 Not Acceptable`.
+
+== Ownership and naming
+
+tapik owns the generated `Server` interface, internal controller, registration descriptor, and wire conversion. Your
+application owns handler behavior, Spring bean annotations, dependencies, and other application policy.
+
+By default, each API generates into its own package followed by its lowercased type name. Set `packageName` to choose
+a different base package. The suffixes default to `Server` and `GeneratedController`. See
+xref:reference/generation-options.adoc#_spring_webflux[Spring WebFlux target options]. A WebFlux and a WebMVC execution
+for the same API in the same package would both claim `AuthorsServer`; give one of them a different `serverSuffix` or
+`packageName`.

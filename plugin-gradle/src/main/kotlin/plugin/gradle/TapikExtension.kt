@@ -154,6 +154,28 @@ abstract class TapikExtension
         }
 
         /**
+         * Registers a Spring WebFlux execution named `spring-webflux`.
+         *
+         * @param action configures the Spring WebFlux execution.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun springWebFlux(action: Action<in SpringWebFluxExecution>) = springWebFlux("spring-webflux", action)
+
+        /**
+         * Registers a Spring WebFlux execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the Spring WebFlux execution.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun springWebFlux(
+            name: String,
+            action: Action<in SpringWebFluxExecution>
+        ) {
+            register(name, objects.newInstance(SpringWebFluxExecution::class.java, name), action)
+        }
+
+        /**
          * Registers a Ktor server execution named `ktor-server`.
          *
          * @param action configures the Ktor server execution.
