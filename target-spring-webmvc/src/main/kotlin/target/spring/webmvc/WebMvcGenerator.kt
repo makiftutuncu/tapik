@@ -125,20 +125,25 @@ private fun StringBuilder.appendMapping(endpoint: WebMvcEndpointModel) {
     endpoint.queries.forEach { parameter -> appendDecodedParameter(endpoint, parameter, "query") }
     endpoint.headers.forEach { parameter -> appendDecodedParameter(endpoint, parameter, "header") }
     endpoint.body?.let { body -> appendDecodedBody(endpoint, body) }
-    appendLine("        val response =")
+    // The handler call and its result use `this.handler` and a lambda parameter so that request parameters named
+    // `handler` or `response` cannot shadow or conflict with them.
     if (endpoint.handlerParameters.isEmpty()) {
-        appendLine("            handler.${endpoint.handlerName}()")
+        appendLine("        return this.handler.${endpoint.handlerName}().let { response ->")
     } else {
-        appendLine("            handler.${endpoint.handlerName}(")
+        appendLine("        return this.handler.${endpoint.handlerName}(")
         endpoint.handlerParameters.forEachIndexed { index, parameter ->
             val suffix = if (index == endpoint.handlerParameters.lastIndex) "" else ","
-            appendLine("                ${parameter.name} = ${parameter.name}$suffix")
+            appendLine("            ${parameter.name} = ${parameter.name}$suffix")
         }
-        appendLine("            )")
+        appendLine("        ).let { response ->")
     }
-    appendLine()
-    appendLine("        return when (response) {")
-    endpoint.outputs.forEach { output -> appendEncodedOutput(endpoint, output) }
+    val encoding =
+        buildString {
+            appendLine("        when (response) {")
+            endpoint.outputs.forEach { output -> appendEncodedOutput(endpoint, output) }
+            appendLine("        }")
+        }.trimEnd()
+    appendLine(encoding.indented("    "))
     appendLine("        }")
     appendLine("    }")
 }
@@ -395,3 +400,6 @@ private fun StringBuilder.appendBodyEncoding(
     appendLine("$indentation    else -> webMvcNotAcceptable($accept, ${endpoint.id.kotlinString()})")
     appendLine("$indentation}")
 }
+
+private fun String.indented(indentation: String): String =
+    lines().joinToString("\n") { line -> if (line.isEmpty()) line else indentation + line }

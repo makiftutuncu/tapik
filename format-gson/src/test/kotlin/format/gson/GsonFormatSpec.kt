@@ -4,6 +4,7 @@ import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import com.google.gson.LongSerializationPolicy
 import com.google.gson.TypeAdapter
+import com.google.gson.annotations.Expose
 import com.google.gson.annotations.JsonAdapter
 import com.google.gson.annotations.SerializedName
 import com.google.gson.stream.JsonReader
@@ -150,6 +151,10 @@ class GsonFormatSpec :
                     )
                 } to "custom type adapter",
                 { jsonFormat<Annotated>() } to "@JsonAdapter",
+                { jsonFormat<AlternateNamed>() } to "@SerializedName alternate names",
+                {
+                    jsonFormat<OneWay>(format = GsonBuilder().excludeFieldsWithoutExposeAnnotation().create())
+                } to "asymmetric field exclusion",
                 { jsonFormat<Dated>() } to "java.time.LocalDate",
                 { jsonFormat<Shape>() } to "sealed",
                 { jsonFormat<Named>() } to "interface",
@@ -294,6 +299,18 @@ data class Counter(
 data class Annotated(
     @JsonAdapter(StringAdapterType::class)
     val value: String
+)
+
+data class AlternateNamed(
+    @SerializedName(value = "title", alternate = ["name"])
+    val title: String
+)
+
+data class OneWay(
+    @Expose
+    val id: String,
+    @Expose(serialize = true, deserialize = false)
+    val computed: String
 )
 
 data class Dated(

@@ -64,22 +64,21 @@ internal class BooksGeneratedController(
         val page = pageRaw?.let { raw -> decodeRequest(booksApi.list.uri.queries._1.format, raw, "Books.list query page") } ?: booksApi.list.uri.queries._1.presence.value
         val authorId = authorIdRaw?.let { raw -> decodeRequest(booksApi.list.uri.queries._2.format, raw, "Books.list query authorId") }
         val xRequestId = decodeRequest(booksApi.list.headers._1.format, xRequestIdRaw, "Books.list header X-Request-Id")
-        val response =
-            handler.list(
-                xRequestId = xRequestId,
-                page = page,
-                authorId = authorId
-            )
-
-        return when (response) {
-            is ListResponse.Ok -> {
-                val headers = emptyMap<String, List<String>>()
-                val encodedBody =
-                    when (selectResponseMediaType(accept, listOf(booksApi.list.outputs._1.bodies._1.mediaType))) {
-                        booksApi.list.outputs._1.bodies._1.mediaType -> booksApi.list.outputs._1.bodies._1.mediaType to booksApi.list.outputs._1.bodies._1.format.encode(response.body)
-                        else -> webMvcNotAcceptable(accept, "Books.list")
-                    }
-                webMvcResponse(200, headers, encodedBody)
+        return this.handler.list(
+            xRequestId = xRequestId,
+            page = page,
+            authorId = authorId
+        ).let { response ->
+            when (response) {
+                is ListResponse.Ok -> {
+                    val headers = emptyMap<String, List<String>>()
+                    val encodedBody =
+                        when (selectResponseMediaType(accept, listOf(booksApi.list.outputs._1.bodies._1.mediaType))) {
+                            booksApi.list.outputs._1.bodies._1.mediaType -> booksApi.list.outputs._1.bodies._1.mediaType to booksApi.list.outputs._1.bodies._1.format.encode(response.body)
+                            else -> webMvcNotAcceptable(accept, "Books.list")
+                        }
+                    webMvcResponse(200, headers, encodedBody)
+                }
             }
         }
     }
@@ -92,26 +91,25 @@ internal class BooksGeneratedController(
     ): ResponseEntity<ByteArray> {
         val bookId = decodeRequest(booksApi.get.uri.paths._1.format, bookIdRaw, "Books.get path bookId")
         val xRequestId = decodeRequest(booksApi.get.headers._1.format, xRequestIdRaw, "Books.get header X-Request-Id")
-        val response =
-            handler.get(
-                bookId = bookId,
-                xRequestId = xRequestId
-            )
-
-        return when (response) {
-            is GetResponse.Ok -> {
-                val headers = emptyMap<String, List<String>>()
-                val encodedBody =
-                    when (selectResponseMediaType(accept, listOf(booksApi.get.outputs._1.bodies._1.mediaType))) {
-                        booksApi.get.outputs._1.bodies._1.mediaType -> booksApi.get.outputs._1.bodies._1.mediaType to booksApi.get.outputs._1.bodies._1.format.encode(response.body)
-                        else -> webMvcNotAcceptable(accept, "Books.get")
-                    }
-                webMvcResponse(200, headers, encodedBody)
-            }
-            is GetResponse.NotFound -> {
-                val headers = emptyMap<String, List<String>>()
-                val encodedBody: Pair<MediaType, ByteArray>? = null
-                webMvcResponse(404, headers, encodedBody)
+        return this.handler.get(
+            bookId = bookId,
+            xRequestId = xRequestId
+        ).let { response ->
+            when (response) {
+                is GetResponse.Ok -> {
+                    val headers = emptyMap<String, List<String>>()
+                    val encodedBody =
+                        when (selectResponseMediaType(accept, listOf(booksApi.get.outputs._1.bodies._1.mediaType))) {
+                            booksApi.get.outputs._1.bodies._1.mediaType -> booksApi.get.outputs._1.bodies._1.mediaType to booksApi.get.outputs._1.bodies._1.format.encode(response.body)
+                            else -> webMvcNotAcceptable(accept, "Books.get")
+                        }
+                    webMvcResponse(200, headers, encodedBody)
+                }
+                is GetResponse.NotFound -> {
+                    val headers = emptyMap<String, List<String>>()
+                    val encodedBody: Pair<MediaType, ByteArray>? = null
+                    webMvcResponse(404, headers, encodedBody)
+                }
             }
         }
     }
@@ -129,28 +127,27 @@ internal class BooksGeneratedController(
                 matchesRequestMediaType(contentType, booksApi.create.input.bodies._1.mediaType) -> decodeRequest(booksApi.create.input.bodies._1.format, bodyBytes, "Books.create body")
                 else -> webMvcUnsupportedMediaType(contentType, "Books.create")
             }
-        val response =
-            handler.create(
-                xRequestId = xRequestId,
-                body = body
-            )
-
-        return when (response) {
-            is CreateResponse.Created -> {
-                val headers = buildMap {
-                    put("Location", listOf(booksApi.create.outputs._1.headers._1.format.encode(response.location)))
-                }
-                val encodedBody =
-                    when (selectResponseMediaType(accept, listOf(booksApi.create.outputs._1.bodies._1.mediaType))) {
-                        booksApi.create.outputs._1.bodies._1.mediaType -> booksApi.create.outputs._1.bodies._1.mediaType to booksApi.create.outputs._1.bodies._1.format.encode(response.body)
-                        else -> webMvcNotAcceptable(accept, "Books.create")
+        return this.handler.create(
+            xRequestId = xRequestId,
+            body = body
+        ).let { response ->
+            when (response) {
+                is CreateResponse.Created -> {
+                    val headers = buildMap {
+                        put("Location", listOf(booksApi.create.outputs._1.headers._1.format.encode(response.location)))
                     }
-                webMvcResponse(201, headers, encodedBody)
-            }
-            is CreateResponse.BadRequest -> {
-                val headers = emptyMap<String, List<String>>()
-                val encodedBody: Pair<MediaType, ByteArray>? = null
-                webMvcResponse(400, headers, encodedBody)
+                    val encodedBody =
+                        when (selectResponseMediaType(accept, listOf(booksApi.create.outputs._1.bodies._1.mediaType))) {
+                            booksApi.create.outputs._1.bodies._1.mediaType -> booksApi.create.outputs._1.bodies._1.mediaType to booksApi.create.outputs._1.bodies._1.format.encode(response.body)
+                            else -> webMvcNotAcceptable(accept, "Books.create")
+                        }
+                    webMvcResponse(201, headers, encodedBody)
+                }
+                is CreateResponse.BadRequest -> {
+                    val headers = emptyMap<String, List<String>>()
+                    val encodedBody: Pair<MediaType, ByteArray>? = null
+                    webMvcResponse(400, headers, encodedBody)
+                }
             }
         }
     }

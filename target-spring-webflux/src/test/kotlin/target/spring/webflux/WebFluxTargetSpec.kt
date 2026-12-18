@@ -376,6 +376,10 @@ class WebFluxTargetSpec :
             }
         }
 
+        test("compile request parameters named like the controller's handler and response") {
+            WebFluxTarget.generate(GenerationRequest(apis = listOf(WebFluxReservedParameterNames))).shouldCompile()
+        }
+
         test("disambiguate handlers mappings responses and endpoint property names") {
             val result = WebFluxTarget.generate(GenerationRequest(apis = listOf(WebFluxNamingCollisions)))
             val source = result.generatedSource()
@@ -616,6 +620,12 @@ public object ConnectEndpoints : Api() {
 
 public object QueryEndpoints : Api() {
     public val inspect by query(root / "inspect")
+}
+
+public object WebFluxReservedParameterNames : Api() {
+    public val search by
+        get(root / "search" + query.string("handler") + query.string("response"))
+            .output(Status.Ok with noBody)
 }
 
 public object WebFluxNamingCollisions : Api() {
