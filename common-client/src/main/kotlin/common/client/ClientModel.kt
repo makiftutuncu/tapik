@@ -159,7 +159,7 @@ class ClientBodyAlternative internal constructor(
  * One endpoint output and its shared response variant.
  *
  * @property variantName response variant name.
- * @property definitionAccess Kotlin expression reaching the output definition.
+ * @property definitionAccess Kotlin expression reaching the output definition from the method's endpoint local.
  * @property carriesStatus whether the response variant carries the received `Status`.
  * @property allowsNoBody whether `noBody` is an alternative.
  */
@@ -214,7 +214,7 @@ class ClientLocalNames internal constructor(
  * One encoded output body representation.
  *
  * @property type Kotlin source type of the decoded value.
- * @property definitionAccess Kotlin expression reaching the body definition.
+ * @property definitionAccess Kotlin expression reaching the body definition from the method's endpoint local.
  */
 class ClientOutputBody internal constructor(
     val type: KotlinSourceType,
@@ -229,7 +229,7 @@ class ClientOutputBody internal constructor(
  * @property name response field name.
  * @property wireName name on the wire.
  * @property type Kotlin source type of the response field.
- * @property definitionAccess Kotlin expression reaching the header definition.
+ * @property definitionAccess Kotlin expression reaching the header definition from the method's endpoint local.
  * @property presence presence mode of the definition.
  */
 class ClientOutputHeader internal constructor(
@@ -246,7 +246,7 @@ class ClientOutputHeader internal constructor(
  * One fixed output header that a response must carry exactly.
  *
  * @property wireName name on the wire.
- * @property definitionAccess Kotlin expression reaching the header definition.
+ * @property definitionAccess Kotlin expression reaching the header definition from the method's endpoint local.
  */
 class ClientFixedOutputHeader internal constructor(
     val wireName: String,

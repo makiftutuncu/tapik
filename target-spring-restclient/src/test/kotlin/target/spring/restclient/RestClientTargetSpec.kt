@@ -401,6 +401,13 @@ public object RestClientNamingCollisions : Api() {
     public val decodeResponseBody by
         get(root / "decode")
             .output(Status.Ok with body(MediaType.Json, stringBody))
+
+    public val shadow by
+        get(root / "shadow")
+            .output(
+                Status.Ok with body(MediaType.Json, stringBody) with
+                    headersOf(header.string("restClientNamingCollisionsApi"), header.string("X-Trace"))
+            )
 }
 
 public class RestClientNamespace1 {

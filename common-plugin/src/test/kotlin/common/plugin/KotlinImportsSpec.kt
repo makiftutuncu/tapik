@@ -177,4 +177,29 @@ class KotlinImportsSpec :
                 """.trimIndent()
             source.importTopLevelFunctionCalls("runtime", emptyList()) shouldBe source
         }
+
+        test("preserve strings nested inside string templates") {
+            val dollar = '$'
+            val source =
+                """
+                package com.example
+
+                fun sample() = "$dollar{"runtime.check("}"
+                fun raw() = ""${'"'}$dollar{"runtime.check(" + '}' + "}"}runtime.check(""${'"'}
+                fun braces() = "$dollar{listOf(1).map { "runtime.check(" }}"
+                fun call() = runtime.check(5)
+                """.trimIndent()
+
+            source.importTopLevelFunctionCalls("runtime", listOf("check")) shouldBe
+                """
+                package com.example
+
+                import runtime.check
+
+                fun sample() = "$dollar{"runtime.check("}"
+                fun raw() = ""${'"'}$dollar{"runtime.check(" + '}' + "}"}runtime.check(""${'"'}
+                fun braces() = "$dollar{listOf(1).map { "runtime.check(" }}"
+                fun call() = check(5)
+                """.trimIndent()
+        }
     })
