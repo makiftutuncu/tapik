@@ -1,51 +1,14 @@
 package dev.akif.tapik.target.spring.webmvc
 
-import org.springframework.beans.factory.BeanFactoryUtils
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory
-import org.springframework.beans.factory.support.BeanDefinitionRegistry
-import org.springframework.beans.factory.support.BeanDefinitionRegistryPostProcessor
-import org.springframework.beans.factory.support.RootBeanDefinition
-import org.springframework.core.Ordered
-import org.springframework.core.PriorityOrdered
-import org.springframework.util.ClassUtils
+import dev.akif.tapik.common.spring.TapikAdapterDescriptor
+import dev.akif.tapik.common.spring.TapikAdapterRegistrar
+import dev.akif.tapik.common.spring.tapikAdapterDescriptors
 
 internal class TapikWebMvcAdapterRegistrar(
-    private val descriptors: () -> List<TapikWebMvcAdapterDescriptor> = ::tapikWebMvcAdapterDescriptors
-) : BeanDefinitionRegistryPostProcessor,
-    PriorityOrdered {
-    override fun getOrder(): Int = Ordered.LOWEST_PRECEDENCE
+    descriptors: () -> List<TapikAdapterDescriptor> = ::tapikWebMvcAdapterDescriptors
+) : TapikAdapterRegistrar(INTEGRATION_NAME, descriptors)
 
-    override fun postProcessBeanDefinitionRegistry(registry: BeanDefinitionRegistry) {
-        val beanFactory =
-            registry as? ConfigurableListableBeanFactory
-                ?: error("tapik WebMVC registration requires a configurable bean factory")
-        descriptors().forEach { descriptor -> beanFactory.register(descriptor, registry) }
-    }
+internal fun tapikWebMvcAdapterDescriptors(): List<TapikAdapterDescriptor> =
+    tapikAdapterDescriptors("webmvc", INTEGRATION_NAME)
 
-    override fun postProcessBeanFactory(beanFactory: ConfigurableListableBeanFactory) = Unit
-}
-
-private fun ConfigurableListableBeanFactory.register(
-    descriptor: TapikWebMvcAdapterDescriptor,
-    registry: BeanDefinitionRegistry
-) {
-    val adapterType = ClassUtils.forName(descriptor.adapterType, beanClassLoader)
-    BeanFactoryUtils
-        .beanNamesForTypeIncludingAncestors(
-            this,
-            adapterType,
-            true,
-            false
-        ).filter(registry::containsBeanDefinition)
-        .filterNot { beanName -> beanName == descriptor.adapterType }
-        .forEach(registry::removeBeanDefinition)
-
-    if (!registry.containsBeanDefinition(descriptor.adapterType)) {
-        registry.registerBeanDefinition(
-            descriptor.adapterType,
-            RootBeanDefinition(adapterType).apply {
-                autowireMode = RootBeanDefinition.AUTOWIRE_CONSTRUCTOR
-            }
-        )
-    }
-}
+private const val INTEGRATION_NAME: String = "WebMVC"

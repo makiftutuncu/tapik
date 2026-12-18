@@ -16,8 +16,8 @@ Spring WebClient, Ktor, or the JDK's built-in `HttpClient`.
 
 == Implement an HTTP server
 
-Use the xref:servers/spring-webmvc.adoc[Spring WebMVC guide] to generate a server interface and connect it to your
-application's handler.
+Use the xref:servers/spring-webmvc.adoc[Spring WebMVC], xref:servers/spring-webflux.adoc[Spring WebFlux], or
+xref:servers/ktor.adoc[Ktor] guide to generate a server interface and connect it to your application's handler.
 
 == Understand the build
 

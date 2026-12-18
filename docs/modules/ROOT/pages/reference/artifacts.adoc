@@ -24,6 +24,10 @@ the application dependency supplies the runtime classes referenced by generated 
 |Jackson 3 JSON formats and schema derivation.
 |An API module that uses Jackson.
 
+|`dev.akif:tapik-format-gson`
+|Gson JSON formats, strict decoding, and schema derivation.
+|An API module that uses Gson.
+
 |`dev.akif:tapik-target-openapi`
 |The OpenAPI generation target and programmatic document API.
 |The build host supplies it for generation. Add it to application code only when calling the programmatic API; projects
@@ -41,6 +45,11 @@ the application dependency supplies the runtime classes referenced by generated 
 |`dev.akif:tapik-target-spring-webmvc`
 |The WebMVC generation target and runtime support used by generated servers.
 |The build host supplies the target; the application also needs it on its compile and runtime classpaths.
+
+|`dev.akif:tapik-target-spring-webflux`
+|The WebFlux generation target and runtime support used by generated servers.
+|The build host supplies the target; the application also needs it on its compile and runtime classpaths, with
+  `kotlinx-coroutines-reactor` when generated handlers suspend.
 
 |`dev.akif:tapik-target-ktor-server`
 |The Ktor server generation target and runtime support used by generated routes.
@@ -102,7 +111,7 @@ The Maven plugin includes the built-in targets in its plugin classpath. The Grad
 `tapikTarget` configuration. Do not add `tapik-target-openapi` to an application just to generate an OpenAPI file.
 
 Spring and Ktor targets have two roles. The build host loads their generation provider, while the generated Kotlin
-code also uses runtime classes from the same target artifact. Add the RestClient, WebMVC, or Ktor server target
+code also uses runtime classes from the same target artifact. Add the RestClient, WebMVC, WebFlux, or Ktor server target
 artifact to the application dependencies when its generated source is compiled or its runtime support is used. The
 example application declares both Spring integrations:
 

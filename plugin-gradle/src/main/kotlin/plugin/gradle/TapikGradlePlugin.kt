@@ -33,6 +33,7 @@ class TapikGradlePlugin : KotlinCompilerPluginSupportPlugin {
             "spring-restclient",
             "spring-webclient",
             "spring-webmvc",
+            "spring-webflux",
             "ktor-server",
             "ktor-client",
             "java-httpclient"

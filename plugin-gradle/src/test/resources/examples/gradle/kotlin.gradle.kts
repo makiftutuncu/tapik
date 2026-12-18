@@ -39,6 +39,13 @@ tapik {
         coroutines(true)
     }
 
+    springWebFlux("catalogReactiveServer") {
+        packageName("com.example.generated.webflux")
+        serverSuffix("Server")
+        controllerSuffix("GeneratedController")
+        coroutines(false)
+    }
+
     ktorServer("catalogKtorServer") {
         includeApis("Catalog")
         packageName("com.example.generated")

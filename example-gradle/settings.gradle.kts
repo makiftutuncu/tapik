@@ -44,7 +44,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "tapik-example-gradle"
-include("contract", "application", "ktor")
+include("contract", "application", "ktor", "webflux")
 project(":contract").projectDir = file("../example-contract")
 project(":application").projectDir = file("../example-application")
 project(":ktor").projectDir = file("../example-ktor")
+project(":webflux").projectDir = file("../example-webflux")

@@ -1,5 +1,6 @@
 package dev.akif.tapik.target.spring.webmvc
 
+import dev.akif.tapik.common.spring.TapikAdapterDescriptor
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -25,7 +26,7 @@ class TapikWebMvcRegistrationSpec :
         test("load generated adapter descriptors") {
             tapikWebMvcAdapterDescriptors() shouldBe
                 listOf(
-                    TapikWebMvcAdapterDescriptor(
+                    TapikAdapterDescriptor(
                         handlerType = TestHandler::class.java.name,
                         adapterType = TestAdapter::class.java.name
                     )

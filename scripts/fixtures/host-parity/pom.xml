@@ -153,6 +153,33 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>webflux-default</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>spring-webflux</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity.webflux</packageName>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>webflux-explicit</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>spring-webflux</target>
+                            <outputDirectory>${project.build.directory}/raw/spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.parity</packageName>
+                                <serverSuffix>ReactiveServer</serverSuffix>
+                                <controllerSuffix>ReactiveController</controllerSuffix>
+                                <coroutines>false</coroutines>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>ktor-default</id>
                         <phase>generate-sources</phase>
                         <goals><goal>generate</goal></goals>

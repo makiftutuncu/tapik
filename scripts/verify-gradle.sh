@@ -28,7 +28,7 @@ MAVEN_USER_HOME="$STAGING_MAVEN_HOME" "$ROOT/mvnw" \
     --no-transfer-progress \
     -Dmaven.repo.local="$STAGING_REPOSITORY" \
     -DskipTests \
-    --projects '!example-application,!example-ktor' \
+    --projects '!example-application,!example-ktor,!example-webflux' \
     clean \
     install
 
@@ -106,13 +106,15 @@ EXTERNAL_WORKSPACE="$(mktemp -d "${TMPDIR:-/tmp}/tapik-gradle-consumer.XXXXXX")"
 CONSUMER="$EXTERNAL_WORKSPACE/consumer"
 printf '%s\n' "$EXTERNAL_WORKSPACE" > "$WORK_ROOT/external-consumer.txt"
 mkdir -p "$CONSUMER/example-gradle" "$CONSUMER/example-contract" "$CONSUMER/example-application" \
-    "$CONSUMER/example-ktor"
+    "$CONSUMER/example-ktor" "$CONSUMER/example-webflux"
 cp "$ROOT/example-gradle/settings.gradle.kts" "$ROOT/example-gradle/build.gradle.kts" \
     "$ROOT/example-gradle/gradle.properties" "$CONSUMER/example-gradle/"
 cp "$ROOT/example-contract/build.gradle.kts" "$CONSUMER/example-contract/"
 cp "$ROOT/example-application/build.gradle.kts" "$CONSUMER/example-application/"
 cp "$ROOT/example-ktor/build.gradle.kts" "$CONSUMER/example-ktor/"
 cp -R "$ROOT/example-ktor/src" "$CONSUMER/example-ktor/src"
+cp "$ROOT/example-webflux/build.gradle.kts" "$CONSUMER/example-webflux/"
+cp -R "$ROOT/example-webflux/src" "$CONSUMER/example-webflux/src"
 cp -R "$ROOT/example-contract/src" "$CONSUMER/example-contract/src"
 mkdir -p "$CONSUMER/example-application/src"
 cp -R "$ROOT/example-application/src/main" "$CONSUMER/example-application/src/main"
@@ -198,6 +200,10 @@ for expected in \
     'sources/com/example/parity/authors/AuthorsHttpClient.kt' \
     'resources/META-INF/tapik/spring/webmvc/com.example.library.contract.authors.AuthorsGeneratedController.properties' \
     'resources/META-INF/tapik/spring/webmvc/com.example.parity.authors.AuthorsController.properties' \
+    'sources/com/example/parity/webflux/authors/AuthorsServer.kt' \
+    'sources/com/example/parity/authors/AuthorsReactiveServer.kt' \
+    'resources/META-INF/tapik/spring/webflux/com.example.parity.webflux.authors.AuthorsGeneratedController.properties' \
+    'resources/META-INF/tapik/spring/webflux/com.example.parity.authors.AuthorsReactiveController.properties' \
     'sources/com/example/parity/ktor/authors/AuthorsServer.kt' \
     'sources/com/example/parity/authors/AuthorsKtorHandler.kt' \
     'sources/com/example/parity/ktor/authors/AuthorsClient.kt' \

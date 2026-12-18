@@ -63,6 +63,10 @@
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
+            <artifactId>tapik-format-gson</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
             <artifactId>tapik-format-kotlinx</artifactId>
         </dependency>
         <dependency>
@@ -93,6 +97,10 @@
         <dependency>
             <groupId>dev.akif</groupId>
             <artifactId>tapik-target-spring-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-target-spring-webflux</artifactId>
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
@@ -189,6 +197,7 @@
                         <dir>${project.basedir}/../common-client/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-spring/src/main/kotlin</dir>
                         <dir>${project.basedir}/../format-jackson/src/main/kotlin</dir>
+                        <dir>${project.basedir}/../format-gson/src/main/kotlin</dir>
                         <dir>${project.basedir}/../format-kotlinx/src/main/kotlin</dir>
                         <dir>${project.basedir}/../plugin-compiler/src/main/kotlin</dir>
                         <dir>${project.basedir}/../plugin-maven/src/main/kotlin</dir>
@@ -196,6 +205,7 @@
                         <dir>${project.basedir}/../target-spring-restclient/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-spring-webclient/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-spring-webmvc/src/main/kotlin</dir>
+                        <dir>${project.basedir}/../target-spring-webflux/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-ktor-server/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-ktor-client/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-java-httpclient/src/main/kotlin</dir>

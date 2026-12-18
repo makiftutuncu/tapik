@@ -71,11 +71,11 @@ the allowed names. Convenience factories are also available as `path.enumValue<B
 `query.enumValue<BookState>("state")`, and `header.enumValue<BookState>("X-Book-State")`. Each retains `BookState` in
 the inferred endpoint type. Use `.named("BookState")` when targets should reuse the enum schema by name.
 
-Body formats are opt-in. tapik provides JSON integrations for Kotlin serialization and Jackson 3. Each exposes
+Body formats are opt-in. tapik provides JSON integrations for Kotlin serialization, Jackson 3, and Gson. Each exposes
 `jsonBody<Value>()`; pass its configured JSON instance as `format` and set `mediaType` when the body uses a vendor media
 type. Their schema rules and customization options are described in the
-xref:endpoints/formats/kotlin-serialization.adoc[Kotlin serialization guide] and
-xref:endpoints/formats/jackson.adoc[Jackson guide].
+xref:endpoints/formats/kotlin-serialization.adoc[Kotlin serialization guide],
+xref:endpoints/formats/jackson.adoc[Jackson guide], and xref:endpoints/formats/gson.adoc[Gson guide].
 
 == Neutral schemas
 

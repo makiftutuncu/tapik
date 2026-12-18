@@ -35,6 +35,14 @@ internal fun TapikExecution.generationConfiguration(): Map<String, GradleConfigu
                 controllerSuffix.orNull?.let { value -> put("controllerSuffix", value.scalar()) }
             }
 
+        is SpringWebFluxExecution ->
+            linkedMapOf<String, GradleConfigurationValue>().apply {
+                packageName.orNull?.let { value -> put("packageName", value.scalar()) }
+                serverSuffix.orNull?.let { value -> put("serverSuffix", value.scalar()) }
+                controllerSuffix.orNull?.let { value -> put("controllerSuffix", value.scalar()) }
+                coroutines.orNull?.let { value -> put("coroutines", value.toString().scalar()) }
+            }
+
         is KtorServerExecution ->
             linkedMapOf<String, GradleConfigurationValue>().apply {
                 packageName.orNull?.let { value -> put("packageName", value.scalar()) }

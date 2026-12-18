@@ -362,4 +362,24 @@ class TapikExtensionSpec :
             targets shouldContain "tapik-target-spring-webclient"
             targets shouldContain "tapik-target-java-httpclient"
         }
+
+        test("register Spring WebFlux executions with the target ID as the default name") {
+            val project = ProjectBuilder.builder().build()
+            project.pluginManager.apply(TapikGradlePlugin::class.java)
+            val extension = project.extensions.getByType(TapikExtension::class.java)
+
+            extension.springWebFlux(Action {})
+            extension.springWebFlux("reactive", Action { execution -> execution.coroutines(false) })
+
+            val executions = extension.orderedExecutions.get()
+            executions.map { execution -> execution.name } shouldContainExactly listOf("spring-webflux", "reactive")
+            val defaults = executions[0] as SpringWebFluxExecution
+            defaults.targetId shouldBe "spring-webflux"
+            defaults.coroutines.isPresent shouldBe false
+            (executions[1] as SpringWebFluxExecution).coroutines.get() shouldBe false
+            project.configurations
+                .getByName("tapikTarget")
+                .dependencies
+                .map { dependency -> dependency.name } shouldContain "tapik-target-spring-webflux"
+        }
     })

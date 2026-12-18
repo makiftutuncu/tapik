@@ -1,0 +1,71 @@
+= Gson
+:description: Configure tapik JSON formats and schema derivation for Gson.
+
+The `dev.akif:tapik-format-gson` artifact provides JSON formats backed by Gson. Use `jsonBody<Value>()` from
+`dev.akif.tapik.format.gson` for request and response bodies. Pass a configured `Gson` as `format` when you need custom
+settings:
+
+[source,kotlin]
+----
+include::example$dsl/GsonFormatExamples.kt[tag=gson-body]
+----
+
+== Value classes
+
+Gson has no Kotlin support of its own. tapik's default `Gson` registers `KotlinValueClassTypeAdapterFactory`, which
+encodes a boxed value class, such as a list element or a root value, as its underlying value, matching the inlined
+field form. A `Gson` you supply must register it too, with `withTapikValueClasses()`, before it can derive a schema that
+contains a value class. Inlined fields never call the value class's constructor, so its `init` checks do not run there.
+
+== Strict decoding
+
+Gson binds missing properties and JSON `null` into non-null Kotlin properties, and coerces values such as the string
+`"412"` into an `Int`. A derived tapik format prevents that: it parses strict JSON, rejects trailing content, and
+validates the JSON tree against the derived schema before Gson binds it.
+
+* Every non-null Kotlin property is required and must not be `null`.
+* A nullable property may be absent or `null`. An absent one decodes as `null`, even when the constructor declares
+  another default, because Gson does not call Kotlin constructors.
+* Scalars must have their JSON kind, enums must be one of their encoded values, and arrays, maps, and objects must match
+  their shape, including recursive references.
+
+A violation becomes a decoding failure that names the JSON path, such as `$.title is required`. Encoding uses Gson
+unchanged.
+
+== Schema derivation
+
+tapik derives schemas from Gson's own reflective view of a class: its non-excluded fields, including superclass fields,
+named by `@SerializedName` or the configured field-naming strategy, in Gson's field order. The Kotlin property supplies
+the type and nullability, and `@Deprecated` marks the property deprecated. Primitives, strings, enums, lists, sets,
+arrays, maps with string-encodable keys, nullable values, value classes, and recursive objects are supported. Enum
+schemas use each constant's encoded string, including `@SerializedName` overrides.
+
+Derivation fails with `SchemaDerivationException` for shapes it cannot describe faithfully:
+
+* custom type adapters, serializers, or deserializers, including overrides of scalar, enum, and collection types;
+* `@JsonAdapter` on classes or fields, and `LongSerializationPolicy.STRING`;
+* map keys that are not strings, enums, or primitives;
+* sealed, abstract, and interface types;
+* `java.time` types, which have no built-in Gson adapter;
+* Kotlin properties without a backing field.
+
+== Register schemas for custom types
+
+`GsonSchemaRegistry` matches Kotlin or Java classes and passes Gson `TypeToken` values to providers. A registered type
+can use any custom adapter on the `Gson`; decoding accepts any JSON value in its position and leaves it to that
+adapter.
+
+[source,kotlin]
+----
+include::example$dsl/GsonFormatExamples.kt[tag=gson-schema-registry]
+----
+
+Reuse one registry instance and one `Gson` instance to reuse inferred formats.
+
+== Supply a schema directly
+
+Pass `schema` to `jsonFormat` or `jsonBody` to describe the entire root value. The explicit schema bypasses derivation,
+the registry, and tree validation, but decoding still requires strict JSON and rejects a `null` root. You are
+responsible for matching the schema to Gson's wire shape. Formats with an explicit schema are not cached.
+
+See xref:endpoints/formats-and-schemas.adoc[Formats and schemas] for shared format behavior and neutral schema types.

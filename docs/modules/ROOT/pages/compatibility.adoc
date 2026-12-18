@@ -36,14 +36,14 @@ deployed version; API versioning and rollout remain application responsibilities
 
 Maven and Gradle Kotlin/JVM are supported build hosts. The supported toolchain uses Java 25 and Kotlin 2.5.0; Maven
 requires 3.9 or newer, and Gradle support covers 9.1 through 9.9. The built-in targets are OpenAPI 3.2.0, Spring
-RestClient, Spring WebClient, Spring WebMVC, Ktor server, Ktor client, and Java HttpClient. The generation design keeps
+RestClient, Spring WebClient, Spring WebMVC, Spring WebFlux, Ktor server, Ktor client, and Java HttpClient. The generation design keeps
 build-tool details separate from endpoints, so other hosts and targets can be added without changing endpoint
 definitions.
 
 Same-module generation runs after ordinary main-source compilation. When main source implements or imports generated
 Kotlin, generate during `generate-sources` from a separately compiled API module.
 
-Kotlin serialization and Jackson formats derive schemas for their documented supported shapes. When a serializer
+Kotlin serialization, Jackson, and Gson formats derive schemas for their documented supported shapes. When a serializer
 changes the wire shape in a way tapik cannot derive, supply an explicit schema or schema-registry entry; the caller
 then owns agreement between that schema and the codec.
 

@@ -53,6 +53,15 @@ tapik {
         serverSuffix("HttpServer")
         controllerSuffix("Controller")
     }
+    springWebFlux("webflux-default") {
+        packageName("com.example.parity.webflux")
+    }
+    springWebFlux("webflux-explicit") {
+        packageName("com.example.parity")
+        serverSuffix("ReactiveServer")
+        controllerSuffix("ReactiveController")
+        coroutines(false)
+    }
     ktorServer("ktor-default") {
         packageName("com.example.parity.ktor")
     }

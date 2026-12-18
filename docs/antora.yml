@@ -36,6 +36,15 @@ ext:
       - dir: example-ktor
         files: build.gradle.kts
         into: modules/ROOT/examples/gradle/ktor
+      - dir: example-webflux
+        files: pom.xml
+        into: modules/ROOT/examples/webflux
+      - dir: example-webflux/src/main/kotlin/com/example/library/webflux
+        files: '*.kt'
+        into: modules/ROOT/examples/webflux
+      - dir: example-webflux
+        files: build.gradle.kts
+        into: modules/ROOT/examples/gradle/webflux
       - dir: example-contract
         files: build.gradle.kts
         into: modules/ROOT/examples/gradle/contract
