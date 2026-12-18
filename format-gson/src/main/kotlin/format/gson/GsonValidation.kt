@@ -65,6 +65,7 @@ internal class GsonValidation(
                     val propertyPath = "$path.${property.name}"
                     if (member == null) {
                         require(!property.required) { "$propertyPath is required" }
+                        members.add(property.name, com.google.gson.JsonNull.INSTANCE)
                     } else {
                         check(member, property.shape, propertyPath)
                     }

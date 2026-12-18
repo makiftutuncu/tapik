@@ -137,9 +137,9 @@ private fun StringBuilder.appendMapping(
     val call =
         buildString {
             if (endpoint.handlerParameters.isEmpty()) {
-                appendLine("handler.${endpoint.handlerName}()")
+                appendLine("this.handler.${endpoint.handlerName}()")
             } else {
-                appendLine("handler.${endpoint.handlerName}(")
+                appendLine("this.handler.${endpoint.handlerName}(")
                 endpoint.handlerParameters.forEachIndexed { index, parameter ->
                     val suffix = if (index == endpoint.handlerParameters.lastIndex) "" else ","
                     appendLine("    ${parameter.name} = ${parameter.name}$suffix")
@@ -154,10 +154,9 @@ private fun StringBuilder.appendMapping(
             appendLine("        }")
         }.trimEnd()
     if (coroutines) {
-        appendLine("        val response =")
-        appendLine(call.indented("            "))
-        appendLine()
-        appendLine("        return ${encoding.trimStart()}")
+        appendLine("        return ${call.indented("        ").trimStart()}.let { response ->")
+        appendLine(encoding.indented("    "))
+        appendLine("        }")
     } else {
         appendLine("        return ${call.indented("        ").trimStart()}.map { response ->")
         appendLine(encoding.indented("    "))
