@@ -11,10 +11,14 @@ configures, or closes it.
 == Generate from a compiled API module
 
 Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
-then generate from that module during `generate-sources`. Add the API dependency, the Ktor client target, and a Ktor
-client engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated
+then generate from that module before the application compiles. Add the API dependency, the Ktor client target, and a
+Ktor client engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated
 clients run against.
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
 <dependencies>
@@ -22,26 +26,45 @@ include::example$ktor/pom.xml[tag=ktor-client-dependencies,indent=4]
 </dependencies>
 ----
 
+Gradle::
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/ktor/build.gradle.kts[tag=ktor-client-dependencies]
+}
+----
+====
+
 Configure the target:
 
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources`:
++
 [source,xml]
 ----
-include::example$ktor/pom.xml[tag=ktor-client-execution]
+include::example$ktor/pom.xml[tag=ktor-client-execution,indent=0]
 ----
+
+Gradle::
++
+Select compiled API dependency mode and declare a `ktorClient` execution next to the other executions:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/ktor/build.gradle.kts[tags=mode;ktor-client-execution]
+}
+----
+====
 
 For `Authors`, generation writes `AuthorsEndpoints.kt` and `AuthorsClient.kt` below the configured package. The first
 source owns the shared endpoint response types; the second contains the public `AuthorsClient` interface. The runnable
 example generates a Ktor server and a Ktor client into the same package and output directory, so both executions share
 one `AuthorsEndpoints.kt`.
-
-In Gradle, configure `ktorClient { ... }` next to the other executions:
-
-[source,kotlin]
-----
-include::example$gradle/ktor/build.gradle.kts[tag=ktor-client-dependencies]
-
-include::example$gradle/ktor/build.gradle.kts[tag=ktor-client-execution]
-----
 
 == Supply the HttpClient
 

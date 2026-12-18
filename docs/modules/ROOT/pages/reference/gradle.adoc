@@ -13,11 +13,14 @@ declaration links point to the matching tapik release source on GitHub.
 
 == Apply the plugin
 
-Declare the Kotlin/JVM and tapik plugins with the same tapik version used by project dependencies:
+Declare the Kotlin/JVM and tapik plugin versions in the `pluginManagement` block of `settings.gradle.kts`, using the
+same tapik version as project dependencies:
 
 [source,kotlin]
 ----
+pluginManagement {
 include::example$gradle/settings.gradle.kts[tag=plugin-versions]
+}
 ----
 
 Then apply both IDs in a project build. The runnable example centralizes the versions in settings, so project plugin
@@ -25,7 +28,7 @@ blocks do not repeat them.
 
 [source,kotlin]
 ----
-include::example$gradle/dsl/kotlin.gradle.kts[tag=plugin-application]
+include::example$gradle/dsl/kotlin.gradle.kts[tag=plugin-application,indent=0]
 ----
 
 tapik publishes its Gradle plugin marker and implementation to Maven Central. Add `mavenCentral()` to
@@ -64,7 +67,7 @@ ordinary dependencies and `tapikApiDependency`; these configurations have differ
 
 [source,kotlin]
 ----
-include::example$gradle/application/build.gradle.kts[tag=compiled-api-dependencies]
+include::example$gradle/application/build.gradle.kts[tag=compiled-api-dependencies,indent=0]
 ----
 
 Use same-project mode for documentation or artifacts intended only for downstream consumers. The runnable API project
@@ -72,7 +75,7 @@ does this for OpenAPI:
 
 [source,kotlin]
 ----
-include::example$gradle/contract/build.gradle.kts[tag=same-project]
+include::example$gradle/contract/build.gradle.kts[tag=same-project,indent=0]
 ----
 
 == Configure named executions
@@ -84,7 +87,7 @@ Declarations run in source order.
 
 [source,kotlin]
 ----
-include::example$gradle/application/build.gradle.kts[tag=compiled-api-dependency]
+include::example$gradle/application/build.gradle.kts[tag=compiled-api-dependency,indent=0]
 ----
 
 An empty include set selects every discovered API. `includeApis("Authors", "Books")` narrows that set by exact,
@@ -111,12 +114,12 @@ implementation maps:
 
 [source,kotlin]
 ----
-include::example$gradle/dsl/kotlin.gradle.kts[tag=dependency-configurations]
+include::example$gradle/dsl/kotlin.gradle.kts[tag=dependency-configurations,indent=0]
 ----
 
 [source,kotlin]
 ----
-include::example$gradle/dsl/kotlin.gradle.kts[tag=kotlin-configuration]
+include::example$gradle/dsl/kotlin.gradle.kts[tag=kotlin-configuration,indent=0]
 ----
 
 Built-in target artifacts are added to `tapikTarget` automatically. A custom target still implements the neutral
@@ -129,7 +132,7 @@ Groovy uses the same managed extension, enums, methods, and semantics:
 
 [source,groovy]
 ----
-include::example$gradle/dsl/groovy.gradle[tag=groovy-configuration]
+include::example$gradle/dsl/groovy.gradle[tag=groovy-configuration,indent=0]
 ----
 
 Both complete DSL files are exercised by Gradle TestKit, so their public syntax is compiled during development.

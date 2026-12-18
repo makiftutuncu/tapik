@@ -22,7 +22,7 @@
             <dependency>
                 <groupId>dev.akif</groupId>
                 <artifactId>tapik-bom</artifactId>
-                <version>${project.version}</version>
+                <version>0.7.1-SNAPSHOT</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -34,7 +34,7 @@
         <dependency>
             <groupId>dev.akif</groupId>
             <artifactId>tapik-example-contract</artifactId>
-            <version>${project.version}</version>
+            <version>0.7.1-SNAPSHOT</version>
         </dependency>
         <!-- end::compiled-api-dependency[] -->
         <!-- tag::restclient-dependencies[] -->
@@ -89,7 +89,7 @@
             <plugin>
                 <groupId>dev.akif</groupId>
                 <artifactId>tapik-plugin-maven</artifactId>
-                <version>${project.version}</version>
+                <version>0.7.1-SNAPSHOT</version>
                 <executions>
                     <!-- tag::compiled-api-dependency-openapi[] -->
                     <execution>

@@ -26,6 +26,46 @@ test('collects substantial executable documentation examples from tested source'
   )
 })
 
+const buildToolReferencePages = new Set(['ROOT/pages/reference/maven.adoc', 'ROOT/pages/reference/gradle.adoc'])
+const buildFileInclude = /^include::example\$([^\[]+)\[/gm
+const tabSet = /^\[tabs\]\r?\n(={4,})\r?\n([\s\S]*?)\r?\n\1$/gm
+
+test('shows every build-tool-dependent snippet as synchronized Maven and Gradle tabs', async () => {
+  const problems = []
+  for (const file of await findAsciiDocFiles(pagesDirectory)) {
+    const page = path.relative(pagesDirectory, file).split(path.sep).join('/')
+    if (buildToolReferencePages.has(page)) continue
+    const contents = await readFile(file, 'utf8')
+    const tabSets = [...contents.matchAll(tabSet)].map(match => ({
+      start: match.index,
+      end: match.index + match[0].length,
+      body: match[2]
+    }))
+    for (const tabs of tabSets) {
+      const labels = [...tabs.body.matchAll(/^([A-Za-z]+)::$/gm)].map(label => label[1])
+      if (labels.join(',') !== 'Maven,Gradle') {
+        problems.push(`${page}:${lineNumber(contents, tabs.start)} has tabs ${labels.join(', ') || 'none'}`)
+      }
+    }
+    for (const include of contents.matchAll(buildFileInclude)) {
+      if (!isBuildFile(include[1])) continue
+      if (!tabSets.some(tabs => tabs.start < include.index && include.index < tabs.end)) {
+        problems.push(`${page}:${lineNumber(contents, include.index)} collects ${include[1]} outside Maven and Gradle tabs`)
+      }
+    }
+  }
+
+  assert.deepEqual(
+    problems,
+    [],
+    `Build-tool-dependent snippets must be Maven and Gradle tabs, in that order:\n${problems.join('\n')}`
+  )
+})
+
+function isBuildFile(target) {
+  return /(^|\/)(pom\.xml|[^/]*\.gradle(\.kts)?)$/.test(target)
+}
+
 async function findAsciiDocFiles(directory) {
   const files = []
   for (const entry of await readdir(directory, { withFileTypes: true })) {

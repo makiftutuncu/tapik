@@ -128,7 +128,6 @@ GRADLE_USER_HOME="$GRADLE_HOME" "$GRADLE_COMMAND" \
     clean \
     check \
     -PtapikRepository="$MAVEN_REPOSITORY" \
-    -PtapikVersion="$VERSION" \
     2>&1 | tee "$LOG"
 
 PARITY_FIXTURE="$ROOT/scripts/fixtures/host-parity"

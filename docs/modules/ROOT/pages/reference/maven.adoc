@@ -16,7 +16,7 @@ A module that declares APIs adds tapik as a dependency of `kotlin-maven-plugin` 
 
 [source,xml]
 ----
-include::example$contract/pom.xml[tag=compiler-plugin]
+include::example$contract/pom.xml[tag=compiler-plugin,indent=0]
 ----
 
 This step creates the xref:reference/compiler-registry.adoc[API registry]. A module that only consumes an API dependency
@@ -29,7 +29,7 @@ phase:
 
 [source,xml]
 ----
-include::example$contract/pom.xml[tag=same-module-openapi]
+include::example$contract/pom.xml[tag=same-module-openapi,indent=0]
 ----
 
 The execution-level parameters are:
@@ -70,7 +70,7 @@ matching. This tested execution includes `Authors` and `Catalog`, then excludes 
 
 [source,xml]
 ----
-include::example$application/pom.xml[tag=api-selection]
+include::example$application/pom.xml[tag=api-selection,indent=0]
 ----
 
 With no includes, all visible APIs are selected. Every configured ID must exist, and at least one API must remain.

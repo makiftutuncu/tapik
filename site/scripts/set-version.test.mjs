@@ -33,6 +33,15 @@ test('update discovered POMs and Antora metadata while preserving marked and his
       'Current: {tapik-version}; historical baseline: 0.6.0\n'
     )
     await writeFile(path.join(repository, 'expected.json'), '{"version":"@TAPIK_VERSION@"}\n')
+    await mkdir(path.join(repository, 'example-gradle'), { recursive: true })
+    await writeFile(
+      path.join(repository, 'example-gradle', 'settings.gradle.kts'),
+      'plugins { id("dev.akif.tapik.plugin.gradle") version "0.6.0" }\n'
+    )
+    await writeFile(
+      path.join(repository, 'example-gradle', 'build.gradle.kts'),
+      'dependencies { implementation(platform("dev.akif:tapik-bom:0.6.0")) }\nval unrelated = "10.6.0"\n'
+    )
 
     await setProjectVersion(repository, '0.6.1-SNAPSHOT')
 
@@ -52,6 +61,14 @@ test('update discovered POMs and Antora metadata while preserving marked and his
       'Current: {tapik-version}; historical baseline: 0.6.0\n'
     )
     assert.equal(await readFile(path.join(repository, 'expected.json'), 'utf8'), '{"version":"@TAPIK_VERSION@"}\n')
+    assert.equal(
+      await readFile(path.join(repository, 'example-gradle', 'settings.gradle.kts'), 'utf8'),
+      'plugins { id("dev.akif.tapik.plugin.gradle") version "0.6.1-SNAPSHOT" }\n'
+    )
+    assert.equal(
+      await readFile(path.join(repository, 'example-gradle', 'build.gradle.kts'), 'utf8'),
+      'dependencies { implementation(platform("dev.akif:tapik-bom:0.6.1-SNAPSHOT")) }\nval unrelated = "10.6.0"\n'
+    )
   } finally {
     await rm(repository, { recursive: true, force: true })
   }

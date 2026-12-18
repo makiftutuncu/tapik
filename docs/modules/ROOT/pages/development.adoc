@@ -23,13 +23,13 @@ explicit repository, never implicitly from `mavenLocal()`. After staging matchin
   -PtapikVersion={tapik-version}
 ----
 
-The same repository and version can run the source-backed example:
+The same repository can run the source-backed example. Its build files declare the tapik version literally, and
+`scripts/set-version.mjs` updates them together with the POMs:
 
-[source,shell,subs="+attributes"]
+[,shell]
 ----
 ./plugin-gradle/gradlew -p example-gradle clean check \
-  -PtapikRepository=/absolute/path/to/staged-repository \
-  -PtapikVersion={tapik-version}
+  -PtapikRepository=/absolute/path/to/staged-repository
 ----
 
 Run the complete standalone plugin suite and an external consumer from fresh, repository-local Maven and Gradle state

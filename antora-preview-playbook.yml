@@ -22,6 +22,9 @@ ui:
     url: ./site/target/antora-ui-bundle.zip
     snapshot: true
   supplemental_files: ./site/supplemental-ui
+asciidoc:
+  extensions:
+    - '@asciidoctor/tabs'
 antora:
   extensions:
     - require: ./site/scripts/documentation-links.cjs

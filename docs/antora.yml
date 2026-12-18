@@ -5,6 +5,8 @@ asciidoc:
   attributes:
     # This is kept in sync with the root POM by scripts/set-version.mjs.
     tapik-version: 0.7.1-SNAPSHOT
+    # Selecting Maven or Gradle in one tab set selects it in every tab set and is remembered across pages.
+    tabs-sync-option: ''
 nav:
   - modules/ROOT/nav.adoc
 ext:

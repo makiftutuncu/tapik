@@ -77,6 +77,27 @@ test('the documentation sidebar works at both viewport sizes', async ({ page }, 
   await noOverflow(page)
 })
 
+test('choosing a build tool selects it in every tab set and on later pages', async ({ page }, testInfo) => {
+  await page.goto('/docs/getting-started.html')
+  const tabSets = page.locator('.doc .tabs')
+  expect(await tabSets.count()).toBeGreaterThan(1)
+  await expect(tabSets.first().getByRole('tab', { name: 'Maven' })).toHaveAttribute('aria-selected', 'true')
+
+  await tabSets.first().getByRole('tab', { name: 'Gradle' }).click()
+  for (const tabs of await tabSets.all()) {
+    await expect(tabs.getByRole('tab', { name: 'Gradle' })).toHaveAttribute('aria-selected', 'true')
+  }
+  await expect(page.locator('.doc .tabpanel:visible').first()).toContainText('dev.akif.tapik.plugin.gradle')
+  await noOverflow(page)
+  await page.screenshot({ path: testInfo.outputPath('tabs.png') })
+
+  await page.goto('/docs/clients/spring-restclient.html')
+  await expect(page.locator('.doc .tabs').first().getByRole('tab', { name: 'Gradle' })).toHaveAttribute(
+    'aria-selected',
+    'true'
+  )
+})
+
 async function openMainMenu(page) {
   const toggle = page.getByRole('button', { name: 'Toggle main menu' })
   if (await toggle.isVisible()) await toggle.click()

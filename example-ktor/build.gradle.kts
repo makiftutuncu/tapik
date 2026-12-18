@@ -1,4 +1,6 @@
+// tag::imports[]
 import dev.akif.tapik.plugin.gradle.Mode
+// end::imports[]
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -7,15 +9,8 @@ plugins {
     id("dev.akif.tapik.plugin.gradle")
 }
 
-val tapikVersion = providers.gradleProperty("tapikVersion").orElse(providers.provider {
-    val rootPom = rootProject.file("../pom.xml").readText()
-    Regex("<artifactId>tapik-parent</artifactId>\\s*<version>([^<]+)</version>")
-        .find(rootPom)?.groupValues?.get(1)
-        ?: error("Could not read the tapik version from the root POM.")
-}).get()
-
 dependencies {
-    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
+    implementation(platform("dev.akif:tapik-bom:0.7.1-SNAPSHOT"))
     implementation(platform("io.ktor:ktor-bom:3.6.2"))
     testImplementation(platform("io.kotest:kotest-bom:6.2.4"))
 
@@ -53,13 +48,16 @@ tasks.test {
     useJUnitPlatform()
 }
 
-// tag::ktor-execution[]
 tapik {
+    // tag::mode[]
     mode(Mode.COMPILED_API_DEPENDENCY)
 
+    // end::mode[]
+    // tag::ktor-execution[]
     ktorServer {
         packageName("com.example.library.generated")
     }
+    // end::ktor-execution[]
 
     // tag::ktor-client-execution[]
     ktorClient {
@@ -67,4 +65,3 @@ tapik {
     }
     // end::ktor-client-execution[]
 }
-// end::ktor-execution[]

@@ -1,5 +1,7 @@
+// tag::imports[]
 import dev.akif.tapik.plugin.gradle.Mode
 import dev.akif.tapik.plugin.gradle.OpenApiFormat
+// end::imports[]
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -8,15 +10,10 @@ plugins {
     id("dev.akif.tapik.plugin.gradle")
 }
 
-val tapikVersion = providers.gradleProperty("tapikVersion").orElse(providers.provider {
-    val rootPom = rootProject.file("../pom.xml").readText()
-    Regex("<artifactId>tapik-parent</artifactId>\\s*<version>([^<]+)</version>")
-        .find(rootPom)?.groupValues?.get(1)
-        ?: error("Could not read the tapik version from the root POM.")
-}).get()
-
 dependencies {
-    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
+    // tag::bom[]
+    implementation(platform("dev.akif:tapik-bom:0.7.1-SNAPSHOT"))
+    // end::bom[]
     implementation(platform("org.springframework.boot:spring-boot-dependencies:4.2.0"))
     testImplementation(platform("io.kotest:kotest-bom:6.2.4"))
 
@@ -25,10 +22,15 @@ dependencies {
     tapikApiDependency(project(":contract"))
     // end::compiled-api-dependencies[]
 
+    // tag::restclient-dependencies[]
     implementation("dev.akif:tapik-target-spring-restclient")
-    implementation("dev.akif:tapik-target-spring-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-restclient")
+    // end::restclient-dependencies[]
+
+    // tag::webmvc-dependencies[]
+    implementation("dev.akif:tapik-target-spring-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    // end::webmvc-dependencies[]
 
     testImplementation("io.kotest:kotest-runner-junit5-jvm")
     testImplementation("io.kotest:kotest-assertions-core-jvm")
@@ -56,19 +58,36 @@ tasks.test {
 
 // tag::compiled-api-dependency[]
 tapik {
+    // tag::mode[]
     mode(Mode.COMPILED_API_DEPENDENCY)
 
+    // end::mode[]
+    // tag::compiled-api-dependency-openapi[]
     openApi("public") {
-        version(tapikVersion)
+        version(project.version.toString())
         format(OpenApiFormat.YAML)
     }
+    // end::compiled-api-dependency-openapi[]
 
+    // tag::api-selection[]
+    openApi("filtered") {
+        includeApis("Authors", "Catalog")
+        excludeApis("Authors")
+        version(project.version.toString())
+        output("filtered/{api}.yml")
+    }
+    // end::api-selection[]
+
+    // tag::restclient-execution[]
     springRestClient("client") {
         packageName("com.example.library.generated")
     }
+    // end::restclient-execution[]
 
+    // tag::webmvc-execution[]
     springWebMvc("server") {
         packageName("com.example.library.generated")
     }
+    // end::webmvc-execution[]
 }
 // end::compiled-api-dependency[]

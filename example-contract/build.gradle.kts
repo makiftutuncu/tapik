@@ -1,5 +1,7 @@
+// tag::imports[]
 import dev.akif.tapik.plugin.gradle.Mode
 import dev.akif.tapik.plugin.gradle.OpenApiFormat
+// end::imports[]
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -7,18 +9,13 @@ plugins {
     id("dev.akif.tapik.plugin.gradle")
 }
 
-val tapikVersion = providers.gradleProperty("tapikVersion").orElse(providers.provider {
-    val rootPom = rootProject.file("../pom.xml").readText()
-    Regex("<artifactId>tapik-parent</artifactId>\\s*<version>([^<]+)</version>")
-        .find(rootPom)?.groupValues?.get(1)
-        ?: error("Could not read the tapik version from the root POM.")
-}).get()
-
+// tag::api-dependencies[]
 dependencies {
-    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
+    implementation(platform("dev.akif:tapik-bom:0.7.1-SNAPSHOT"))
     implementation("dev.akif:tapik-core")
     implementation("dev.akif:tapik-format-jackson")
 }
+// end::api-dependencies[]
 
 kotlin {
     jvmToolchain(25)
@@ -36,7 +33,7 @@ tapik {
     mode(Mode.SAME_PROJECT)
 
     openApi {
-        version(tapikVersion)
+        version(project.version.toString())
         format(OpenApiFormat.YAML)
     }
 }

@@ -11,9 +11,9 @@ From the tapik repository root, run:
 ```
 
 During tapik development, prepare the isolated repository described in the
-[development guide](../docs/modules/ROOT/pages/development.adoc), then pass its path as `-PtapikRepository` and the
-matching version as `-PtapikVersion`.
+[development guide](../docs/modules/ROOT/pages/development.adoc), then pass its path as `-PtapikRepository`. The build
+files declare the current tapik version literally; `scripts/set-version.mjs` keeps them in step with the root POM.
 
-For a short walkthrough, see the [Gradle quickstart](https://tapik.akif.dev/docs/gradle-quickstart.html). For complete
+For a short walkthrough, see the [quickstart](https://tapik.akif.dev/docs/getting-started.html). For complete
 configuration, see the [Gradle reference](https://tapik.akif.dev/docs/reference/gradle.html) and
 [generation model](https://tapik.akif.dev/docs/generation/index.html).

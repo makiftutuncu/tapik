@@ -40,13 +40,19 @@ complete model and function signatures, and xref:reference/artifacts.adoc[Artifa
 
 == Generate in the API module
 
-Documentation does not need to be compiled into application source, so same-module generation is the shortest setup.
-Configure an `openapi` execution without a phase. The goal runs at `process-classes`, after the module and its registry
-have compiled:
+Documentation does not need to be compiled into application source, so generating in the API module is the shortest
+setup. Generation runs after the module and its registry have compiled:
+
+[tabs]
+====
+Maven::
++
+--
+Configure an `openapi` execution without a phase. The goal runs at `process-classes`:
 
 [source,xml]
 ----
-include::example$contract/pom.xml[tag=same-module-openapi]
+include::example$contract/pom.xml[tag=same-module-openapi,indent=0]
 ----
 
 Run a lifecycle that reaches `process-classes`:
@@ -66,11 +72,42 @@ example-contract/target/generated/tapik/Catalog.openapi.yml
 ----
 
 `compile` alone is too early in this mode. `package`, `verify`, and `install` also reach the configured execution.
+--
+
+Gradle::
++
+--
+Select same-project mode and declare an `openApi` execution. `tapikGenerate` runs after the project's classes:
+
+[source,kotlin]
+----
+include::example$gradle/contract/build.gradle.kts[tag=same-project,indent=0]
+----
+
+Run the generation task:
+
+[,shell]
+----
+./plugin-gradle/gradlew -p example-gradle :contract:tapikGenerate
+----
+
+The example produces one default YAML document for each registered API:
+
+[,text]
+----
+example-contract/build/generated/tapik/documentation/Authors.openapi.yml
+example-contract/build/generated/tapik/documentation/Books.openapi.yml
+example-contract/build/generated/tapik/documentation/Catalog.openapi.yml
+----
+
+`jar`, `test`, and `build` also run generation in this mode.
+--
+====
 
 == Generate from an API dependency
 
-An application can depend on an API module that has already compiled and bind generation to `generate-sources`. This
-lets the consuming project generate documentation alongside its other outputs. See the
+An application can depend on an API module that has already compiled and generate before its own compilation. This lets
+the consuming project generate documentation alongside its other outputs. See the
 xref:getting-started.adoc#_generate_from_a_compiled_api_dependency[quickstart] for the full setup.
 
 == Select and name documents
@@ -79,10 +116,26 @@ By default every visible API gets its own document. `includeApis` and `excludeAp
 target's `output` template controls the relative path. This tested execution includes `Authors` and `Catalog`, excludes
 `Authors`, and therefore writes only `filtered/Catalog.yml`:
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
-include::example$application/pom.xml[tag=api-selection]
+include::example$application/pom.xml[tag=api-selection,indent=0]
 ----
+
+Gradle::
++
+The execution name, `filtered` here, only identifies the execution in diagnostics:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tag=api-selection]
+}
+----
+====
 
 YAML with a `.yml` extension is the default. Set `format` to `json` for JSON, use `pretty` to control JSON formatting,
 and choose `simple` or `qualified` component naming. The `version` option is required and becomes `info.version`.
