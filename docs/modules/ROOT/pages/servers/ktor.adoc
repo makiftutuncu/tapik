@@ -97,7 +97,9 @@ source owns the shared endpoint response types; the second contains the public `
 
 == Implement the handler
 
-The generated interface exposes the original API value and one `suspend` method per endpoint. Each method receives the
+The generated interface exposes the API value, which the handler supplies here because `Authors` is created from a
+class; for an API declared as a Kotlin `object`, the generated property already returns it. It also declares one
+`suspend` method per endpoint. Each method receives the
 decoded path, query, header, and body inputs and returns a top-level sealed response type from the shared endpoint-types
 source:
 

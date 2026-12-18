@@ -3,6 +3,7 @@ package dev.akif.tapik.common.plugin
 import dev.akif.tapik.Api
 import dev.akif.tapik.Endpoint
 import dev.akif.tapik.Ready
+import java.lang.reflect.Modifier
 
 /**
  * A runtime API paired with the compiled types of its endpoints.
@@ -113,3 +114,29 @@ fun CompiledEndpoint.kotlinPropertyAccess(rootExpression: String): String =
 
 /** Returns the property path as one source-name input while retaining every nesting segment. */
 fun CompiledEndpoint.kotlinNameSource(): String = propertyPath.joinToString("-")
+
+/**
+ * Returns the Kotlin source reference to this API's `object` declaration, or `null` when the API is an instance of a
+ * class.
+ *
+ * An object declaration compiles to a class whose only constructors are private and whose static `INSTANCE` field holds
+ * its single value, so an API is an object exactly when it is that value. A class keeping a singleton in a companion
+ * object has no static field of its own type named `INSTANCE` on the class itself, so it never qualifies.
+ */
+fun Api.kotlinObjectReference(): String? {
+    val type = javaClass
+    val reference = type.canonicalName ?: return null
+    val instance =
+        type.declaredFields.singleOrNull { field ->
+            field.name == "INSTANCE" &&
+                field.type == type &&
+                Modifier.isStatic(field.modifiers) &&
+                Modifier.isFinal(field.modifiers)
+        } ?: return null
+    if (type.declaredConstructors.any { constructor -> !Modifier.isPrivate(constructor.modifiers) }) return null
+    if (type.declaredFields.any { field -> field.name == "Companion" && Modifier.isStatic(field.modifiers) }) {
+        return null
+    }
+    instance.isAccessible = true
+    return reference.takeIf { instance.get(null) === this }
+}

@@ -77,4 +77,7 @@ tapik {
         packageName("com.example.parity")
         clientSuffix("KtorClient")
     }
+    typescriptFetch("typescript-fetch") {
+        outputDirectory.set(layout.buildDirectory.dir("gradle/typescript"))
+    }
 }

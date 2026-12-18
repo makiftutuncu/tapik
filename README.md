@@ -57,6 +57,7 @@ order, so clients, servers, and documentation can use the same endpoints.
 | Ktor client          | `dev.akif:tapik-target-ktor-client`                                      |
 | Ktor server          | `dev.akif:tapik-target-ktor-server`                                      |
 | Java HttpClient      | `dev.akif:tapik-target-java-httpclient`                                  |
+| TypeScript fetch     | `dev.akif:tapik-target-typescript-fetch`                                 |
 | Kotlin serialization | `dev.akif:tapik-format-kotlinx`                                          |
 | Jackson 3            | `dev.akif:tapik-format-jackson`                                          |
 | Gson                 | `dev.akif:tapik-format-gson`                                             |

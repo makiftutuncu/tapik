@@ -25,6 +25,7 @@ import java.util.UUID
 
 public interface BooksServer {
     public val booksApi: Books
+        get() = Books
 
     /** List books */
     public suspend fun list(

@@ -15,6 +15,7 @@ import reactor.core.publisher.Mono
 
 public interface BooksClient {
     public val booksApi: Books
+        get() = Books
 
     public val webClientTransport: WebClientTransport
 

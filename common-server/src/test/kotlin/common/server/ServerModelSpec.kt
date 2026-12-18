@@ -17,9 +17,14 @@ class ServerModelSpec :
         test("name the API property and handlers in declaration order") {
             books.apiType shouldBe "dev.akif.tapik.test.fixtures.library.Books"
             books.apiProperty shouldBe "booksApi"
+            books.apiDefault shouldBe "dev.akif.tapik.test.fixtures.library.Books"
             books.endpoints.map(ServerEndpointModel::handlerName) shouldContainExactly listOf("list", "get", "create")
             books.endpoints.map(ServerEndpointModel::responseName) shouldContainExactly
                 listOf("ListResponse", "GetResponse", "CreateResponse")
+        }
+
+        test("leave the API property without a default when the API is created from a class") {
+            serverApiModel(CompiledApiReader.read(ServerClassApi()), "Test server").apiDefault shouldBe null
         }
 
         test("append the API property suffix to a keyword API type name without backticks") {
@@ -118,4 +123,8 @@ public object KeywordApis {
     public object Class : Api() {
         public val ping by get(root / "ping")
     }
+}
+
+public class ServerClassApi : Api() {
+    public val ping by get(root / "ping")
 }

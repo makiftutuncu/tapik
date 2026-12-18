@@ -253,7 +253,6 @@ private val BOOKS_CLIENT_CALLS: String =
     import java.util.UUID
 
     class Client(override val javaHttpClientTransport: JavaHttpClientTransport) : BooksClient {
-        override val booksApi: Books = Books
     }
 
     private val httpClient: HttpClient = HttpClient.newHttpClient()

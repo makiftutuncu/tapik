@@ -9,7 +9,14 @@ enum class ArtifactKind {
     RESOURCE,
 
     /** Documentation published or attached by the host project. */
-    DOCUMENTATION
+    DOCUMENTATION,
+
+    /**
+     * A file used by a build outside the host project, such as TypeScript sources for a frontend.
+     *
+     * Hosts write it to the execution's own output directory and never compile, package, or publish it.
+     */
+    EXTERNAL
 }
 
 /**

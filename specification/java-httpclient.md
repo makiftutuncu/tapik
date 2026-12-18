@@ -20,6 +20,7 @@ contains one client interface:
 ```kotlin
 public interface BooksClient {
     public val booksApi: Books
+        get() = Books
 
     public val javaHttpClientTransport: JavaHttpClientTransport
 
@@ -32,7 +33,7 @@ public interface BooksClient {
 }
 ```
 
-The interface exposes a uniquely named property for the concrete API value, a `javaHttpClientTransport` property shared
+The interface exposes a uniquely named property for the concrete API value, which returns the API itself when it is a Kotlin `object`, a `javaHttpClientTransport` property shared
 by every generated Java HttpClient client so one implementation may compose several API clients, and one default
 method per endpoint returning the shared response type. Methods are blocking: they return once the complete response
 has been received and decoded. They are rendered from the shared client generation model described in

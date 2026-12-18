@@ -242,6 +242,28 @@ abstract class TapikExtension
         }
 
         /**
+         * Registers a TypeScript fetch execution named `typescript-fetch`.
+         *
+         * @param action configures the TypeScript fetch execution, which must set its output directory.
+         * @throws IllegalArgumentException when the execution name is blank or already registered.
+         */
+        fun typescriptFetch(action: Action<in TypeScriptFetchExecution>) = typescriptFetch("typescript-fetch", action)
+
+        /**
+         * Registers a TypeScript fetch execution named [name].
+         *
+         * @param name unique name used to identify this execution.
+         * @param action configures the TypeScript fetch execution, which must set its output directory.
+         * @throws IllegalArgumentException when [name] is blank or already registered.
+         */
+        fun typescriptFetch(
+            name: String,
+            action: Action<in TypeScriptFetchExecution>
+        ) {
+            register(name, objects.newInstance(TypeScriptFetchExecution::class.java, name), action)
+        }
+
+        /**
          * Registers a custom service-loaded [targetId] under the execution [name].
          *
          * @param name unique name used to identify this execution.

@@ -105,6 +105,15 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>typescript-fetch</id>
+                        <phase>generate-sources</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <target>typescript-fetch</target>
+                            <outputDirectory>${project.build.directory}/raw/typescript</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>java-httpclient-default</id>
                         <phase>generate-sources</phase>
                         <goals><goal>generate</goal></goals>

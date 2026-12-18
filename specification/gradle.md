@@ -115,6 +115,10 @@ tapik {
         serverSuffix("Server")
         routesSuffix("Routes")
     }
+
+    typescriptFetch("catalogTypeScript") {
+        outputDirectory(file("../frontend/src/api/generated"))
+    }
 }
 ```
 
@@ -123,14 +127,21 @@ selected by default: applying the plugin without invoking generation remains val
 without a mode fails. Repeating the same mode is harmless, but selecting a different mode after one has already been
 selected fails during configuration.
 
-`openApi`, `springRestClient`, `springWebClient`, `springWebMvc`, `springWebFlux`, `ktorServer`, `ktorClient`, and
-`javaHttpClient` each enable and configure their target, retaining the earlier plugin's
+`openApi`, `springRestClient`, `springWebClient`, `springWebMvc`, `springWebFlux`, `ktorServer`, `ktorClient`,
+`javaHttpClient`, and `typescriptFetch` each enable and configure their target, retaining the earlier plugin's
 useful generator-block behavior. The optional argument is the execution's stable Gradle name, not the target ID or an
 output name. A target has no executions when its method is absent, and the same target may have several differently
 configured executions. The overload without a name uses the target ID as its execution name; additional executions of
 that target therefore require explicit unique names. OpenAPI format and component naming are enums.
 Known Spring, Ktor, and Java HttpClient naming options are dedicated string properties and are validated as Kotlin
 names by their targets. The WebClient and WebFlux `coroutines` options are boolean properties.
+
+`typescriptFetch` executions require an `outputDirectory`, a `DirectoryProperty` declared as a task output, because
+their artifacts have the `EXTERNAL` kind and belong to a frontend build. The directory must lie outside `outputRoot`
+and outside every other execution's output directory, and must be dedicated to generated code: Gradle restores it from
+the build cache as a whole. Each such execution writes its directory with its own `ArtifactWriter` owner,
+`gradle:tapikGenerate:<executionName>`. An external artifact from an execution type without its own output directory,
+including a custom target, fails the task before output changes.
 
 Custom service-loaded targets use `target(executionName, targetId) { ... }`. Only that escape hatch accepts target-owned
 configuration names. Its overloaded scalar, list, and object builders construct the complete host-neutral
@@ -178,6 +189,7 @@ The adapter routes each target artifact by its host-neutral kind before material
 | `SOURCE` | `sources/` |
 | `RESOURCE` | `resources/` |
 | `DOCUMENTATION` | `documentation/` |
+| `EXTERNAL` | none: the execution's own `outputDirectory` |
 
 The target's normalized relative path is appended unchanged beneath the corresponding directory. Thus two artifacts
 with the same target-relative path but different kinds remain distinct, while two artifacts of the same kind and path
@@ -355,7 +367,8 @@ runtime configurations:
   target artifact, `dev.akif:tapik-target-openapi`, `dev.akif:tapik-target-spring-restclient`,
   `dev.akif:tapik-target-spring-webclient`, `dev.akif:tapik-target-spring-webmvc`,
   `dev.akif:tapik-target-spring-webflux`, `dev.akif:tapik-target-ktor-server`,
-  `dev.akif:tapik-target-ktor-client`, and `dev.akif:tapik-target-java-httpclient`, at the applied plugin version. User-declared custom target artifacts are
+  `dev.akif:tapik-target-ktor-client`, `dev.akif:tapik-target-java-httpclient`, and
+  `dev.akif:tapik-target-typescript-fetch`, at the applied plugin version. User-declared custom target artifacts are
   additive. `tapikTargetClasspath` presents built-in and custom targets through the same service-provider boundary.
 
 The public dependency syntax is ordinary Gradle dependency notation:

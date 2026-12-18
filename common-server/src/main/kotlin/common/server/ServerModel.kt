@@ -12,16 +12,20 @@ import dev.akif.tapik.common.plugin.KotlinSourceType
  *
  * @property apiType fully qualified Kotlin type of the API.
  * @property apiProperty handler property name exposing the API value.
+ * @property apiDefault Kotlin reference to the API `object` the API property defaults to, or `null` when the API
+ * is created from a class and implementations supply it.
  */
 class ServerApiModel internal constructor(
     val apiType: String,
     val apiProperty: String,
+    val apiDefault: String?,
     endpoints: List<ServerEndpointModel>
 ) {
     /** Endpoint models in API declaration order. */
     val endpoints: List<ServerEndpointModel> = endpoints.snapshotList()
 
-    override fun toString(): String = "ServerApiModel(apiType=$apiType, apiProperty=$apiProperty, endpoints=$endpoints)"
+    override fun toString(): String =
+        "ServerApiModel(apiType=$apiType, apiProperty=$apiProperty, apiDefault=$apiDefault, endpoints=$endpoints)"
 }
 
 /**

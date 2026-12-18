@@ -93,7 +93,7 @@ signals it as an error.
 
 For `Books`, the example generates a `BooksReactiveClient` interface with:
 
-* a `booksApi` property containing the API value;
+* a `booksApi` property that already returns the `Books` object, so implementations need not supply it;
 * a `webClientTransport` property containing the configured Spring transport;
 * a `list()` implementation that constructs, sends, and decodes the request;
 * a top-level shared `ListResponse` hierarchy containing `ListResponse.Ok(body: List<Book>)`.

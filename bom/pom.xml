@@ -116,6 +116,11 @@
                 <artifactId>tapik-target-java-httpclient</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>dev.akif</groupId>
+                <artifactId>tapik-target-typescript-fetch</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 </project>

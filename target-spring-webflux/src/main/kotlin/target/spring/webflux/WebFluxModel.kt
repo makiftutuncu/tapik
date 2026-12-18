@@ -14,6 +14,8 @@ internal class WebFluxApiModel(
     val apiType: String get() = server.apiType
 
     val apiProperty: String get() = server.apiProperty
+
+    val apiDefault: String? get() = server.apiDefault
 }
 
 /**

@@ -56,7 +56,7 @@ Kotlin type to perform those operations and fail generation when an endpoint fea
 
 The `spring-restclient` target generates one Kotlin interface and one shared endpoint-types source for each selected API. Interfaces share a
 `restClientTransport` property so one implementation may compose multiple API clients, and each interface exposes a
-uniquely named property for its concrete API value. Every endpoint becomes a default interface method returning its
+uniquely named property for its concrete API value, which returns the API itself when it is a Kotlin `object`. Every endpoint becomes a default interface method returning its
 shared sealed response type. Output alternatives become response variants in declaration order. Exact variants imply their
 status, while set, range, and custom variants carry the actual response `Status` selected by the runtime matcher.
 
@@ -220,7 +220,7 @@ they compare bytes by content.
 The `spring-webclient` target generates one Kotlin interface and one shared endpoint-types source for each selected API,
 with the same structure, naming, identity, and response decoding as the `spring-restclient` target. Interfaces share a
 `webClientTransport` property so one implementation may compose multiple API clients, expose a uniquely named property
-for the concrete API value, and declare one default method per endpoint rendered from the shared client generation
+for the concrete API value, which returns the API itself when it is a Kotlin `object`, and declare one default method per endpoint rendered from the shared client generation
 model described in [Generation](generation.md#client-generation-model). Method names, parameter names, parameter order,
 nullable optional values, defaults, request-body choice types, and response types are therefore identical to the
 RestClient client. URI assembly, request encoding, fixed-header conformance, body media-type selection, and response
@@ -260,7 +260,7 @@ explicitly configured `spring-webclient` executions.
 
 The `spring-webmvc` target generates one public Kotlin handler interface, one internal Spring adapter, and one shared
 endpoint-types source for each selected API. The handler interface exposes a uniquely named property for the concrete
-API value and a typed abstract handler method returning the corresponding shared response type for every endpoint. It contains no Spring mapping annotations, raw
+API value, which returns the API itself when it is a Kotlin `object`, and a typed abstract handler method returning the corresponding shared response type for every endpoint. It contains no Spring mapping annotations, raw
 wire parameters, `ResponseEntity` values, or adapter methods.
 
 The internal adapter is a Spring `@RestController` with constructor injection of the handler interface. Its public

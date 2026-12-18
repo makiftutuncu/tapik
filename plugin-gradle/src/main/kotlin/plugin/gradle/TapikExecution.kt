@@ -3,6 +3,7 @@ package dev.akif.tapik.plugin.gradle
 import org.gradle.api.Named
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Input
+import java.io.File
 import javax.inject.Inject
 
 /**
@@ -55,6 +56,9 @@ abstract class TapikExecution
         fun excludeApis(vararg apiIds: String) {
             excludeApis.addAll(apiIds.toList())
         }
+
+        /** Returns the directory receiving this execution's external artifacts, or `null` when it declares none. */
+        internal open fun externalOutputDirectory(): File? = null
 
         internal open fun validateConfiguration() {
             require(name.isNotBlank()) { "tapik execution names must not be blank" }

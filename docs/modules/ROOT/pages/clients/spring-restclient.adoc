@@ -100,7 +100,7 @@ source directory automatically.
 
 For `Books`, tapik generates a `BooksClient` interface with:
 
-* a `booksApi` property containing the API value;
+* a `booksApi` property that already returns the `Books` object, so implementations need not supply it;
 * a `restClientTransport` property containing the configured Spring transport;
 * a `list()` implementation that constructs, sends, and decodes the request;
 * a top-level shared `ListResponse` hierarchy containing `ListResponse.Ok(body: List<Book>)`.

@@ -53,6 +53,16 @@ Server targets share one framework-free interpretation of compiled APIs from `ta
 `tapik-common-client`, described in [Client generation model](#client-generation-model). Documentation targets
 interpret compiled APIs themselves.
 
+## External artifacts
+
+An artifact's host-neutral kind tells the host how the project build uses it: `SOURCE` artifacts are compiled,
+`RESOURCE` artifacts are packaged, `DOCUMENTATION` artifacts are published or attached, and `EXTERNAL` artifacts belong
+to a build outside the host project, such as TypeScript sources for a frontend. Hosts write external artifacts to the
+execution's own output directory and never register them as sources, resources, or documentation. Maven writes them
+to the execution's `outputDirectory`. Gradle writes them only for an execution that declares its own output directory,
+as the `typescriptFetch` method does; an external artifact from any other execution fails generation before output
+changes.
+
 ## Server generation model
 
 `tapik-common-server` turns a compiled API into a server generation model: the generated API property, and for each
@@ -71,7 +81,12 @@ values, the request `Content-Type`, the request body bytes, and the `Accept` hea
 reserved for each endpoint, so a target that needs additional local names allocates them without collisions. The API
 property is the API type name in lower camel case followed by `Api`; a type whose lower-camel name is a Kotlin keyword,
 such as `Class`, still yields the plain identifier `classApi`. Handler
-parameter names never reuse the API property name. Raw local names are allocated after every handler parameter name
+parameter names never reuse the API property name.
+
+When the API value is a Kotlin `object`, the model also exposes that object's reference as the property's default, and
+every generated interface, client or server, declares the property with a getter returning the object. Implementations
+then need not repeat it, and may still override it. An API created from a class has no single value to default to, so
+its property stays abstract and implementations supply the instance. Raw local names are allocated after every handler parameter name
 of the endpoint and avoid all of them and the API property, so a query named `accept` or `pageRaw` keeps its public
 parameter name while the adapter's temporaries move aside. It
 records whether a path variable is a remaining path, because frameworks spell remaining-path routes differently, and

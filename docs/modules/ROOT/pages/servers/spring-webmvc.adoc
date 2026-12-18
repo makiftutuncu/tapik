@@ -97,7 +97,8 @@ automatically.
 
 == Implement the handler
 
-The generated interface exposes the original API value and one abstract method per endpoint. Those methods return
+The generated interface exposes the API value and one abstract method per endpoint. `Books` is a Kotlin `object`, so
+the generated property already returns it and the handler only implements the endpoint methods. Those methods return
 top-level sealed response types from the shared endpoint-types source. The user-owned handler deals only with decoded
 Kotlin inputs and typed outputs:
 

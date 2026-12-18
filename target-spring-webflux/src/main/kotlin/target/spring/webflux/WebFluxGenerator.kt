@@ -57,6 +57,7 @@ internal class WebFluxGenerator(
             appendLine()
             appendLine("public interface ${model.serverName} {")
             appendLine("    public val ${model.apiProperty}: ${model.apiType}")
+            model.apiDefault?.let { default -> appendLine("        get() = $default") }
             model.endpoints.forEach { endpoint ->
                 appendLine()
                 appendHandler(endpoint, coroutines)

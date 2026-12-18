@@ -67,7 +67,6 @@ private val BOOKS_CLIENT_CALLS: String =
     import java.util.UUID
 
     class Client(override val httpClient: HttpClient) : BooksClient {
-        override val booksApi: Books = Books
     }
 
     private val requestId: UUID = UUID.fromString("$REQUEST_ID")

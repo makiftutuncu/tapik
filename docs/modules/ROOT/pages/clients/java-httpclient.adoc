@@ -70,7 +70,7 @@ include::example$gradle/application/build.gradle.kts[tags=mode;java-httpclient-e
 
 For `Books`, the example generates a `BooksJdkClient` interface with:
 
-* a `booksApi` property containing the API value;
+* a `booksApi` property that already returns the `Books` object, so implementations need not supply it;
 * a `javaHttpClientTransport` property containing the HTTP client and base URI;
 * a `list()` implementation that constructs, sends, and decodes the request;
 * a top-level shared `ListResponse` hierarchy containing `ListResponse.Ok(body: List<Book>)`.
@@ -78,8 +78,7 @@ For `Books`, the example generates a `BooksJdkClient` interface with:
 `JavaHttpClientTransport` takes the `HttpClient`, an absolute base URI, and an optional request customizer. Endpoint
 paths are appended to the base URI path, and its query comes before endpoint query parameters. The customizer receives
 each `HttpRequest.Builder` after the endpoint's headers and body are set; use it for per-request timeouts or
-authentication headers. The runnable example implements the interface with the API value and a transport that sets a
-request timeout:
+authentication headers. The runnable example implements the interface with only a transport that sets a request timeout:
 
 [source,kotlin]
 ----

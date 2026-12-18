@@ -36,7 +36,8 @@ class TapikGradlePlugin : KotlinCompilerPluginSupportPlugin {
             "spring-webflux",
             "ktor-server",
             "ktor-client",
-            "java-httpclient"
+            "java-httpclient",
+            "typescript-fetch"
         ).forEach { targetName ->
             generationTargets.dependencies.add(
                 target.dependencies.create("dev.akif:tapik-target-$targetName:$tapikVersion")

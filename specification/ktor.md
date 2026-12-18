@@ -20,6 +20,7 @@ The generated source contains a pure handler interface and one route-installatio
 ```kotlin
 public interface BooksServer {
     public val booksApi: Books
+        get() = Books
 
     /** List books */
     public suspend fun list(xRequestId: UUID, page: Int = booksApi.list.uri.queries._1.presence.value): ListResponse
@@ -29,7 +30,7 @@ public fun Route.booksRoutes(handler: BooksServer) { ... }
 ```
 
 The handler interface follows the server-integration boundary in [Spring integrations](spring.md): it exposes a
-uniquely named property for the concrete API value and one abstract handler method per endpoint returning the shared
+uniquely named property for the concrete API value, which returns the API itself when it is a Kotlin `object`, and one abstract handler method per endpoint returning the shared
 response type. Handler methods are `suspend` functions. The interface references no Ktor type, raw wire parameter, or
 call object. The handler interface is rendered from the shared server generation model described in
 [Generation](generation.md#server-generation-model), so handler method names, parameter names, parameter order, nullable
@@ -179,6 +180,7 @@ The generated source contains one client interface:
 ```kotlin
 public interface BooksClient {
     public val booksApi: Books
+        get() = Books
 
     public val httpClient: HttpClient
 
@@ -191,7 +193,7 @@ public interface BooksClient {
 }
 ```
 
-The interface exposes a uniquely named property for the concrete API value, an `httpClient` property shared by every
+The interface exposes a uniquely named property for the concrete API value, which returns the API itself when it is a Kotlin `object`, an `httpClient` property shared by every
 generated Ktor client so one implementation may compose several API clients, and one default `suspend` method per
 endpoint returning the shared response type. Methods are rendered from the shared client generation model described in
 [Generation](generation.md#client-generation-model), so method names, parameter names, parameter order, nullable

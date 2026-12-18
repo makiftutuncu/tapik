@@ -13,6 +13,7 @@ import java.util.UUID
 
 public interface BooksClient {
     public val booksApi: Books
+        get() = Books
 
     public val javaHttpClientTransport: JavaHttpClientTransport
 

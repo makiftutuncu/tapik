@@ -27,6 +27,7 @@
 ** xref:clients/spring-webclient.adoc[Spring WebClient]
 ** xref:clients/ktor.adoc[Ktor]
 ** xref:clients/java-httpclient.adoc[Java HttpClient]
+** xref:clients/typescript-fetch.adoc[TypeScript fetch]
 * Implement servers
 ** xref:servers/index.adoc[Overview]
 ** xref:servers/spring-webmvc.adoc[Spring WebMVC]

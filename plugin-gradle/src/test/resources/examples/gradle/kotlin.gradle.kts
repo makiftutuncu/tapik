@@ -65,6 +65,11 @@ tapik {
         clientSuffix("Client")
     }
 
+    typescriptFetch("catalogTypeScript") {
+        includeApis("Catalog")
+        outputDirectory(file("../frontend/src/api/generated"))
+    }
+
     target("companyDocs", "company-docs") {
         value("audience", "public")
         list("formats", "html", "markdown")
