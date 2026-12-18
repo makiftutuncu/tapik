@@ -185,15 +185,23 @@ internal class GsonDerivation(
             .takeWhile { type -> type != Any::class.java }
             .flatMap { type -> type.declaredFields.asSequence() }
             .filterNot { field ->
-                gson.excluder().excludeField(field, true) &&
-                    gson.excluder().excludeField(field, false)
+                val serializationExcluded = gson.excluder().excludeField(field, true)
+                val deserializationExcluded = gson.excluder().excludeField(field, false)
+                if (serializationExcluded != deserializationExcluded) {
+                    unsupported("$name.${field.name}", "asymmetric field exclusion")
+                }
+                serializationExcluded && deserializationExcluded
             }.forEach { field ->
                 val location = "$name.${field.name}"
                 if (field.isAnnotationPresent(JsonAdapter::class.java)) unsupported(location, "@JsonAdapter")
                 val property = field.kotlinProperty ?: unsupported(location, "field without a Kotlin property")
                 val jsonName =
-                    field.getAnnotation(SerializedName::class.java)?.value
-                        ?: gson.fieldNamingStrategy().translateName(field)
+                    field.getAnnotation(SerializedName::class.java)?.let { annotation ->
+                        if (annotation.alternate.isNotEmpty()) {
+                            unsupported(location, "@SerializedName alternate names")
+                        }
+                        annotation.value
+                    } ?: gson.fieldNamingStrategy().translateName(field)
                 val required = !property.returnType.isMarkedNullable
                 val (schema, propertyShape) =
                     derive(property.returnType, nestedActiveObjects, includeNullability = true)
