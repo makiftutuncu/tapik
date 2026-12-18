@@ -86,6 +86,51 @@ With the example configuration, generated sources begin below
 `target/generated-sources/tapik-spring/com/example/library/generated/` with Maven and below
 `build/generated/tapik/sources/com/example/library/generated/` with Gradle.
 
+== Spring WebClient
+
+Target ID: `spring-webclient`
+
+The target produces a client source and a shared endpoint-types `SOURCE` artifact per selected API. The tested
+application generates it next to the RestClient client, so it sets a distinct `clientSuffix`:
+
+[tabs]
+====
+Maven::
++
+[source,xml]
+----
+include::example$application/pom.xml[tag=webclient-execution,indent=0]
+----
+
+Gradle::
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;webclient-execution]
+}
+----
+====
+
+[cols="2,2,4", options="header"]
+|===
+|Option |Default |Meaning
+
+|`packageName`
+|The API's own package
+|Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  `com.example.generated.books`.
+
+|`clientSuffix`
+|`Client`
+|Valid Kotlin identifier appended to the API type name, such as `BooksClient`.
+
+|`coroutines`
+|`true`
+|`true` generates `suspend` methods that await the exchange and requires `kotlinx-coroutines-reactor` at runtime.
+  `false` generates ordinary methods returning `Mono`. Any other value fails.
+|===
+
 == Spring WebMVC
 
 Target ID: `spring-webmvc`
@@ -231,6 +276,49 @@ The Ktor client target follows the same package rules and claims the same sharea
 can share an output directory and `packageName` with the Ktor server and Spring targets. Use a different
 `clientSuffix` or `packageName` when it generates next to Spring RestClient for the same API.
 
+== Java HttpClient
+
+Target ID: `java-httpclient`
+
+The target produces a client source and a shared endpoint-types `SOURCE` artifact per selected API. The tested
+application generates it next to the Spring clients, so it sets a distinct `clientSuffix`:
+
+[tabs]
+====
+Maven::
++
+[source,xml]
+----
+include::example$application/pom.xml[tag=java-httpclient-execution,indent=0]
+----
+
+Gradle::
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;java-httpclient-execution]
+}
+----
+====
+
+[cols="2,2,4", options="header"]
+|===
+|Option |Default |Meaning
+
+|`packageName`
+|The API's own package
+|Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  `com.example.generated.books`.
+
+|`clientSuffix`
+|`Client`
+|Valid Kotlin identifier appended to the API type name, such as `BooksClient`.
+|===
+
+Generation fails for a `CONNECT` endpoint and for request headers that `HttpClient` manages; see
+xref:clients/java-httpclient.adoc#_unsupported_endpoints[unsupported endpoints].
+
 == Naming and collisions
 
 Generated types keep readable simple names such as `BooksClient` and `BooksServer`. Each API gets its own package:
@@ -273,8 +361,8 @@ both map to `<packageName>.books`, and their generated declarations would clash 
 * *In one execution*, both would generate `BooksEndpoints` and, for a client, `BooksClient`. Generation fails before
   writing anything and names both API classes and the clashing declarations.
 * *In separate executions*, the later execution keeps generating, but moves the clashing API into one extra package
-  segment named after its target: `springrestclient`, `springwebmvc`, `ktorserver`, or `ktorclient`. It logs a
-  warning naming both APIs and both packages.
+  segment named after its target: `springrestclient`, `springwebclient`, `springwebmvc`, `ktorserver`, `ktorclient`,
+  or `javahttpclient`. It logs a warning naming both APIs and both packages.
 
 For example, with `packageName` set to `com.example.generated`, a client execution for `com.a.Books` followed by a
 server execution for `com.b.Books` generates:

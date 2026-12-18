@@ -40,7 +40,8 @@ The execution-level parameters are:
 
 |`target`
 |Required
-|Stable generation target ID. Built-ins are `openapi`, `spring-restclient`, and `spring-webmvc`.
+|Stable generation target ID. Built-ins are `openapi`, `spring-restclient`, `spring-webclient`,
+  `spring-webmvc`, `ktor-server`, `ktor-client`, and `java-httpclient`.
 
 |`outputDirectory`
 |`${project.build.directory}/generated/tapik`

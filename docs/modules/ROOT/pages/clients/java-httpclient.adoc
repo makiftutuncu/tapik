@@ -1,0 +1,112 @@
+= Generate a Java HttpClient client
+:description: Generate typed clients that run on the JDK's built-in HTTP client, without a framework.
+
+The `java-httpclient` target generates a Kotlin client interface for each selected API that sends requests with the
+JDK's own `java.net.http.HttpClient`. Use it when the application has no web framework, or when a library should
+call an API without bringing one in. Its runtime depends only on tapik and the JDK.
+
+Generated methods are ordinary blocking functions. They suit virtual threads well; call them from a virtual-thread
+executor when an application needs many concurrent requests.
+
+== Generate from a compiled API module
+
+Application code must be able to import the generated client before it compiles. Put endpoints in an API module, then
+generate from that module before the application compiles. Add the API dependency and the client runtime:
+
+[tabs]
+====
+Maven::
++
+[source,xml]
+----
+<dependencies>
+include::example$application/pom.xml[tag=compiled-api-dependency,indent=4]
+include::example$application/pom.xml[tag=java-httpclient-dependencies,indent=4]
+</dependencies>
+----
+
+Gradle::
++
+Declare the API on both `implementation` and `tapikApiDependency`: the first lets application source import it, the
+second makes its registry available to generation.
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/application/build.gradle.kts[tags=bom;compiled-api-dependencies]
+
+include::example$gradle/application/build.gradle.kts[tag=java-httpclient-dependencies]
+}
+----
+====
+
+Configure the target. The example also generates other clients for the same API, so it sets `clientSuffix` to keep
+the interface names apart:
+
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources`:
++
+[source,xml]
+----
+include::example$application/pom.xml[tag=java-httpclient-execution,indent=0]
+----
+
+Gradle::
++
+Select compiled API dependency mode and declare a `javaHttpClient` execution:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;java-httpclient-execution]
+}
+----
+====
+
+== Supply the runtime client
+
+For `Books`, the example generates a `BooksJdkClient` interface with:
+
+* a `booksApi` property containing the API value;
+* a `javaHttpClientTransport` property containing the HTTP client and base URI;
+* a `list()` implementation that constructs, sends, and decodes the request;
+* a top-level shared `ListResponse` hierarchy containing `ListResponse.Ok(body: List<Book>)`.
+
+`JavaHttpClientTransport` takes the `HttpClient`, an absolute base URI, and an optional request customizer. Endpoint
+paths are appended to the base URI path, and its query comes before endpoint query parameters. The customizer receives
+each `HttpRequest.Builder` after the endpoint's headers and body are set; use it for per-request timeouts or
+authentication headers. The runnable example implements the interface with the API value and a transport that sets a
+request timeout:
+
+[source,kotlin]
+----
+include::example$application/BooksJavaHttpClient.kt[]
+----
+
+The generated implementation encodes path, query, header, and body arguments with their endpoint formats. It then
+matches the response status, checks fixed headers and the media type, decodes values, and returns the corresponding
+sealed response. An undeclared status, missing header, unexpected media type, or undecodable body throws
+`UnexpectedResponseException` with the endpoint ID and the captured response.
+
+== Unsupported endpoints
+
+`HttpClient` cannot send some requests, so generation fails for endpoints that declare them rather than producing a
+client that fails at run time:
+
+* a `CONNECT` endpoint;
+* a request header the client manages itself: `Connection`, `Content-Length`, `Expect`, `Host`, or `Upgrade`;
+* a `Content-Type` request header on an endpoint with a request body, whose content type comes from the selected body
+  representation instead.
+
+== Ownership boundary
+
+tapik generates the interface, endpoint method implementations, shared endpoint types, and wire conversion. Your
+application owns the `HttpClient` and its executor, HTTP version, redirects, proxy, TLS, connection timeout, and
+lifetime. tapik never creates, configures, or closes it.
+
+The Java HttpClient target generates into the same packages as the other client targets and shares their
+`BooksEndpoints.kt` source. See
+xref:reference/generation-options.adoc#_java_httpclient[Java HttpClient target options] for naming configuration.

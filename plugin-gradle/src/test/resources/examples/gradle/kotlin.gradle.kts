@@ -33,6 +33,12 @@ tapik {
         clientSuffix("Client")
     }
 
+    springWebClient("catalogReactiveClient") {
+        packageName("com.example.generated.reactive")
+        clientSuffix("Client")
+        coroutines(true)
+    }
+
     ktorServer("catalogKtorServer") {
         includeApis("Catalog")
         packageName("com.example.generated")
@@ -43,6 +49,12 @@ tapik {
     ktorClient("catalogKtorClient") {
         includeApis("Catalog")
         packageName("com.example.generated.ktor")
+        clientSuffix("Client")
+    }
+
+    javaHttpClient("catalogJdkClient") {
+        includeApis("Catalog")
+        packageName("com.example.generated.jdk")
         clientSuffix("Client")
     }
 

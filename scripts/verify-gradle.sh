@@ -201,7 +201,11 @@ for expected in \
     'sources/com/example/parity/ktor/authors/AuthorsServer.kt' \
     'sources/com/example/parity/authors/AuthorsKtorHandler.kt' \
     'sources/com/example/parity/ktor/authors/AuthorsClient.kt' \
-    'sources/com/example/parity/authors/AuthorsKtorClient.kt'
+    'sources/com/example/parity/authors/AuthorsKtorClient.kt' \
+    'sources/com/example/parity/webclient/authors/AuthorsClient.kt' \
+    'sources/com/example/parity/authors/AuthorsReactiveClient.kt' \
+    'sources/com/example/parity/jdk/authors/AuthorsClient.kt' \
+    'sources/com/example/parity/authors/AuthorsJdkClient.kt'
 do
     test -f "$PARITY_NORMALIZED/maven/$expected" || {
         echo "Missing Maven host-parity artifact: $expected" >&2

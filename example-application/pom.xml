@@ -48,6 +48,26 @@
             <artifactId>spring-boot-starter-restclient</artifactId>
         </dependency>
         <!-- end::restclient-dependencies[] -->
+        <!-- tag::webclient-dependencies[] -->
+        <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-target-spring-webclient</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webclient</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-reactor</artifactId>
+        </dependency>
+        <!-- end::webclient-dependencies[] -->
+        <!-- tag::java-httpclient-dependencies[] -->
+        <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-target-java-httpclient</artifactId>
+        </dependency>
+        <!-- end::java-httpclient-dependencies[] -->
         <!-- tag::webmvc-dependencies[] -->
         <dependency>
             <groupId>dev.akif</groupId>
@@ -146,6 +166,40 @@
                         </configuration>
                     </execution>
                     <!-- end::restclient-execution[] -->
+                    <!-- tag::webclient-execution[] -->
+                    <execution>
+                        <id>generate-webclient</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <target>spring-webclient</target>
+                            <outputDirectory>${project.build.directory}/generated-sources/tapik-spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.library.generated</packageName>
+                                <clientSuffix>ReactiveClient</clientSuffix>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <!-- end::webclient-execution[] -->
+                    <!-- tag::java-httpclient-execution[] -->
+                    <execution>
+                        <id>generate-java-httpclient</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <configuration>
+                            <target>java-httpclient</target>
+                            <outputDirectory>${project.build.directory}/generated-sources/tapik-spring</outputDirectory>
+                            <targetConfiguration>
+                                <packageName>com.example.library.generated</packageName>
+                                <clientSuffix>JdkClient</clientSuffix>
+                            </targetConfiguration>
+                        </configuration>
+                    </execution>
+                    <!-- end::java-httpclient-execution[] -->
                     <!-- tag::webmvc-execution[] -->
                     <execution>
                         <id>generate-webmvc</id>

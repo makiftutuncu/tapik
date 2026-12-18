@@ -1,14 +1,9 @@
 package dev.akif.tapik.target.spring.restclient
 
-import dev.akif.tapik.PathSegment
-import dev.akif.tapik.PathVariable
-import dev.akif.tapik.RemainingPath
 import dev.akif.tapik.Uri
+import dev.akif.tapik.common.spring.springClientUri
 import org.springframework.web.util.UriBuilder
-import org.springframework.web.util.UriComponentsBuilder
-import org.springframework.web.util.UriUtils
 import java.net.URI
-import java.nio.charset.StandardCharsets.UTF_8
 
 /**
  * Resolves a request URI while preserving already-encoded endpoint literals.
@@ -26,26 +21,4 @@ fun restClientUri(
     uri: Uri<*, *>,
     pathValues: Map<String, String> = emptyMap(),
     queryValues: Map<String, List<String>> = emptyMap()
-): URI {
-    val segments =
-        uri.segments.flatMap { segment ->
-            when (segment) {
-                is PathSegment.Literal -> listOf(segment.value)
-                is PathVariable<*> -> listOf(UriUtils.encode(pathValues.getValue(segment.name), UTF_8))
-                is RemainingPath -> pathValues.getValue(segment.name).split('/').map { UriUtils.encode(it, UTF_8) }
-            }
-        }
-    val resolved =
-        UriComponentsBuilder
-            .fromUri(builder.build())
-            .path(segments.joinToString(separator = "/", prefix = "/"))
-    uri.queries.values.forEach { query ->
-        queryValues[query.name]?.let { values ->
-            resolved.queryParam(
-                UriUtils.encode(query.name, UTF_8),
-                *values.map { UriUtils.encode(it, UTF_8) }.toTypedArray()
-            )
-        }
-    }
-    return resolved.build(true).toUri()
-}
+): URI = springClientUri(builder, uri, pathValues, queryValues)

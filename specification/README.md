@@ -7,8 +7,9 @@ public behavior, then use tests to check the implementation against it.
 - [DSL](dsl.md): agreed authoring experience and type-level model
 - [HTTP media types](media-types.md): media type syntax, identity, common values, and target behavior
 - [OpenAPI](openapi.md): OpenAPI interpretation, naming, and rendering behavior
-- [Spring integrations](spring.md): RestClient and WebMVC generation and runtime behavior
-- [Ktor integration](ktor.md): Ktor server route generation and runtime behavior
+- [Spring integrations](spring.md): RestClient, WebClient, and WebMVC generation and runtime behavior
+- [Ktor integration](ktor.md): Ktor server route and client generation and runtime behavior
+- [Java HttpClient integration](java-httpclient.md): framework-free client generation with the JDK `HttpClient`
 - [Generation](generation.md): host-neutral target execution and API registries
 - [Gradle](gradle.md): Gradle host identity, project scope, and execution DSL
 - [Validation](validation.md): compile-time, format-construction, endpoint-construction, and target-compatibility

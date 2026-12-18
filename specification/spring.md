@@ -7,6 +7,11 @@ statuses, media types, and headers to and from Spring's HTTP model without inter
 methods, including `CONNECT` and `QUERY`, remain representable even when Spring does not expose named constants for
 them. Content negotiation is not Spring-specific and lives in `tapik-common-server`.
 
+Request-URI assembly from a Spring `UriBuilder` and response body media-type selection behave identically for every
+generated Spring client, so they also live once in `tapik-common-spring`. They operate on encoded URI values and on
+received headers, media type, and body emptiness rather than on a client's response type. Each client target keeps its
+own public runtime functions, named for that target, which delegate to these shared rules.
+
 ## RestClient transport
 
 ### Shared generated endpoint types
@@ -129,7 +134,8 @@ Every API gets one generated package made of a base package followed by the API'
   segments shared with the API package are never repeated or removed: the configured value is the complete base.
 
 That package contains `BooksEndpoints`, `BooksClient`, `BooksServer`, and `BooksGeneratedController`, depending on the
-selected targets. An API in the root package without `packageName` uses only its lowercased name, such as `books`.
+selected targets. Every client target defaults to the `Client` suffix, so two client targets generated for the same API
+into the same package need different `clientSuffix` values or packages. An API in the root package without `packageName` uses only its lowercased name, such as `books`.
 
 The appended name comes from the API's JVM binary class name after its package. Each `$`-separated nesting segment
 becomes one package segment, so nested API `com.example.Outer$Books` uses `com.example.outer.books`. Every segment is
@@ -153,7 +159,8 @@ types, would then clash, so tapik separates or rejects them:
 - Across executions, a package already claimed by an earlier execution for a different API is a clash. The later
   execution then generates that API into one extra package segment named after its target ID, keeping only ASCII
   letters and digits: `ktor-client` becomes `ktorclient`, `ktor-server` becomes `ktorserver`, `spring-restclient`
-  becomes `springrestclient`, and `spring-webmvc` becomes `springwebmvc`. For example, a server for `com.b.Books`
+  becomes `springrestclient`, `spring-webclient` becomes `springwebclient`, `spring-webmvc` becomes `springwebmvc`,
+  and `java-httpclient` becomes `javahttpclient`. For example, a server for `com.b.Books`
   generated after a client for `com.a.Books` under `packageName` `com.example.generated` uses
   `com.example.generated.books.ktorserver`. The host logs a warning for every separated API naming both API classes
   and both packages, so the move is never silent. Executions for the same API still share its package and endpoint
@@ -194,6 +201,60 @@ endpoint property names from different included APIs meaningful before ordinary 
 The Maven integration fixture consumes an API from a separate compiled API artifact, generates its RestClient
 client during `generate-sources`, compiles the generated source, and executes a typed request and response through
 Spring's mock HTTP server.
+
+## WebClient transport
+
+`tapik-target-spring-webclient` executes already-resolved requests with Spring's non-blocking `WebClient`. Like the
+RestClient transport, it accepts a tapik method, a Spring URI builder function, encoded headers, and an optional encoded
+body, and it never matches outputs or decodes values. Its `exchange` returns a `Mono` that emits exactly one raw
+response, carrying the tapik status, headers, media type, and the complete body bytes, for every HTTP status including
+errors. An empty response body is emitted as empty bytes. Nothing is sent until the `Mono` is subscribed, and every
+subscription sends the request again, following ordinary `WebClient` semantics. Transport failures are emitted as
+error signals unchanged.
+
+Encoded request and response values snapshot their byte arrays and header maps exactly like the RestClient values, and
+they compare bytes by content.
+
+## WebClient generation target
+
+The `spring-webclient` target generates one Kotlin interface and one shared endpoint-types source for each selected API,
+with the same structure, naming, identity, and response decoding as the `spring-restclient` target. Interfaces share a
+`webClientTransport` property so one implementation may compose multiple API clients, expose a uniquely named property
+for the concrete API value, and declare one default method per endpoint rendered from the shared client generation
+model described in [Generation](generation.md#client-generation-model). Method names, parameter names, parameter order,
+nullable optional values, defaults, request-body choice types, and response types are therefore identical to the
+RestClient client. URI assembly, request encoding, fixed-header conformance, body media-type selection, and response
+decoding follow the RestClient rules above.
+
+The target configuration option `coroutines` selects how generated methods expose asynchrony. It is a scalar boolean,
+`true` or `false`, and defaults to `true`:
+
+- With `coroutines` enabled, every method is a `suspend` function returning the shared response type. It awaits the
+  transport's `Mono` with `awaitSingle` from `kotlinx-coroutines-reactor`, so callers write ordinary sequential Kotlin
+  and the application needs that library, as Spring's own coroutine support does. Cancelling the calling coroutine
+  cancels the subscription and therefore the exchange.
+- With `coroutines` disabled, every method is an ordinary function returning `Mono` of the shared response type. It
+  maps the transport's `Mono` through response decoding, so nothing is sent until the result is subscribed and decoding
+  failures are emitted as error signals. Generated code does not reference coroutines.
+
+Any other `coroutines` value fails generation. Both modes call the same transport and runtime functions, so switching
+modes changes only method signatures and how results are awaited.
+
+Generated clients contain only API-specific request construction, output matching, and response construction. Stable
+response decoding and fixed-header conformance live once in `tapik-target-spring-webclient`, which delegates URI
+assembly and media-type selection to `tapik-common-spring`. `kotlinx-coroutines-reactor` is an optional dependency of
+the runtime artifact so applications using reactive return types do not receive it.
+
+`packageName` optionally selects the base package described in [Stable generated identity](#stable-generated-identity).
+`clientSuffix` selects the interface-name suffix and defaults to `Client`; a suffix that collides with the shared endpoint
+types fails as for RestClient. Unknown configuration names, non-scalar values, and invalid packages or suffixes fail
+before any artifact is returned.
+
+The target has generated-source snapshot specifications for both modes, compiles generated sources against Spring
+WebFlux, and executes generated clients in both modes against a stubbed `ExchangeFunction`, checking outgoing methods,
+URIs, headers, and bodies, successful responses, declared errors, and unexpected responses. The Maven and Gradle
+examples generate a WebClient client from the shared contract, and the host-parity fixture includes default and
+explicitly configured `spring-webclient` executions.
 
 ## WebMVC generation target
 

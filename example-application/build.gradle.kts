@@ -29,6 +29,16 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-restclient")
     // end::restclient-dependencies[]
 
+    // tag::webclient-dependencies[]
+    implementation("dev.akif:tapik-target-spring-webclient")
+    implementation("org.springframework.boot:spring-boot-starter-webclient")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
+    // end::webclient-dependencies[]
+
+    // tag::java-httpclient-dependencies[]
+    implementation("dev.akif:tapik-target-java-httpclient")
+    // end::java-httpclient-dependencies[]
+
     // tag::webmvc-dependencies[]
     implementation("dev.akif:tapik-target-spring-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -85,6 +95,20 @@ tapik {
         packageName("com.example.library.generated")
     }
     // end::restclient-execution[]
+
+    // tag::webclient-execution[]
+    springWebClient("reactive-client") {
+        packageName("com.example.library.generated")
+        clientSuffix("ReactiveClient")
+    }
+    // end::webclient-execution[]
+
+    // tag::java-httpclient-execution[]
+    javaHttpClient("jdk-client") {
+        packageName("com.example.library.generated")
+        clientSuffix("JdkClient")
+    }
+    // end::java-httpclient-execution[]
 
     // tag::webmvc-execution[]
     springWebMvc("server") {

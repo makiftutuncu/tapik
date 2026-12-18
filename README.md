@@ -51,9 +51,11 @@ order, so clients, servers, and documentation can use the same endpoints.
 | Gradle               | `dev.akif:tapik-plugin-gradle`, plugin ID `dev.akif.tapik.plugin.gradle` |
 | OpenAPI 3.2.0        | `dev.akif:tapik-target-openapi`                                          |
 | Spring RestClient    | `dev.akif:tapik-target-spring-restclient`                                |
+| Spring WebClient     | `dev.akif:tapik-target-spring-webclient`                                 |
 | Spring WebMVC        | `dev.akif:tapik-target-spring-webmvc`                                    |
 | Ktor client          | `dev.akif:tapik-target-ktor-client`                                      |
 | Ktor server          | `dev.akif:tapik-target-ktor-server`                                      |
+| Java HttpClient      | `dev.akif:tapik-target-java-httpclient`                                  |
 | Kotlin serialization | `dev.akif:tapik-format-kotlinx`                                          |
 | Jackson 3            | `dev.akif:tapik-format-jackson`                                          |
 

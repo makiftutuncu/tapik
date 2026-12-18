@@ -83,6 +83,15 @@
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
+            <artifactId>tapik-target-spring-webclient</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Optional in tapik-target-spring-webclient; the API reference still needs its coroutine bridge. -->
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-reactor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
             <artifactId>tapik-target-spring-webmvc</artifactId>
         </dependency>
         <dependency>
@@ -102,6 +111,10 @@
             <!-- Optional in tapik-target-ktor-client; the API reference still needs its public signatures. -->
             <groupId>io.ktor</groupId>
             <artifactId>ktor-client-core-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.akif</groupId>
+            <artifactId>tapik-target-java-httpclient</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.maven</groupId>
@@ -181,9 +194,11 @@
                         <dir>${project.basedir}/../plugin-maven/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-openapi/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-spring-restclient/src/main/kotlin</dir>
+                        <dir>${project.basedir}/../target-spring-webclient/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-spring-webmvc/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-ktor-server/src/main/kotlin</dir>
                         <dir>${project.basedir}/../target-ktor-client/src/main/kotlin</dir>
+                        <dir>${project.basedir}/../target-java-httpclient/src/main/kotlin</dir>
                     </sourceDirectories>
                 </configuration>
             </plugin>

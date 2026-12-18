@@ -1,7 +1,7 @@
 package dev.akif.tapik.target.spring.restclient
 
 import dev.akif.tapik.MediaType
-import dev.akif.tapik.common.spring.toSpringMediaType
+import dev.akif.tapik.common.spring.selectSpringClientResponseMediaType
 
 /**
  * Validates response body framing and selects the compatible declared media type.
@@ -24,33 +24,17 @@ fun selectResponseBodyMediaType(
     allowsNoBody: Boolean,
     endpointId: String,
     declaresContentType: Boolean = false
-): MediaType? {
-    val contentTypes =
-        response.headers
-            .filterKeys { name -> name.equals("Content-Type", ignoreCase = true) }
-            .values
-            .flatten()
-    check(contentTypes.size <= 1) { "Response from $endpointId has ambiguous Content-Type values $contentTypes" }
-    val actual = response.mediaType
-    if (actual == null) {
-        check(response.body.isEmpty()) { "Response body for $endpointId is missing Content-Type" }
-        check(allowsNoBody) {
-            "Response from $endpointId is missing Content-Type; expected one of ${offered.rendered()}"
-        }
-        return null
-    }
-
-    val selected =
-        offered.firstOrNull { declared ->
-            actual.toSpringMediaType().isCompatibleWith(declared.toSpringMediaType())
-        }
-    if (selected != null) return selected
-    if (offered.isEmpty() && declaresContentType && response.body.isEmpty()) return null
-
-    check(offered.isNotEmpty()) {
-        "Unexpected response media type $actual for bodyless response from $endpointId"
-    }
-    error("Unexpected response media type $actual for $endpointId, expected one of ${offered.rendered()}")
-}
-
-private fun List<MediaType>.rendered(): String = joinToString(prefix = "[", postfix = "]")
+): MediaType? =
+    selectSpringClientResponseMediaType(
+        contentTypes =
+            response.headers
+                .filterKeys { name -> name.equals("Content-Type", ignoreCase = true) }
+                .values
+                .flatten(),
+        actual = response.mediaType,
+        bodyIsEmpty = response.body.isEmpty(),
+        offered = offered,
+        allowsNoBody = allowsNoBody,
+        endpointId = endpointId,
+        declaresContentType = declaresContentType
+    )
