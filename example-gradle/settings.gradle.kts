@@ -20,13 +20,7 @@ pluginManagement {
     // tag::plugin-versions[]
     plugins {
         id("org.jetbrains.kotlin.jvm") version "2.5.0"
-        id("dev.akif.tapik.plugin.gradle") version
-            providers.gradleProperty("tapikVersion").orElse(providers.provider {
-                val rootPom = settingsDir.parentFile.resolve("pom.xml").readText()
-                Regex("<artifactId>tapik-parent</artifactId>\\s*<version>([^<]+)</version>")
-                    .find(rootPom)?.groupValues?.get(1)
-                    ?: error("Could not read the tapik version from the root POM.")
-            }).get()
+        id("dev.akif.tapik.plugin.gradle") version "0.7.1-SNAPSHOT"
     }
     // end::plugin-versions[]
 }

@@ -16,10 +16,14 @@ reaches the route depends on the Ktor engine.
 == Generate from a compiled API module
 
 Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
-then generate from that module during `generate-sources`. Add the API dependency, the Ktor server target, and a Ktor
-engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated routes run
-against. The runnable example imports tapik versions through the tapik BOM and Ktor versions through the Ktor BOM:
+then generate from that module before the application compiles. Add the API dependency, the Ktor server target, and a
+Ktor engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated routes
+run against. The runnable example imports tapik versions through the tapik BOM and Ktor versions through the Ktor BOM:
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
 <dependencies>
@@ -27,36 +31,63 @@ include::example$ktor/pom.xml[tag=ktor-dependencies,indent=4]
 </dependencies>
 ----
 
+Gradle::
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/ktor/build.gradle.kts[tag=ktor-dependencies]
+}
+----
+====
+
 Configure the target:
 
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources`:
++
 [source,xml]
 ----
-include::example$ktor/pom.xml[tag=ktor-execution]
+include::example$ktor/pom.xml[tag=ktor-execution,indent=0]
 ----
 
-Run at least `compile`:
+Gradle::
++
+Select compiled API dependency mode and declare a `ktorServer` execution:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/ktor/build.gradle.kts[tags=mode;ktor-execution]
+}
+----
+====
 
+Then compile the application:
+
+[tabs]
+====
+Maven::
++
 [,shell]
 ----
 ./mvnw -pl example-ktor -am compile
 ----
 
+Gradle::
++
+[,shell]
+----
+./plugin-gradle/gradlew -p example-gradle :ktor:compileKotlin
+----
+====
+
 For `Authors`, generation writes `AuthorsEndpoints.kt` and `AuthorsServer.kt` below the configured package. The first
 source owns the shared endpoint response types; the second contains the public `AuthorsServer` interface, the public
 `Route.authorsRoutes` function, and private adapters.
-
-In Gradle, declare the API dependency on both `implementation` and `tapikApiDependency`, choose
-`Mode.COMPILED_API_DEPENDENCY`, and configure `ktorServer { ... }`:
-
-[source,kotlin]
-----
-include::example$gradle/ktor/build.gradle.kts[tag=ktor-dependencies]
-
-include::example$gradle/ktor/build.gradle.kts[tag=ktor-execution]
-----
-
-The plugin adds generated source to the ordinary main lifecycle. See xref:reference/gradle.adoc[Gradle reference] for
-the tested build.
 
 == Implement the handler
 

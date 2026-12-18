@@ -8,9 +8,13 @@ values declared by an endpoint, sends an HTTP request through Spring `RestClient
 == Generate from a compiled API module
 
 Application code must be able to import the generated client before it compiles. Put endpoints in an API module, then
-bind generation in the application to `generate-sources`. Add the API dependency, client runtime, and Spring starter.
+generate from that module before the application compiles. Add the API dependency, client runtime, and Spring starter.
 The example imports dependency versions through the tapik BOM:
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
 <dependencies>
@@ -19,18 +23,56 @@ include::example$application/pom.xml[tag=restclient-dependencies,indent=4]
 </dependencies>
 ----
 
+Gradle::
++
+Declare the API on both `implementation` and `tapikApiDependency`: the first lets application source import it, the
+second makes its registry available to generation.
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/application/build.gradle.kts[tags=bom;compiled-api-dependencies]
+
+include::example$gradle/application/build.gradle.kts[tag=restclient-dependencies]
+}
+----
+====
+
 The RestClient target accepts every HTTP method in tapik's DSL, including `CONNECT` and `QUERY`. Sending either method
 still depends on the configured Spring request transport.
 
-Configure the target in `tapik-plugin-maven`:
+Configure the target:
 
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources`:
++
 [source,xml]
 ----
-include::example$application/pom.xml[tag=restclient-execution]
+include::example$application/pom.xml[tag=restclient-execution,indent=0]
 ----
 
-Then run at least `compile`:
+Gradle::
++
+Select compiled API dependency mode and declare a `springRestClient` execution:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;restclient-execution]
+}
+----
+====
 
+Then compile the application:
+
+[tabs]
+====
+Maven::
++
+--
 [,shell]
 ----
 ./mvnw -pl example-application -am compile
@@ -39,11 +81,20 @@ Then run at least `compile`:
 The example writes `AuthorsClient.kt`, `BooksClient.kt`, and `CatalogClient.kt` plus one shared `Endpoints` source per
 API below `target/generated-sources/tapik-spring/com/example/library/generated/` and registers that directory as a
 compile source root.
+--
 
-In Gradle, declare the API dependency on both `implementation` and `tapikApiDependency`, choose
-`Mode.COMPILED_API_DEPENDENCY`, and configure `springRestClient { ... }`. Generated source under
-`build/generated/tapik/sources` is a main Kotlin source directory automatically. See
-xref:reference/gradle.adoc[Gradle reference] for the tested build.
+Gradle::
++
+--
+[,shell]
+----
+./plugin-gradle/gradlew -p example-gradle :application:compileKotlin
+----
+
+The example writes the same sources below `example-application/build/generated/tapik/sources`, which is a main Kotlin
+source directory automatically.
+--
+====
 
 == Supply the runtime client
 

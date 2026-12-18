@@ -45,6 +45,16 @@ export async function setProjectVersion(repository, requestedVersion) {
     throw new Error('The root POM does not contain its own current version.')
   }
 
+  for (const relativePath of await findFiles(repository, name => name.endsWith('.gradle.kts'))) {
+    const filePath = path.join(repository, relativePath)
+    const source = await readFile(filePath, 'utf8')
+    const updated = updateGradleVersions(source, currentVersion, requestedVersion)
+    if (updated !== source) {
+      await writeFile(filePath, updated)
+      changedFiles.push(relativePath)
+    }
+  }
+
   const antoraDescriptors = await findAntoraDescriptors(repository)
   let updatedDescriptors = 0
   for (const relativePath of antoraDescriptors) {
@@ -73,6 +83,12 @@ function updatePomVersions(source, currentVersion, requestedVersion) {
   return updated
 }
 
+// Gradle examples declare tapik's version literally, as a plugin version ("x") or a coordinate suffix (:x").
+function updateGradleVersions(source, currentVersion, requestedVersion) {
+  const literal = new RegExp(`([":])${escapeRegExp(currentVersion)}"`, 'g')
+  return source.replace(literal, `$1${requestedVersion}"`)
+}
+
 function updateAntoraVersion(source, currentVersion, requestedVersion, relativePath) {
   const componentVersion = new RegExp(`^(version:[ \\t]*)v${escapeRegExp(currentVersion)}([ \\t]*)$`, 'm')
   const attributeVersion = new RegExp(`^([ \\t]*tapik-version:[ \\t]*)${escapeRegExp(currentVersion)}([ \\t]*)$`, 'm')
@@ -89,17 +105,21 @@ function escapeRegExp(value) {
 }
 
 async function findPomFiles(repository) {
-  const pomPaths = []
+  return findFiles(repository, name => name === 'pom.xml')
+}
+
+async function findFiles(repository, matches) {
+  const paths = []
   async function visit(directory) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
-      if (entry.isDirectory() && ['.git', 'build', 'node_modules', 'target'].includes(entry.name)) continue
+      if (entry.isDirectory() && ['.git', '.gradle', 'build', 'node_modules', 'target'].includes(entry.name)) continue
       const absolutePath = path.join(directory, entry.name)
       if (entry.isDirectory()) await visit(absolutePath)
-      else if (entry.isFile() && entry.name === 'pom.xml') pomPaths.push(path.relative(repository, absolutePath))
+      else if (entry.isFile() && matches(entry.name)) paths.push(path.relative(repository, absolutePath))
     }
   }
   await visit(repository)
-  return pomPaths.sort()
+  return paths.sort()
 }
 
 async function findAntoraDescriptors(repository) {

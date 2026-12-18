@@ -23,7 +23,7 @@
             <dependency>
                 <groupId>dev.akif</groupId>
                 <artifactId>tapik-bom</artifactId>
-                <version>${project.version}</version>
+                <version>0.7.1-SNAPSHOT</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -70,7 +70,7 @@
                     <dependency>
                         <groupId>dev.akif</groupId>
                         <artifactId>tapik-plugin-maven</artifactId>
-                        <version>${project.version}</version>
+                        <version>0.7.1-SNAPSHOT</version>
                     </dependency>
                 </dependencies>
             </plugin>
@@ -79,7 +79,7 @@
             <plugin>
                 <groupId>dev.akif</groupId>
                 <artifactId>tapik-plugin-maven</artifactId>
-                <version>${project.version}</version>
+                <version>0.7.1-SNAPSHOT</version>
                 <executions>
                     <execution>
                         <id>generate-openapi</id>

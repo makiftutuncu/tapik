@@ -28,7 +28,7 @@ Then request the books endpoint:
 curl http://localhost:8080/books
 ```
 
-For the shared guides, see the [Maven quickstart](https://tapik.akif.dev/docs/getting-started.html),
+For the shared guides, see the [quickstart](https://tapik.akif.dev/docs/getting-started.html),
 [Maven reference](https://tapik.akif.dev/docs/reference/maven.html),
 [Spring RestClient guide](https://tapik.akif.dev/docs/clients/spring-restclient.html), and
 [Spring WebMVC guide](https://tapik.akif.dev/docs/servers/spring-webmvc.html).

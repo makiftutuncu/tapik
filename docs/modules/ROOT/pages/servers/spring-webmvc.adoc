@@ -15,9 +15,13 @@ the other HTTP methods in the DSL are supported.
 == Generate from a compiled API module
 
 Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
-then generate from that module during `generate-sources`. Add the API dependency, WebMVC runtime, and Spring Boot
+then generate from that module before the application compiles. Add the API dependency, WebMVC runtime, and Spring Boot
 WebMVC starter. The example imports dependency versions through the tapik BOM:
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
 <dependencies>
@@ -26,27 +30,70 @@ include::example$application/pom.xml[tag=webmvc-dependencies,indent=4]
 </dependencies>
 ----
 
+Gradle::
++
+Declare the API on both `implementation` and `tapikApiDependency`: the first lets application source import it, the
+second makes its registry available to generation.
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/application/build.gradle.kts[tags=bom;compiled-api-dependencies]
+
+include::example$gradle/application/build.gradle.kts[tag=webmvc-dependencies]
+}
+----
+====
+
 Configure the target:
 
+[tabs]
+====
+Maven::
++
+Bind a `tapik-plugin-maven` execution to `generate-sources`:
++
 [source,xml]
 ----
-include::example$application/pom.xml[tag=webmvc-execution]
+include::example$application/pom.xml[tag=webmvc-execution,indent=0]
 ----
 
-Run at least `compile`:
+Gradle::
++
+Select compiled API dependency mode and declare a `springWebMvc` execution:
++
+[source,kotlin]
+----
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;webmvc-execution]
+}
+----
+====
 
+Then compile the application:
+
+[tabs]
+====
+Maven::
++
 [,shell]
 ----
 ./mvnw -pl example-application -am compile
 ----
 
+Gradle::
++
+[,shell]
+----
+./plugin-gradle/gradlew -p example-gradle :application:compileKotlin
+----
+====
+
 For `Books`, generation writes `BooksEndpoints.kt` and `BooksServer.kt` below the configured package and a registration
 descriptor below `META-INF/tapik/spring/webmvc/`. The first source owns the shared endpoint response types; the second
-contains the public `BooksServer` interface and internal `BooksGeneratedController` adapter.
-
-In Gradle, declare the API dependency on both `implementation` and `tapikApiDependency`, choose
-`Mode.COMPILED_API_DEPENDENCY`, and configure `springWebMvc { ... }`. The plugin adds generated source and registration
-resources to the ordinary main lifecycle. See xref:reference/gradle.adoc[Gradle reference] for the tested build.
+contains the public `BooksServer` interface and internal `BooksGeneratedController` adapter. Maven registers the
+generated source and resource directories with the module; Gradle adds them to the ordinary main lifecycle
+automatically.
 
 == Implement the handler
 

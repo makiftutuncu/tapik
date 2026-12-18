@@ -74,6 +74,20 @@ Substantial executable Kotlin and Maven fragments use tagged or complete Collect
 rejects multiline Kotlin or XML source blocks that duplicate executable source instead of importing it; short type
 signatures and other non-executable notation may remain inline.
 
+Every build-tool-dependent snippet is shown for both Maven and Gradle at the same place on the same page, as a tab set
+built with the pinned Asciidoctor Tabs extension. Its tabs are labeled `Maven` and `Gradle`, in that order, and are
+synchronized: choosing a build tool selects it in every tab set and is remembered across pages. The site UI styles tabs
+for both light and dark themes. Build-tool-neutral content, such as endpoint definitions and generated output, is not
+duplicated into tabs. Where a capability exists for only one build tool, the page says so instead of showing an empty
+tab. Documentation validation rejects a collected Maven or Gradle build-file fragment that is not inside such a tab set,
+and a tab set whose tabs are not exactly `Maven` then `Gradle`; only the Maven and Gradle reference pages, which are
+dedicated to one build tool, are exempt.
+
+A collected fragment shows exactly what a reader would write in their own build. Build files of the runnable examples
+declare tapik's version as a literal value, kept in step with the root Maven version by the release version script, and
+tagged regions exclude repository plumbing such as version lookups, local repository wiring, and test-only settings.
+Build-tool-dependent shell commands and output locations use the same Maven and Gradle tabs.
+
 Dokka generates the Kotlin API reference. Because its Maven plugin does not aggregate Maven modules natively, the
 website build may present the Maven production source roots as one documentation module with a complete
 installed-artifact classpath. This unified reference includes every production package built by Maven and excludes
@@ -137,13 +151,16 @@ modes using the runnable examples as executable source:
   in `generate-sources`, before the consumer's Kotlin compilation, so generated client and server source can be compiled
   as ordinary application source.
 
-The Gradle user journey has a separate short quickstart that runs the shared-source example, shows same-project and
-compiled API dependency modes, and links to the complete Gradle reference. It does not duplicate the full plugin
-configuration catalogue.
+There is one quickstart for both build tools. Each step shows its Maven and Gradle fragments side by side as
+described above: same-module mode corresponds to Gradle's same-project mode, and compiled API dependency mode has the
+same name in both. Gradle applies the compiler plugin automatically, so the Gradle tab of the compiler step declares and
+applies the Gradle plugin and says that no separate compiler configuration exists. Run steps show the command for the
+reader's own project and the command for the repository example. The quickstart links to the complete Maven and Gradle references and does not duplicate
+either plugin's configuration catalogue.
 
-The guide must give exact Maven commands, lifecycle expectations, and generated OpenAPI and Kotlin source locations.
-Its Kotlin and Maven fragments must be collected from the tested `example-contract` and `example-application` source
-files rather than maintained as independent copies in the documentation.
+The guide must give exact Maven and Gradle commands, lifecycle expectations, and generated OpenAPI and Kotlin source
+locations for both build tools. Its Kotlin, Maven, and Gradle fragments must be collected from the tested runnable
+example source files rather than maintained as independent copies in the documentation.
 
 ## Core DSL guide requirements
 

@@ -1,49 +1,90 @@
 = Quickstart
-:description: Generate OpenAPI from endpoints in the current module or from a compiled API dependency.
+:description: Generate OpenAPI with Maven or Gradle from endpoints in the current module or from a compiled API dependency.
+:page-aliases: gradle-quickstart.adoc
 
-This guide shows how to generate an OpenAPI document with Maven. For Gradle, see the
-xref:gradle-quickstart.adoc[Gradle quickstart].
+This guide generates an OpenAPI document from endpoints defined in Kotlin. Every build step is shown for both Maven
+and Gradle; choose your build tool on any tab and the rest of the documentation follows that choice.
 
-The examples use the `example-contract` and `example-application` modules in the tapik repository.
+The snippets come from the `example-contract` and `example-application` modules in the tapik repository. Maven builds
+them as a reactor, and the `example-gradle` build reuses the same sources as Gradle projects named `contract` and
+`application`.
 
 == Requirements
 
 * Java 25
 * Kotlin 2.5.0
-* Maven 3.9+
+* Maven 3.9+ or Gradle 9.1 through 9.9
 
 == Generate OpenAPI in the API module
 
-Use this when the current Maven module defines the APIs. The compiler first records them in a registry, so generation
-runs later in the same lifecycle at `process-classes`.
+Use this when the module or project that defines the APIs also generates from them. The Kotlin compiler first records
+the APIs in a registry, so generation runs after the module's classes are compiled.
 
-=== 1. Add tapik dependencies
+=== 1. Enable the tapik build plugin
 
-Import the BOM to align tapik library versions:
+tapik's compiler plugin records the module's public `Api` declarations in a registry. Generation reads that registry; it
+does not search project classes for APIs.
 
+[tabs]
+====
+Maven::
++
+Add tapik to `kotlin-maven-plugin`. `kotlin.version` is the Kotlin version your build already uses:
++
 [source,xml]
 ----
-include::example$contract/pom.xml[tag=api-bom]
+include::example$contract/pom.xml[tag=compiler-plugin,indent=0]
 ----
 
-Then add core and one format integration. The runnable example uses Jackson 3:
+Gradle::
++
+--
+Declare the tapik Gradle plugin version next to the Kotlin plugin in the `pluginManagement` block of
+`settings.gradle.kts`. tapik publishes the plugin to Maven Central, so include `mavenCentral()` in
+`pluginManagement.repositories`:
 
+[source,kotlin]
+----
+pluginManagement {
+include::example$gradle/settings.gradle.kts[tag=plugin-versions]
+}
+----
+
+Then apply both plugins in the project's `build.gradle.kts`. The Gradle plugin attaches the compiler plugin
+automatically, so there is no separate compiler configuration:
+
+[source,kotlin]
+----
+include::example$gradle/dsl/kotlin.gradle.kts[tag=plugin-application,indent=0]
+----
+--
+====
+
+=== 2. Add tapik dependencies
+
+Import the BOM to align tapik library versions, then add core and one format integration. The runnable example uses
+Jackson 3:
+
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
+include::example$contract/pom.xml[tag=api-bom,indent=0]
+
 <dependencies>
 include::example$contract/pom.xml[tag=api-dependencies,indent=4]
 </dependencies>
 ----
 
-=== 2. Enable registry generation
-
-Add tapik to `kotlin-maven-plugin`. The compiler plugin records the module's public `Api` declarations in a registry.
-The generation plugin reads the registry; it does not search project classes for APIs.
-
-[source,xml]
+Gradle::
++
+[source,kotlin]
 ----
-include::example$contract/pom.xml[tag=compiler-plugin]
+include::example$gradle/contract/build.gradle.kts[tag=api-dependencies,indent=0]
 ----
+====
 
 === 3. Define endpoints
 
@@ -56,17 +97,48 @@ include::example$contract/Books.kt[]
 
 === 4. Configure the OpenAPI target
 
-Add one execution of the same tapik Maven plugin. Omitting `<phase>` is intentional: the `generate` goal defaults to
+[tabs]
+====
+Maven::
++
+Add one execution of the tapik Maven plugin. Omitting `<phase>` is intentional: the `generate` goal defaults to
 `process-classes`, after the current module and its registry have compiled.
-
++
 [source,xml]
 ----
-include::example$contract/pom.xml[tag=same-module-openapi]
+include::example$contract/pom.xml[tag=same-module-openapi,indent=0]
 ----
 
-=== 5. Run the lifecycle
+Gradle::
++
+Select same-project mode and declare an OpenAPI execution. `tapikGenerate` then runs after the project's classes have
+compiled.
++
+[source,kotlin]
+----
+include::example$gradle/contract/build.gradle.kts[tag=imports,indent=0]
 
-From the tapik repository, the smallest command that reaches that execution is:
+include::example$gradle/contract/build.gradle.kts[tag=same-project]
+----
+====
+
+=== 5. Run the build
+
+[tabs]
+====
+Maven::
++
+--
+In your own project, run:
+
+[,shell]
+----
+./mvnw process-classes
+----
+
+`./mvnw compile` is too early for a same-module execution, while `package`, `verify`, and `install` all include
+`process-classes` and therefore also generate the file. From the tapik repository, the smallest command that reaches
+the example's execution is:
 
 [,shell]
 ----
@@ -79,31 +151,99 @@ The generated document is:
 ----
 example-contract/target/generated/tapik/Books.openapi.yml
 ----
+--
 
-In your own standalone project, run `./mvnw process-classes`. `./mvnw compile` is too early for a same-module
-execution, while `package`, `verify`, and `install` all include `process-classes` and therefore also generate the file.
+Gradle::
++
+--
+In your own project, run:
+
+[,shell]
+----
+./gradlew tapikGenerate
+----
+
+`jar`, `test`, and `build` also run generation in same-project mode. From the tapik repository, run the API project's
+task in the Gradle example:
+
+[,shell]
+----
+./plugin-gradle/gradlew -p example-gradle :contract:tapikGenerate
+----
+
+The generated document is:
+
+[,text]
+----
+example-contract/build/generated/tapik/documentation/Books.openapi.yml
+----
+--
+====
 
 == Generate from a compiled API dependency
 
 Use this workflow when an application depends on an API module that has already compiled. Its registry is available,
-so generation can run during `generate-sources`. Choose this when application code needs generated client or server
-types.
+so generation can run before the application compiles. Choose this when application code needs generated client or
+server types.
 
 First, depend on the API artifact:
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
-include::example$application/pom.xml[tag=compiled-api-dependency]
+include::example$application/pom.xml[tag=compiled-api-dependency,indent=0]
 ----
 
-Then bind the target execution explicitly to `generate-sources`:
+Gradle::
++
+Add the API to both configurations: `implementation` lets application source import its declarations, and
+`tapikApiDependency` makes its registry available to generation. The runnable example uses a project dependency; an
+external API uses its Maven coordinates in both places.
++
+[source,kotlin]
+----
+include::example$gradle/application/build.gradle.kts[tag=compiled-api-dependencies,indent=0]
+----
+====
 
+Then configure the target execution:
+
+[tabs]
+====
+Maven::
++
+Bind the execution explicitly to `generate-sources`:
++
 [source,xml]
 ----
-include::example$application/pom.xml[tag=compiled-api-dependency-openapi]
+include::example$application/pom.xml[tag=compiled-api-dependency-openapi,indent=0]
 ----
 
-The runnable reactor example can be built with:
+Gradle::
++
+Select compiled API dependency mode. `compileKotlin` and `processResources` then consume `tapikGenerate`:
++
+[source,kotlin]
+----
+include::example$gradle/application/build.gradle.kts[tag=imports,indent=0]
+
+tapik {
+include::example$gradle/application/build.gradle.kts[tags=mode;compiled-api-dependency-openapi]
+}
+----
+====
+
+Build the application:
+
+[tabs]
+====
+Maven::
++
+--
+In your own project, `./mvnw compile` generates the document. From the tapik repository, run:
 
 [,shell]
 ----
@@ -117,9 +257,34 @@ locally before compiling the application. The document is written to:
 ----
 example-application/target/generated/tapik/Books.openapi.yml
 ----
+--
 
-== Choose the lifecycle phase
+Gradle::
++
+--
+In your own project, `./gradlew compileKotlin` generates the document. From the tapik repository, run:
 
+[,shell]
+----
+./plugin-gradle/gradlew -p example-gradle :application:compileKotlin
+----
+
+Gradle builds the `contract` project first. The document is written to:
+
+[,text]
+----
+example-application/build/generated/tapik/documentation/Books.openapi.yml
+----
+--
+====
+
+== Choose when generation runs
+
+[tabs]
+====
+Maven::
++
+--
 [cols="2,2,2,2", options="header"]
 |===
 |Where APIs are declared |Execution phase |Minimum command |Can main source use generated Kotlin?
@@ -139,13 +304,38 @@ Only these two execution bindings are supported; later lifecycle commands such a
 normally. Running `./mvnw tapik:generate` directly is not a substitute for a fresh lifecycle build: it requires existing
 compiled output and API registries, runs no user compilation, and performs late compilation of generated Kotlin.
 See xref:reference/maven.adoc#_direct_invocation[direct invocation] for configuration and stale-output caveats.
-During generation, tapik logs every file it writes, making the selected APIs and output locations visible in the build.
 
 The default artifact output is `${project.build.directory}/generated/tapik`. Source targets in the runnable application
-use one explicit shared directory:
+use one explicit shared directory, `target/generated-sources/tapik-spring`, for Spring RestClient and WebMVC.
+--
 
-* Spring RestClient and WebMVC: `target/generated-sources/tapik-spring`
+Gradle::
++
+--
+[cols="2,2,2,2", options="header"]
+|===
+|Where APIs are declared |Mode |Minimum command |Can main source use generated Kotlin?
+
+|The current project
+|`Mode.SAME_PROJECT`
+|`./gradlew tapikGenerate`
+|No; main compilation has already finished
+
+|A compiled dependency
+|`Mode.COMPILED_API_DEPENDENCY`
+|`./gradlew compileKotlin`
+|Yes
+|===
+
+Generation has no default mode. One `tapikGenerate` task owns all output below `build/generated/tapik`, with
+`sources/`, `resources/`, and `documentation/` subdirectories. See
+xref:reference/gradle.adoc#_generated_output_and_tasks[generated output and tasks] for how each mode connects that
+output to the build.
+--
+====
+
+During generation, tapik logs every file it writes, making the selected APIs and output locations visible in the build.
 
 Next, xref:runnable-example.adoc[see the complete runnable example],
-xref:documentation/openapi.adoc[configure OpenAPI generation], or
-xref:reference/maven.adoc[review the Maven model].
+xref:documentation/openapi.adoc[configure OpenAPI generation], or review the
+xref:reference/maven.adoc[Maven] or xref:reference/gradle.adoc[Gradle] reference.

@@ -57,8 +57,7 @@ order, so clients, servers, and documentation can use the same endpoints.
 - Kotlin 2.5.0
 - Maven 3.9+ or Gradle 9.1–9.9
 
-The [Maven quickstart](https://tapik.akif.dev/docs/getting-started.html) and
-[Gradle quickstart](https://tapik.akif.dev/docs/gradle-quickstart.html) show working paths. See the
+The [quickstart](https://tapik.akif.dev/docs/getting-started.html) shows working paths for Maven and Gradle. See the
 [Gradle reference](https://tapik.akif.dev/docs/reference/gradle.html) for complete configuration details.
 
 ## Build tapik for contributions

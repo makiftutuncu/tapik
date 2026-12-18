@@ -63,12 +63,24 @@ dependency and on `tapikApiDependency`; see the xref:reference/gradle.adoc[Gradl
 
 The `dev.akif:tapik-bom` BOM manages versions for tapik's published production artifacts. Import it in Maven's
 `dependencyManagement` or as a Gradle platform, then omit versions from ordinary tapik dependencies. The runnable
-Maven API module uses:
+API module uses:
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
-include::example$contract/pom.xml[tag=api-bom]
+include::example$contract/pom.xml[tag=api-bom,indent=0]
 ----
+
+Gradle::
++
+[source,kotlin]
+----
+include::example$gradle/contract/build.gradle.kts[tag=api-dependencies,indent=0]
+----
+====
 
 The BOM does not set versions for build plugins. Give `tapik-plugin-maven` an explicit version in Maven plugin
 configuration, including where it is listed as a Kotlin compiler-plugin dependency. Set the Gradle plugin version in
@@ -82,14 +94,30 @@ The Maven plugin includes the built-in targets in its plugin classpath. The Grad
 
 Spring and Ktor targets have two roles. The build host loads their generation provider, while the generated Kotlin
 code also uses runtime classes from the same target artifact. Add the RestClient, WebMVC, or Ktor server target
-artifact to the application dependencies when its generated source is compiled or its runtime support is used. The example application shows the
-Maven dependencies for both integrations:
+artifact to the application dependencies when its generated source is compiled or its runtime support is used. The
+example application declares both Spring integrations:
 
+[tabs]
+====
+Maven::
++
 [source,xml]
 ----
-include::example$application/pom.xml[tag=restclient-dependencies]
+include::example$application/pom.xml[tag=restclient-dependencies,indent=0]
 include::example$application/pom.xml[tag=webmvc-dependencies]
 ----
+
+Gradle::
++
+[source,kotlin]
+----
+dependencies {
+include::example$gradle/application/build.gradle.kts[tag=restclient-dependencies]
+
+include::example$gradle/application/build.gradle.kts[tag=webmvc-dependencies]
+}
+----
+====
 
 == Lower-level modules
 
