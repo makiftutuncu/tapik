@@ -34,6 +34,21 @@ class TypeScriptFetchTargetSpec :
             result.content("models.ts") shouldBe golden("edge-models.ts")
         }
 
+        test("generate endpoint names that collide with client members, and import remaining-path encoding") {
+            val result = generate(TsNames)
+            result.writeTo(Path.of("target/generated-typescript/names"))
+
+            result.content("tsnames.ts") shouldBe golden("tsnames.ts")
+        }
+
+        test("generate an ES module for models even when no named schema is reached") {
+            generate(TsNames).content("models.ts") shouldBe "$GENERATED_HEADER\n\nexport {};\n"
+        }
+
+        test("escape reserved model names and alias named references") {
+            generate(TsModelNames).content("models.ts") shouldBe golden("reserved-models.ts")
+        }
+
         test("generate the Books API file and its models") {
             val result = generate(Books)
             result.writeTo(Path.of("target/generated-typescript/books"))

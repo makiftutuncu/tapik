@@ -16,6 +16,11 @@ class TypeScriptFetchRejectionSpec :
             rejection(TsTrace) shouldBe "TsTrace.echo uses TRACE, which fetch refuses to send"
         }
 
+        test("reject GET and HEAD endpoints with an encoded request body, which fetch refuses to send") {
+            rejection(TsGetBody) shouldBe "TsGetBody.read sends a request body with GET, which fetch refuses to send"
+            rejection(TsHeadBody) shouldBe "TsHeadBody.peek sends a request body with HEAD, which fetch refuses to send"
+        }
+
         test("reject custom status matchers") {
             rejection(TsCustomStatus) shouldBe
                 "TsCustomStatus.odd uses custom status matcher 'odd statuses', which TypeScript fetch cannot evaluate"
@@ -46,6 +51,17 @@ class TypeScriptFetchRejectionSpec :
             rejection(TsModelConflict) shouldBe
                 "TypeScript fetch model name 'Thing' is used by different schemas 'first.Thing' and 'second.Thing' " +
                 "(TsModelConflict.second response body application/json)"
+        }
+
+        test("reject a schema nested in a different schema sharing its model name") {
+            rejection(TsNestedModelConflict) shouldBe
+                "TypeScript fetch model name 'Thing' is used by different schemas 'second.Thing' and 'first.Thing' " +
+                "(TsNestedModelConflict.read response body application/json)"
+        }
+
+        test("reject a reference to a schema that is not reached, even when another schema shares its model name") {
+            rejection(TsUnresolvedReference) shouldBe
+                "TypeScript fetch schemas contain unresolved references: other.Book"
         }
 
         test("reject APIs sharing a file name and names exported twice") {
@@ -124,4 +140,58 @@ object TsExportClash : Api() {
     val read by
         get(root / "read")
             .output(Status.Ok with body(MediaType.Json, shape(ObjectSchema(emptyMap(), name = "TsExportClashClient"))))
+}
+
+object TsGetBody : Api() {
+    val read by get(root / "read").input(body(MediaType.PlainText, textString)).output(Status.Ok with noBody)
+}
+
+object TsHeadBody : Api() {
+    val peek by
+        head(root / "peek")
+            .input(bodiesOf(body(MediaType.PlainText, textString), noBody))
+            .output(Status.Ok with noBody)
+}
+
+object TsNestedModelConflict : Api() {
+    val read by
+        get(root / "read").output(
+            Status.Ok with
+                body(
+                    MediaType.Json,
+                    shape(
+                        ObjectSchema(
+                            mapOf(
+                                "inner" to
+                                    SchemaProperty(
+                                        ObjectSchema(
+                                            mapOf("count" to SchemaProperty(ScalarSchema(SchemaType.INTEGER), true)),
+                                            name = "second.Thing"
+                                        ),
+                                        required = true
+                                    )
+                            ),
+                            name = "first.Thing"
+                        )
+                    )
+                )
+        )
+}
+
+object TsUnresolvedReference : Api() {
+    val read by
+        get(root / "read").output(
+            Status.Ok with
+                body(
+                    MediaType.Json,
+                    shape(
+                        ObjectSchema(
+                            mapOf(
+                                "related" to SchemaProperty(ReferenceSchema("other.Book"), required = false)
+                            ),
+                            name = "library.Book"
+                        )
+                    )
+                )
+        )
 }

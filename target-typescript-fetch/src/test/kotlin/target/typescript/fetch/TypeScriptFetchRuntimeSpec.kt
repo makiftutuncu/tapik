@@ -12,6 +12,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 class TypeScriptFetchRuntimeSpec :
     FunSpec({
@@ -58,6 +60,11 @@ class TypeScriptFetchRuntimeSpec :
                 body shouldBe ""
             }
             requests.getValue("edges-flags").method shouldBe "DELETE"
+            requests.getValue("names-options").run {
+                method shouldBe "GET"
+                uri shouldBe "/files/a%20b/c"
+            }
+            requests.getValue("names-constructor").method shouldBe "POST"
             requests.keys shouldBe SCENARIOS.keys
         }
 
@@ -105,12 +112,17 @@ private val SCENARIOS: Map<String, Reply> =
             Reply(409, mapOf("Content-Type" to "application/problem+json"), """{"title":"Busy","status":409}"""),
         "edges-search-server-error" to Reply(503),
         "edges-search-invalid-header" to Reply(200, mapOf("Content-Type" to "text/plain", "X-Count" to "many"), "x"),
+        "edges-search-fractional-header" to
+            Reply(200, mapOf("Content-Type" to "text/plain", "X-Count" to "3.5"), "x"),
         "edges-upload-alternative" to Reply(200, mapOf("Content-Type" to "text/plain"), "42"),
         "edges-upload-empty" to Reply(200),
         "edges-upload-accepted" to Reply(202, mapOf("X-Async" to "true")),
         "edges-upload-wrong-fixed-header" to Reply(202, mapOf("X-Async" to "false")),
         "edges-ping" to Reply(204),
-        "edges-flags" to Reply(200, mapOf("Content-Type" to "text/plain"), "true")
+        "edges-flags" to Reply(200, mapOf("Content-Type" to "text/plain"), "true"),
+        "names-options" to Reply(200, mapOf("Content-Type" to "text/plain"), "12"),
+        "names-options-fractional" to Reply(200, mapOf("Content-Type" to "text/plain"), "2.5"),
+        "names-constructor" to Reply(204)
     )
 
 private fun scenarioServer(requests: MutableMap<String, RecordedRequest>): HttpServer =
@@ -147,6 +159,7 @@ private fun HttpServer.baseUrl(): String = "http://127.0.0.1:${address.port}"
 private fun generatedProject(): Path {
     val directory = Files.createTempDirectory("tapik-typescript-fetch")
     generate(Books, TsEdges).writeTo(directory.resolve("generated"))
+    generate(TsNames).writeTo(directory.resolve("generated-names"))
     listOf("hooks.mjs", "scenarios.ts", "typed-use.ts").forEach { name ->
         val resource = requireNotNull(TypeScriptFetchRuntimeSpec::class.java.getResource("/typescript-runtime/$name"))
         Files.writeString(directory.resolve(name), resource.readText())
@@ -180,7 +193,7 @@ private fun tsconfig(
         "erasableSyntaxOnly": true,
         "isolatedModules": true
       },
-      "files": ["generated/index.ts", "typed-use.ts"]
+      "files": ["generated/index.ts", "generated-names/index.ts", "typed-use.ts"]
     }
     """.trimIndent()
 
@@ -189,18 +202,31 @@ private data class ProcessResult(
     val output: String
 )
 
+/**
+ * Runs [command] in [directory] with its output redirected to a file, so a process that never closes its output
+ * cannot block the timed wait, and terminates it when [timeout] elapses.
+ */
 private fun run(
     directory: Path,
-    vararg command: String
+    vararg command: String,
+    timeout: Duration = 2.minutes
 ): ProcessResult {
-    val process =
-        ProcessBuilder(*command)
-            .directory(directory.toFile())
-            .redirectErrorStream(true)
-            .start()
-    val output = process.inputStream.readAllBytes().decodeToString()
-    check(process.waitFor(2, TimeUnit.MINUTES)) { "${command.first()} did not finish" }
-    return ProcessResult(process.exitValue(), output)
+    val log = Files.createTempFile("tapik-typescript-fetch", ".log")
+    try {
+        val process =
+            ProcessBuilder(*command)
+                .directory(directory.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(log.toFile())
+                .start()
+        if (!process.waitFor(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)) {
+            process.destroyForcibly().waitFor()
+            error("${command.first()} did not finish within $timeout\n${Files.readString(log)}")
+        }
+        return ProcessResult(process.exitValue(), Files.readString(log))
+    } finally {
+        Files.deleteIfExists(log)
+    }
 }
 
 private val TSC: Path = Path.of("..", "node_modules", ".bin", "tsc").toAbsolutePath().normalize()
@@ -239,4 +265,16 @@ private fun requiredWhenRequested(
 }
 
 private fun commandSucceeds(vararg command: String): Boolean =
-    runCatching { ProcessBuilder(*command).redirectErrorStream(true).start().waitFor() == 0 }.getOrDefault(false)
+    runCatching {
+        val process =
+            ProcessBuilder(*command)
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .start()
+        if (process.waitFor(30, TimeUnit.SECONDS)) {
+            process.exitValue() == 0
+        } else {
+            process.destroyForcibly()
+            false
+        }
+    }.getOrDefault(false)

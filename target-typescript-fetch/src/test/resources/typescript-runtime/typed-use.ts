@@ -1,6 +1,12 @@
 // Uses generated clients the way a frontend would; type-checked with strict settings and DOM types only.
 import { FetchBooksClient, FetchTsEdgesClient, UnexpectedResponseError } from "./generated/index.js";
 import type { Book, BooksClient, BooksGetResponse, Item, TsEdgesClient } from "./generated/index.js";
+import { FetchTsNamesClient } from "./generated-names/index.js";
+import type {
+  TsNamesClient,
+  TsNamesConstructorResponse,
+  TsNamesOptionsResponse,
+} from "./generated-names/index.js";
 
 // tag::client[]
 const books: BooksClient = new FetchBooksClient({
@@ -41,3 +47,11 @@ export function serverFailure(error: unknown): boolean {
   return error instanceof UnexpectedResponseError && error.status >= 500 && error.endpointId.startsWith("Books.");
 }
 // end::error[]
+
+export async function build(names: TsNamesClient): Promise<number> {
+  const built: TsNamesConstructorResponse = await names.constructor();
+  const read: TsNamesOptionsResponse = await names.options({ path: ["a", "b"] });
+  return built.status + (read.kind === "Ok" ? read.body : 0);
+}
+
+export const names: TsNamesClient = new FetchTsNamesClient({ baseUrl: "https://example.test" });

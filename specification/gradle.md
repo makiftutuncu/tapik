@@ -229,7 +229,8 @@ Every project using generation declares exactly one of two modes:
   source compilation.
 - **Same project** reads APIs from the current project's compiled Kotlin/JVM main output. It is intended for targets
   that must interpret APIs declared by that project; generated declarations are necessarily later than ordinary main
-  source compilation.
+  source compilation. Targets whose output main source never references, such as documentation and external
+  `typescriptFetch` artifacts, lose nothing in this mode.
 
 The adapter never infers mode from resolved files, populated dependency configurations, output directories, task
 names, requested tasks, or whether a registry happens to be visible. Explicit mode is part of the generation task's
