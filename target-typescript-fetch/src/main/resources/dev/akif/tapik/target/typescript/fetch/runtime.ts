@@ -193,6 +193,19 @@ export function decodeNumber(
   return Number.isFinite(value) ? value : unexpected(endpointId, response, `${description} '${text}' is not a number`);
 }
 
+/** Decodes [text] as an integer: a finite number without a fractional part. */
+export function decodeInteger(
+  endpointId: string,
+  response: ReceivedResponse,
+  text: string,
+  description: string,
+): number {
+  const value = text.trim() === "" ? Number.NaN : Number(text);
+  return Number.isInteger(value)
+    ? value
+    : unexpected(endpointId, response, `${description} '${text}' is not an integer`);
+}
+
 /** Decodes [text] as a boolean. */
 export function decodeBoolean(
   endpointId: string,

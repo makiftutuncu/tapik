@@ -2,6 +2,10 @@
 // The server selects each reply by the X-Scenario header; the specification asserts the recorded requests.
 import assert from "node:assert/strict";
 import { FetchBooksClient, FetchTsEdgesClient, UnexpectedResponseError } from "./generated/index.js";
+import {
+  FetchTsNamesClient,
+  UnexpectedResponseError as NamesUnexpectedResponseError,
+} from "./generated-names/index.js";
 
 const baseUrl = process.argv[2];
 assert.ok(baseUrl !== undefined, "base URL argument is required");
@@ -11,14 +15,21 @@ const books = new FetchBooksClient({
   headers: async () => ({ Authorization: "Bearer token" }),
 });
 const edges = new FetchTsEdgesClient({ baseUrl, init: { cache: "no-store" } });
+const names = new FetchTsNamesClient({ baseUrl });
 
 function scenario(name: string): RequestInit {
   return { headers: { "X-Scenario": name } };
 }
 
-async function rejects(call: Promise<unknown>, endpointId: string, status: number, reason: string): Promise<void> {
+async function rejects(
+  call: Promise<unknown>,
+  endpointId: string,
+  status: number,
+  reason: string,
+  errorClass: typeof UnexpectedResponseError = UnexpectedResponseError,
+): Promise<void> {
   await assert.rejects(call, (error: unknown) => {
-    assert.ok(error instanceof UnexpectedResponseError);
+    assert.ok(error instanceof errorClass);
     assert.equal(error.endpointId, endpointId);
     assert.equal(error.status, status);
     assert.match(error.message, new RegExp(reason));
@@ -104,7 +115,15 @@ const scenarios: Record<string, () => Promise<void>> = {
       edges.search({ path: ["x"] }, scenario("edges-search-invalid-header")),
       "TsEdges.search",
       200,
-      "X-Count 'many' is not a number",
+      "X-Count 'many' is not an integer",
+    );
+  },
+  async "edges-search-fractional-header"() {
+    await rejects(
+      edges.search({ path: ["x"] }, scenario("edges-search-fractional-header")),
+      "TsEdges.search",
+      200,
+      "X-Count '3.5' is not an integer",
     );
   },
   async "edges-upload-alternative"() {
@@ -139,6 +158,22 @@ const scenarios: Record<string, () => Promise<void>> = {
   },
   async "edges-flags"() {
     assert.deepEqual(await edges.flags(undefined, scenario("edges-flags")), { kind: "Ok", status: 200, body: true });
+  },
+  async "names-options"() {
+    const response = await names.options({ path: ["a b", "c"] }, scenario("names-options"));
+    assert.deepEqual(response, { kind: "Ok", status: 200, body: 12 });
+  },
+  async "names-options-fractional"() {
+    await rejects(
+      names.options({ path: [] }, scenario("names-options-fractional")),
+      "TsNames.options",
+      200,
+      "'2.5' is not an integer",
+      NamesUnexpectedResponseError,
+    );
+  },
+  async "names-constructor"() {
+    assert.deepEqual(await names.constructor(scenario("names-constructor")), { kind: "NoContent", status: 204 });
   },
   async "edges-abort"() {
     const controller = new AbortController();

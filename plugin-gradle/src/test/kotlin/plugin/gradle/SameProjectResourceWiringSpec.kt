@@ -14,7 +14,10 @@ import kotlin.io.path.name
 
 class SameProjectResourceWiringSpec :
     FunSpec({
-        test("generate documentation and package resources from the same project on clean and non-clean builds") {
+        test(
+            "generate documentation, external TypeScript, and packaged resources from the same project on clean and " +
+                "non-clean builds"
+        ) {
             val project = sameProjectFixture()
 
             val (first, reused) = repeatWithConfigurationCache { project.run("tapikGenerate") }
@@ -27,6 +30,7 @@ class SameProjectResourceWiringSpec :
             reused.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
             project.generatedDocumentation() shouldBe listOf("Catalog.openapi.json")
             project.generatedResources() shouldBe listOf("Books.txt", "Catalog.txt")
+            project.frontendFiles() shouldBe listOf("catalog.ts", "index.ts", "models.ts", "runtime.ts")
 
             val jarResult = project.run("jar")
             jarResult.task(":tapikGenerate")?.outcome shouldBe TaskOutcome.UP_TO_DATE
@@ -41,6 +45,7 @@ class SameProjectResourceWiringSpec :
                 entries shouldContain "META-INF/tapik-fixture/Books.txt"
                 entries shouldContain "META-INF/tapik-fixture/Catalog.txt"
                 entries shouldNotContain "Catalog.openapi.json"
+                entries.any { entry -> entry.endsWith(".ts") } shouldBe false
             }
 
             project.delete("src/main/kotlin/com/example/api/Books.kt")
@@ -90,6 +95,10 @@ private fun sameProjectFixture(): SameProjectFixture {
                 format(OpenApiFormat.JSON)
             }
             target('resources', 'fixture-resources') {
+            }
+            typescriptFetch('frontend') {
+                includeApis('Catalog')
+                outputDirectory(file('frontend/src/api'))
             }
         }
         """.trimIndent()
@@ -189,6 +198,15 @@ private class SameProjectFixture(
     fun generatedDocumentation(): List<String> = generatedFiles("documentation")
 
     fun generatedResources(): List<String> = generatedFiles("resources/META-INF/tapik-fixture")
+
+    fun frontendFiles(): List<String> =
+        Files.list(root.resolve("frontend/src/api")).use { files ->
+            files
+                .map(Path::name)
+                .filter { name -> name.endsWith(".ts") }
+                .sorted()
+                .toList()
+        }
 
     fun run(vararg tasks: String) =
         GradleRunner

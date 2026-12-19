@@ -107,6 +107,9 @@ private fun validateTypeScriptFetchRequest(endpoint: CompiledEndpoint) {
         "${value.id} uses ${value.method.name}, which fetch refuses to send"
     }
     val hasBody = (value.input as? BodyInput<*>)?.bodies?.values?.any { body -> body is Body<*> } == true
+    require(!hasBody || (value.method != Method.GET && value.method != Method.HEAD)) {
+        "${value.id} sends a request body with ${value.method.name}, which fetch refuses to send"
+    }
     value.headers.values.forEach { header ->
         require(!hasBody || !header.name.equals("Content-Type", ignoreCase = true)) {
             "${value.id} declares request header Content-Type, which is derived from its request body representation"

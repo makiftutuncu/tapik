@@ -4,8 +4,8 @@ import type * as models from "./models.js";
 import {
   decodeBoolean,
   decodeEnum,
+  decodeInteger,
   decodeJson,
-  decodeNumber,
   encodeComponent,
   optionalHeader,
   requireFixedHeader,
@@ -106,7 +106,7 @@ export class FetchTsEdgesClient implements TsEdgesClient {
         status: 200,
         body: response.body,
         headers: {
-          xCount: decodeNumber("TsEdges.search", response, requiredHeader("TsEdges.search", response, "X-Count"), "response header X-Count"),
+          xCount: decodeInteger("TsEdges.search", response, requiredHeader("TsEdges.search", response, "X-Count"), "response header X-Count"),
           xTrace: optionalHeader(response, "X-Trace"),
           xMode: decodeEnum("TsEdges.search", response, (optionalHeader(response, "X-Mode") ?? "SLOW"), ["FAST", "SLOW"] as const, "response header X-Mode"),
         },
@@ -149,7 +149,7 @@ export class FetchTsEdgesClient implements TsEdgesClient {
       return {
         kind: "Ok",
         status: 200,
-        body: index === 0 ? decodeJson("TsEdges.upload", response) as models.Item : index === 1 ? decodeNumber("TsEdges.upload", response, response.body, "response body text/plain") : undefined,
+        body: index === 0 ? decodeJson("TsEdges.upload", response) as models.Item : index === 1 ? decodeInteger("TsEdges.upload", response, response.body, "response body text/plain") : undefined,
       };
     }
     if (response.status === 202) {

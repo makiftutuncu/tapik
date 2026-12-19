@@ -55,9 +55,14 @@ Schemas map to TypeScript types by their wire shape:
 deprecated object property carries a `@deprecated` JSDoc tag.
 
 A named schema becomes an exported declaration in `models.ts`, named after the final dot-separated part of its schema
-name, made a valid identifier by replacing other characters with `_`. Objects become `interface` declarations; other
-schemas become `type` aliases. Every use of the schema, including recursive references, refers to that name. Named
-schemas sharing a TypeScript name must be identical; otherwise generation fails naming both schemas.
+name, made a valid identifier by replacing other characters with `_` and suffixed with `_` when it is a JavaScript or
+TypeScript reserved word, including strict-mode and module reserved words such as `interface` and `await`. Objects
+become `interface` declarations; other schemas become `type` aliases, and a named reference becomes an alias of the
+type it refers to. Every use of the schema, including recursive references, refers to that name. Named schemas
+sharing a TypeScript name must be identical, wherever they occur, including nested inside each other; otherwise
+generation fails naming both schemas. A reference resolves only to a schema with exactly the referenced name, never to
+a different schema that shares its TypeScript name; generation fails when a reference resolves to no reached schema.
+When no named schema is reached, `models.ts` is still an ES module, with an empty `export {}`.
 
 ## Generated API files
 
@@ -116,6 +121,9 @@ their schema, and optional ones may be `undefined`. Consumers narrow responses w
 
 ### Client
 
+The client class keeps its options in a private property whose name differs from every endpoint method, and an
+endpoint named `constructor` is declared with a computed key, so every endpoint name remains callable.
+
 `FetchBooksClient` takes `FetchClientOptions`:
 
 - `baseUrl`, a string or `URL`, whose path and query are kept as in the Java HttpClient target: the endpoint path is
@@ -134,7 +142,9 @@ UTF-8 keeping only RFC 3986 unreserved characters, like the Java HttpClient targ
 
 A body whose media type is `application/json` or has a `+json` suffix is encoded with `JSON.stringify` and decoded with
 `JSON.parse`. A body with any other media type must have a scalar or enum schema: strings are sent unchanged, numbers
-and booleans with `String`, and decoding parses the received text by the same schema. Any other body fails generation.
+and booleans with `String`, and decoding parses the received text by the same schema. Received text for an `INTEGER`
+schema must be a finite integer and for a `NUMBER` schema a finite number; these rules also apply to response
+headers. Any other body fails generation.
 The selected representation's media type is sent as `Content-Type`.
 
 Decoded JSON is not validated against its schema at runtime: TypeScript types describe what a conforming server sends.
@@ -160,6 +170,7 @@ text. Errors thrown by `fetch` itself, such as network failures and aborts, prop
 Besides the checks shared by every client target, generation fails with the API and endpoint ID when:
 
 - the endpoint uses `CONNECT` or `TRACE`, which `fetch` refuses to send;
+- a `GET` or `HEAD` endpoint declares an encoded request body, which `fetch` refuses to send;
 - an output uses a custom status matcher, whose predicate cannot run in TypeScript;
 - a request header declares `Content-Type` while the endpoint declares an encoded request body;
 - a parameter, header, or body schema cannot be encoded as described above.
@@ -184,7 +195,9 @@ The target has a generated-source snapshot specification. Runtime specifications
 which strips TypeScript types, against the JDK's built-in HTTP server, checking outgoing methods, URLs, headers, and
 bodies, successful responses, declared errors, unexpected responses, base-URL handling, and caller headers and
 `RequestInit`. When TypeScript is installed in the repository's `node_modules`, a specification also type-checks the
-generated sources and a typed consumer with `tsc` under strict `bundler` and `NodeNext` settings. Both run when their
+generated sources and a typed consumer with `tsc` under strict `bundler` and `NodeNext` settings, including the
+sources of an API that reaches no named schema and uses only a remaining path. Tool processes run with a timeout and
+are terminated when it elapses. Both run when their
 tool is available and are skipped otherwise, except that the main CI build sets `TAPIK_REQUIRE_TYPESCRIPT=true`,
 installs TypeScript first, and fails when either tool is missing. The host-parity fixture includes a
 `typescript-fetch` execution.

@@ -129,3 +129,49 @@ internal fun shape(schema: Schema): ByteArrayFormat<String> =
             ),
         schema = schema
     )
+
+/**
+ * Endpoint names that collide with client class members, a remaining path as the only dynamic path, an integer text
+ * body, and no named schemas.
+ */
+object TsNames : Api() {
+    /** Reads below a remaining path; its name equals the client's options property. */
+    val options by
+        get(root / "files" / path.remaining("path"))
+            .output(Status.Ok with body(MediaType.PlainText, shape(ScalarSchema(SchemaType.INTEGER))))
+
+    /** Builds something; its name is a class constructor's. */
+    val constructor by post(root / "build").output(Status.NoContent with noBody)
+}
+
+/** Schema names that are reserved words, and a named reference aliasing another named schema. */
+object TsModelNames : Api() {
+    private val reserved: Schema =
+        ObjectSchema(
+            mapOf("a" to SchemaProperty(ScalarSchema(SchemaType.STRING), required = true)),
+            name = "example.interface"
+        )
+
+    val read by
+        get(root / "read").output(
+            Status.Ok with
+                body(
+                    MediaType.Json,
+                    shape(
+                        ObjectSchema(
+                            mapOf(
+                                "item" to SchemaProperty(reserved, required = true),
+                                "alias" to
+                                    SchemaProperty(
+                                        ReferenceSchema("example.interface", name = "example.Alias"),
+                                        required = true
+                                    ),
+                                "mode" to
+                                    SchemaProperty(EnumSchema(listOf("on"), name = "example.let"), required = false)
+                            ),
+                            name = "example.Holder"
+                        )
+                    )
+                )
+        )
+}

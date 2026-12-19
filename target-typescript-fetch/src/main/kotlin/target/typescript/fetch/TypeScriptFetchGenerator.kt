@@ -33,6 +33,13 @@ internal class TypeScriptFetchGenerator(
             .typeScriptIdentifier()
     private val exported = mutableListOf<String>()
 
+    /** Runtime functions referenced by the rendered code, imported from `runtime.ts`. */
+    private val runtime = mutableSetOf<String>()
+
+    /** Name of the client's options property, distinct from every endpoint method name. */
+    private val optionsProperty =
+        uniqueKotlinName("options", model.endpoints.mapTo(mutableSetOf()) { it.methodName.unquoted() })
+
     /** Names exported by [source], available after it has been rendered. */
     val names: TypeScriptApiNames
         get() = TypeScriptApiNames(prefix, clientInterface, clientClass, exported.toList())
@@ -50,7 +57,7 @@ internal class TypeScriptFetchGenerator(
         exported += clientInterface
         exported += clientClass
         val body = body(endpoints)
-        val runtime = RUNTIME_FUNCTIONS.filter { function -> Regex("\\b$function\\(").containsMatchIn(body) }
+        val runtime = runtime.sorted()
         return buildString {
             appendLine(GENERATED_HEADER)
             appendLine()
@@ -82,10 +89,10 @@ internal class TypeScriptFetchGenerator(
             appendLine()
             appendLine("/** Calls the ${compiled.value.apiId} API with `fetch`. */")
             appendLine("export class $clientClass implements $clientInterface {")
-            appendLine("  private readonly options: FetchClientOptions;")
+            appendLine("  private readonly $optionsProperty: FetchClientOptions;")
             appendLine()
             appendLine("  constructor(options: FetchClientOptions) {")
-            appendLine("    this.options = options;")
+            appendLine("    this.$optionsProperty = options;")
             appendLine("  }")
             endpoints.forEach { endpoint ->
                 appendLine()
@@ -99,7 +106,10 @@ internal class TypeScriptFetchGenerator(
         private val value: Endpoint<*, *, *, *, *, *>
     ) {
         private val id = endpoint.id
-        private val methodName = endpoint.methodName.removeSurrounding("`")
+        private val methodName = endpoint.methodName.unquoted()
+
+        /** Class member key: a computed key for `constructor`, which would otherwise declare the class constructor. */
+        private val memberKey = if (methodName == "constructor") "[${methodName.typeScriptString()}]" else methodName
         private val requestType = prefix + methodName.replaceFirstChar(Char::uppercaseChar) + "Request"
         private val responseType = prefix + endpoint.responseName
         private val fields = requestFields()
@@ -159,14 +169,14 @@ internal class TypeScriptFetchGenerator(
         fun implementation(): String =
             buildString {
                 value.documentation.summary?.let { summary -> appendLine("  /** ${summary.jsDoc()} */") }
-                appendLine("  async $methodName(${parameters(defaults = true)}): Promise<$responseType> {")
+                appendLine("  async $memberKey(${parameters(defaults = true)}): Promise<$responseType> {")
                 appendLine("    const query: [string, string][] = [];")
                 appendLine("    const headers: [string, string][] = [];")
                 queries().forEach { (parameter, query) -> append(queryEncoding(parameter, query)) }
                 headerDefinitions().forEach { (parameter, header) -> append(headerEncoding(parameter, header)) }
                 append(bodyEncoding())
-                appendLine("    const response = await send(")
-                appendLine("      this.options,")
+                appendLine("    const response = await ${use("send")}(")
+                appendLine("      this.$optionsProperty,")
                 appendLine("      {")
                 appendLine("        endpointId: ${id.typeScriptString()},")
                 appendLine("        method: ${value.method.name.typeScriptString()},")
@@ -375,12 +385,12 @@ internal class TypeScriptFetchGenerator(
                     is PathSegment.Literal -> segment.value.typeScriptString()
                     is RemainingPath -> {
                         val parameter = endpoint.paths.first { it.wireName == segment.name }
-                        "...request.${parameter.name!!.unquoted()}.map(encodeComponent)"
+                        "...request.${parameter.name!!.unquoted()}.map(${use("encodeComponent")})"
                     }
                     is PathVariable<*> -> {
                         val parameter = endpoint.paths.first { it.wireName == segment.name }
                         val encode = encoder(segment.format.schema, "path '${segment.name}'")
-                        "encodeComponent(${encode("request.${parameter.name!!.unquoted()}")})"
+                        "${use("encodeComponent")}(${encode("request.${parameter.name!!.unquoted()}")})"
                     }
                 }
             }
@@ -462,7 +472,7 @@ internal class TypeScriptFetchGenerator(
                     definition.headers.values.filter { header -> header.presence is Fixed<*> }.forEach { header ->
                         val fixed = header.format.encodeAny((header.presence as Fixed<*>).value)
                         appendLine(
-                            "      requireFixedHeader(${id.typeScriptString()}, response, " +
+                            "      ${use("requireFixedHeader")}(${id.typeScriptString()}, response, " +
                                 "${header.name.typeScriptString()}, " +
                                 "${fixed.typeScriptString()});"
                         )
@@ -475,7 +485,7 @@ internal class TypeScriptFetchGenerator(
                             postfix = "]"
                         ) { it.mediaType.value.typeScriptString() }
                     val selection =
-                        "selectBody(${id.typeScriptString()}, response, $offered, ${output.allowsNoBody}, " +
+                        "${use("selectBody")}(${id.typeScriptString()}, response, $offered, ${output.allowsNoBody}, " +
                             "${output.declaresContentType})"
                     val indexed = bodies.size > 1 || (bodies.isNotEmpty() && output.allowsNoBody)
                     if (indexed) {
@@ -528,7 +538,7 @@ internal class TypeScriptFetchGenerator(
                     appendLine("    }")
                 }
                 appendLine(
-                    "    return unexpected(${id.typeScriptString()}, response, " +
+                    "    return ${use("unexpected")}(${id.typeScriptString()}, response, " +
                         "`status \${response.status} matches no output`);"
                 )
             }
@@ -550,16 +560,18 @@ internal class TypeScriptFetchGenerator(
             val decode = textDecoder(runtimeHeader.format.schema, description)
             val field = header.name.unquoted()
             return when (val presence = header.presence) {
-                Required -> "$field: ${decode("requiredHeader(${id.typeScriptString()}, response, $name)")}"
-                Optional ->
+                Required -> "$field: ${decode("${use("requiredHeader")}(${id.typeScriptString()}, response, $name)")}"
+                Optional -> {
+                    val optional = "${use("optionalHeader")}(response, $name)"
                     if (decode("text") == "text") {
-                        "$field: optionalHeader(response, $name)"
+                        "$field: $optional"
                     } else {
-                        "$field: decodeOptional(optionalHeader(response, $name), (text) => ${decode("text")})"
+                        "$field: ${use("decodeOptional")}($optional, (text) => ${decode("text")})"
                     }
+                }
                 is Default<*> -> {
                     val default = runtimeHeader.format.encodeAny(presence.value).typeScriptString()
-                    "$field: ${decode("(optionalHeader(response, $name) ?? $default)")}"
+                    "$field: ${decode("(${use("optionalHeader")}(response, $name) ?? $default)")}"
                 }
                 is Fixed<*> -> error("unreachable")
             }
@@ -594,10 +606,13 @@ internal class TypeScriptFetchGenerator(
                 is ScalarSchema ->
                     when (scalar.type) {
                         SchemaType.STRING -> { text -> text }
-                        SchemaType.INTEGER, SchemaType.NUMBER -> { text ->
-                            "decodeNumber($endpointId, response, $text, $label)"
+                        SchemaType.INTEGER -> { text ->
+                            "${use("decodeInteger")}($endpointId, response, $text, $label)"
                         }
-                        SchemaType.BOOLEAN -> { text -> "decodeBoolean($endpointId, response, $text, $label)" }
+                        SchemaType.NUMBER -> { text -> "${use("decodeNumber")}($endpointId, response, $text, $label)" }
+                        SchemaType.BOOLEAN -> { text ->
+                            "${use("decodeBoolean")}($endpointId, response, $text, $label)"
+                        }
                     }
                 is EnumSchema -> {
                     val values =
@@ -606,7 +621,7 @@ internal class TypeScriptFetchGenerator(
                             prefix = "[",
                             postfix = "] as const"
                         ) { it.typeScriptString() }
-                    return { text -> "decodeEnum($endpointId, response, $text, $values, $label)" }
+                    return { text -> "${use("decodeEnum")}($endpointId, response, $text, $values, $label)" }
                 }
                 else ->
                     throw IllegalArgumentException(
@@ -632,7 +647,9 @@ internal class TypeScriptFetchGenerator(
         ): (String) -> String =
             if (body.mediaType.isJson()) {
                 val type = models.type(body.format.schema, "$id $location ${body.mediaType.value}")
-                val decode: (String) -> String = { _ -> "decodeJson(${id.typeScriptString()}, response) as $type" }
+                val decode: (String) -> String = { _ ->
+                    "${use("decodeJson")}(${id.typeScriptString()}, response) as $type"
+                }
                 decode
             } else {
                 textDecoder(body.format.schema, "$location ${body.mediaType.value}")
@@ -647,6 +664,12 @@ internal class TypeScriptFetchGenerator(
         private fun repeatedElement(query: RepeatedQueryParameter<*, *>): Schema =
             (query.format.schema as? ArraySchema)?.items
                 ?: throw IllegalArgumentException("$id repeated query '${query.name}' must have an array schema")
+    }
+
+    /** Records [function] as imported from `runtime.ts` and returns its name, for code that calls it. */
+    private fun use(function: String): String {
+        runtime += function
+        return function
     }
 
     private data class RequestField(
@@ -664,22 +687,6 @@ private fun String.unquoted(): String = removeSurrounding("`")
 private fun String.jsDoc(): String = replace("*/", "*\\/")
 
 private const val MAX_LINE: Int = 110
-
-private val RUNTIME_FUNCTIONS: List<String> =
-    listOf(
-        "decodeBoolean",
-        "decodeEnum",
-        "decodeJson",
-        "decodeNumber",
-        "decodeOptional",
-        "encodeComponent",
-        "optionalHeader",
-        "requireFixedHeader",
-        "requiredHeader",
-        "selectBody",
-        "send",
-        "unexpected"
-    )
 
 @Suppress("UNCHECKED_CAST")
 private fun Format<*, String>.encodeAny(value: Any): String = (this as Format<Any, String>).encode(value)

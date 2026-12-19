@@ -24,7 +24,11 @@ declare `"type": "module"` in its `package.json`.
 
 == Configure the target
 
-The target needs only the API and a folder. It has no options and no runtime dependency on the JVM side:
+The target needs only the API and a folder. It has no options and no runtime dependency on the JVM side. Because no
+Kotlin source refers to its output, it works in the module that declares the API as well as in a module that consumes
+a compiled API: in Maven, keep the default `process-classes` phase for the declaring module, or bind `generate-sources`
+in a consumer; in Gradle, use `Mode.SAME_PROJECT` or `Mode.COMPILED_API_DEPENDENCY` to match the module's other
+executions. No separate module is needed only for TypeScript generation:
 
 [tabs]
 ====
@@ -101,6 +105,7 @@ include::example$typescript/typed-use.ts[tag=error]
 Generation fails, naming the endpoint, rather than producing a client that cannot work:
 
 * a `CONNECT` or `TRACE` endpoint, which `fetch` refuses to send;
+* a `GET` or `HEAD` endpoint with a request body, which `fetch` also refuses to send;
 * an output with a custom status matcher, whose Kotlin predicate cannot run in TypeScript;
 * a `Content-Type` request header on an endpoint with a request body;
 * a path, query, or header value whose schema is not a scalar or an enum, or a non-JSON body whose schema is not one;
