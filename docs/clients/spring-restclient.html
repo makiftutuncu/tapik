@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.7.0">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -78,9 +78,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../getting-started.html">Quickstart</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
@@ -134,6 +131,9 @@
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -164,7 +164,16 @@
     <a class="nav-link" href="spring-restclient.html">Spring RestClient</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="typescript-fetch.html">TypeScript fetch</a>
   </li>
 </ul>
   </li>
@@ -177,6 +186,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webflux.html">Spring WebFlux</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/ktor.html">Ktor</a>
@@ -242,14 +254,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.7.0</span>
+    <span class="version">v0.8.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.7.0</a>
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.7.0/index.html">v0.7.0</a>
         </li>
         <li class="version">
           <a href="../v0.6.1/index.html">v0.6.1</a>
@@ -308,9 +323,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="spring-restclient.html">v0.7.0</a>
+    <a class="version is-current" href="spring-restclient.html">v0.8.0</a>
+    <a class="version" href="../v0.7.0/clients/spring-restclient.html">v0.7.0</a>
     <a class="version" href="../v0.6.1/clients/spring-restclient.html">v0.6.1</a>
     <a class="version" href="../v0.6.0/clients/spring-restclient.html">v0.6.0</a>
     <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
@@ -326,7 +342,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/clients/spring-restclient.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/clients/spring-restclient.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -347,16 +363,29 @@ values declared by an endpoint, sends an HTTP request through Spring <code>RestC
 <div class="sectionbody">
 <div class="paragraph">
 <p>Application code must be able to import the generated client before it compiles. Put endpoints in an API module, then
-bind generation in the application to <code>generate-sources</code>. Add the API dependency, client runtime, and Spring starter.
+generate from that module before the application compiles. Add the API dependency, client runtime, and Spring starter.
 The example imports dependency versions through the tapik BOM:</p>
 </div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencies&gt;
     &lt;dependency&gt;
         &lt;groupId&gt;dev.akif&lt;/groupId&gt;
         &lt;artifactId&gt;tapik-example-contract&lt;/artifactId&gt;
-        &lt;version&gt;${project.version}&lt;/version&gt;
+        &lt;version&gt;${tapik.version}&lt;/version&gt;
     &lt;/dependency&gt;
     &lt;dependency&gt;
         &lt;groupId&gt;dev.akif&lt;/groupId&gt;
@@ -369,34 +398,103 @@ The example imports dependency versions through the tapik BOM:</p>
 &lt;/dependencies&gt;</code></pre>
 </div>
 </div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="paragraph">
+<p>Declare the API on both <code>implementation</code> and <code>tapikApiDependency</code>: the first lets application source import it, the
+second makes its registry available to generation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">dependencies {
+    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
+    implementation(project(":contract"))
+    tapikApiDependency(project(":contract"))
+
+    implementation("dev.akif:tapik-target-spring-restclient")
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="paragraph">
 <p>The RestClient target accepts every HTTP method in tapik&#8217;s DSL, including <code>CONNECT</code> and <code>QUERY</code>. Sending either method
 still depends on the configured Spring request transport.</p>
 </div>
 <div class="paragraph">
-<p>Configure the target in <code>tapik-plugin-maven</code>:</p>
+<p>Configure the target:</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="paragraph">
+<p>Bind a <code>tapik-plugin-maven</code> execution to <code>generate-sources</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
-                        &lt;id&gt;generate-restclient&lt;/id&gt;
-                        &lt;phase&gt;generate-sources&lt;/phase&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;spring-restclient&lt;/target&gt;
-                            &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-restclient&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;spring-restclient&lt;/target&gt;
+        &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="paragraph">
+<p>Select compiled API dependency mode and declare a <code>springRestClient</code> execution:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    springRestClient("client") {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
-<p>Then run at least <code>compile</code>:</p>
+<p>Then compile the application:</p>
 </div>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./mvnw -pl example-application -am compile</code></pre>
@@ -407,11 +505,19 @@ still depends on the configured Spring request transport.</p>
 API below <code>target/generated-sources/tapik-spring/com/example/library/generated/</code> and registers that directory as a
 compile source root.</p>
 </div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./plugin-gradle/gradlew -p example-gradle :application:compileKotlin</code></pre>
+</div>
+</div>
 <div class="paragraph">
-<p>In Gradle, declare the API dependency on both <code>implementation</code> and <code>tapikApiDependency</code>, choose
-<code>Mode.COMPILED_API_DEPENDENCY</code>, and configure <code>springRestClient { &#8230;&#8203; }</code>. Generated source under
-<code>build/generated/tapik/sources</code> is a main Kotlin source directory automatically. See
-<a href="../reference/gradle.html" class="xref page">Gradle reference</a> for the tested build.</p>
+<p>The example writes the same sources below <code>example-application/build/generated/tapik/sources</code>, which is a main Kotlin
+source directory automatically.</p>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -424,7 +530,7 @@ compile source root.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>a <code>booksApi</code> property containing the API value;</p>
+<p>a <code>booksApi</code> property that already returns the <code>Books</code> object, so implementations need not supply it;</p>
 </li>
 <li>
 <p>a <code>restClientTransport</code> property containing the configured Spring transport;</p>
@@ -445,8 +551,7 @@ component:</p>
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">package com.example.library.application
 
-import com.example.library.contract.Books
-import com.example.library.generated.contract.Books.BooksClient
+import com.example.library.generated.books.BooksClient
 import dev.akif.tapik.target.spring.restclient.RestClientTransport
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
@@ -457,8 +562,6 @@ class BooksRestClient(
     builder: RestClient.Builder,
     @Value("\${library.books.base-url:http://localhost:8080}") baseUrl: String
 ) : BooksClient {
-    override val booksApi: Books = Books
-
     override val restClientTransport: RestClientTransport =
         RestClientTransport(builder.baseUrl(baseUrl).build())
 }</code></pre>
@@ -497,9 +600,10 @@ observability, and Spring bean lifecycle. Regeneration may replace generated sou
 user-owned component.</p>
 </div>
 <div class="paragraph">
-<p>The default generated package prefix is <code>dev.akif.tapik.generated</code>, and the default type suffix is <code>Client</code>. Each API
-gets its own namespace under that prefix based on its class name relative to the prefix&#8217;s parent package. The example
-configures only <code>packageName</code>. See
+<p>Each API generates into a base package followed by its lowercased type name. The base is the API&#8217;s own package by
+default, or <code>packageName</code> when set: the example sets <code>com.example.library.generated</code>, so
+<code>com.example.library.contract.Books</code> produces <code>com.example.library.generated.books.BooksClient</code>. The default type
+suffix is <code>Client</code>. See
 <a href="../reference/generation-options.html#_spring_restclient" class="xref page">Spring RestClient target options</a> for naming configuration.</p>
 </div>
 <div class="paragraph">
@@ -525,6 +629,24 @@ troubleshooting</a> if the interface is unavailable during compilation.</p>
 <script src="../../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../../_/js/theme.js"></script>
+<script src="../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
 <script src="../../search-index.js"></script>

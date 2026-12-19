@@ -114,7 +114,7 @@
     <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="index.html">Api</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">apiId<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span></div><p class="paragraph">Defines endpoints as properties of an API.</p><p class="paragraph">Each endpoint property name is combined with <a href="-api.html">apiId</a> to form its ID. Included APIs contribute their endpoints where their inclusion property is declared, so <a href="endpoints.html">endpoints</a> follows property declaration order recursively.</p><h4 class="tableheader">Parameters</h4><div class="table"><div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><u><span>api</span><wbr></wbr><span><span>Id</span></span></u></div></span></div><div><div class="title"><p class="paragraph">optional API identifier used to qualify endpoint property names. The concrete type's simple name is used when omitted.</p></div></div></div></div></div><h4 class="tableheader">Throws</h4><div class="table"><div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html"><span>Illegal</span><wbr></wbr><span>Argument</span><wbr></wbr><span><span>Exception</span></span></a></div></span></div><div><div class="title"><p class="paragraph">when <a href="-api.html">apiId</a> is blank or the concrete type has no simple name.</p></div></div></div></div></div></div></div>
   </div>
   <div class="tabbedcontent">
-    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button><button class="section-tab" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION,EXTENSION_PROPERTY,EXTENSION_FUNCTION">Members &amp; Extensions</button></div>
     <div class="tabs-section-body">
       <div data-togglable="CONSTRUCTOR">
         <h2 class="tableheader">Constructors</h2>
@@ -178,6 +178,25 @@
               <div>
                 <div class="title">
                   <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="included-apis.html">includedApis</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../-api-inclusion/index.html">ApiInclusion</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">A fresh list of APIs included directly by this API, in property declaration order.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="EXTENSION_FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="2061653076%2FFunctions%2F1822311385" anchor-label="kotlinObjectReference" id="2061653076%2FFunctions%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../dev.akif.tapik.common.plugin/kotlin-object-reference.html"><span>kotlin</span><wbr></wbr><span>Object</span><wbr></wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2061653076%2FFunctions%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html">Api</a><span class="token punctuation">.</span><a href="../../dev.akif.tapik.common.plugin/kotlin-object-reference.html"><span class="token function">kotlinObjectReference</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Returns the Kotlin source reference to this API's <code class="lang-kotlin">object</code> declaration, or <code class="lang-kotlin">null</code> when the API is an instance of a class.</p></div></div></div>
                 </div>
               </div>
             </div>

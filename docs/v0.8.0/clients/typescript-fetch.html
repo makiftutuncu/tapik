@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generate a TypeScript fetch client :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/v0.8.0/clients/typescript-fetch.html">
+    <meta name="description" content="Generate TypeScript types and fetch-based clients for a frontend project from the same tapik API.">
+    <meta name="generator" content="Antora 3.2.3">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../../_/css/site.css">
+<link rel="stylesheet" href="../../../_/css/search.css">
+<link rel="stylesheet" href="../../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spring-restclient.html">Spring RestClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="typescript-fetch.html">TypeScript fetch</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webflux.html">Spring WebFlux</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/ktor.html">Ktor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.8.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.7.0/index.html">v0.7.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.6.1/index.html">v0.6.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.6.0/index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Generate clients</li>
+    <li><a href="typescript-fetch.html">TypeScript fetch</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="typescript-fetch.html">v0.8.0</a>
+    <a class="version is-missing" href="../../v0.7.0/index.html">v0.7.0</a>
+    <a class="version is-missing" href="../../v0.6.1/index.html">v0.6.1</a>
+    <a class="version is-missing" href="../../v0.6.0/index.html">v0.6.0</a>
+    <a class="version is-missing" href="../../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/clients/typescript-fetch.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Generate a TypeScript fetch client</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>typescript-fetch</code> target generates TypeScript for a browser or Node.js frontend: a type for every named model, a
+request and response type for every endpoint, a client interface for every API, and an implementation that calls the
+API with the standard <code>fetch</code> function. The frontend needs no HTTP library and no tapik package; the generated folder
+contains everything, including a small runtime.</p>
+</div>
+<div class="paragraph">
+<p>The generated files are plain TypeScript ES modules for the frontend&#8217;s own build to compile, so point the target at a
+folder inside the frontend project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>frontend/src/api/
+├── index.ts      re-exports everything below
+├── models.ts     named schemas, such as Book and CreateBook
+├── books.ts      Books request and response types, BooksClient, and FetchBooksClient
+└── runtime.ts    FetchClientOptions, UnexpectedResponseError, and request helpers</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Imports between the files end in <code>.js</code>, which TypeScript resolves to the <code>.ts</code> sources, as do Vite, webpack, and
+esbuild. The code uses only erasable syntax, so it compiles with <code>verbatimModuleSyntax</code>, <code>isolatedModules</code>, and
+<code>erasableSyntaxOnly</code>, and runs under Node.js type stripping. A frontend compiled with <code>NodeNext</code> module resolution must
+declare <code>"type": "module"</code> in its <code>package.json</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_configure_the_target"><a class="anchor" href="#_configure_the_target"></a>Configure the target</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The target needs only the API and a folder. It has no options and no runtime dependency on the JVM side. Because no
+Kotlin source refers to its output, it works in the module that declares the API as well as in a module that consumes
+a compiled API: in Maven, keep the default <code>process-classes</code> phase for the declaring module, or bind <code>generate-sources</code>
+in a consumer; in Gradle, use <code>Mode.SAME_PROJECT</code> or <code>Mode.COMPILED_API_DEPENDENCY</code> to match the module&#8217;s other
+executions. No separate module is needed only for TypeScript generation:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="paragraph">
+<p>Bind a <code>tapik-plugin-maven</code> execution to <code>generate-sources</code> and point its <code>outputDirectory</code> at the frontend folder. The
+example writes below <code>target</code> to stay self-contained:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-typescript-fetch&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;typescript-fetch&lt;/target&gt;
+        &lt;outputDirectory&gt;${project.build.directory}/typescript/api&lt;/outputDirectory&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="paragraph">
+<p>Declare a <code>typescriptFetch</code> execution. Its <code>outputDirectory</code> is required, must lie outside tapik&#8217;s <code>outputRoot</code>, and
+must be dedicated to generated code, because Gradle tracks it as a task output and restores it from the build cache as
+a whole:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    typescriptFetch("frontend") {
+        outputDirectory = layout.buildDirectory.dir("typescript/api")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>tapik replaces only files it generated and removes the ones it no longer generates. It refuses to overwrite a file it
+did not create, so a mistyped folder cannot silently replace frontend code. It keeps its bookkeeping in a
+<code>.tapik-ownership</code> file in the folder; commit or ignore the folder together with that file.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_call_the_api"><a class="anchor" href="#_call_the_api"></a>Call the API</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Create a client with the service&#8217;s base URL. Endpoint paths are appended below the base URL&#8217;s path, and its query
+comes before endpoint queries. <code>headers</code> are sent with every request and may be a function, so it can read a fresh
+token; <code>init</code> applies to every request; <code>fetch</code> replaces the global function, for example in tests:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-typescript hljs" data-lang="typescript">const books: BooksClient = new FetchBooksClient({
+  baseUrl: new URL("https://example.test/api/"),
+  fetch: (input, init) =&gt; fetch(input, init),
+  headers: async () =&gt; new Headers({ Authorization: "Bearer token" }),
+  init: { credentials: "include" },
+});</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Each method takes one object with the endpoint&#8217;s path, query, header, and body values, named as in the Kotlin clients.
+Optional and defaulted values may be omitted; defaults are filled in from the endpoint definition. A method without
+inputs takes no request object. Every method also accepts a <code>RequestInit</code> for an <code>AbortSignal</code>, credentials, or extra
+headers.</p>
+</div>
+<div class="paragraph">
+<p>The response is a discriminated union of the endpoint&#8217;s outputs. <code>kind</code> names the output and <code>status</code> holds its
+status, so a <code>switch</code> narrows <code>body</code> and <code>headers</code> to the right types:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-typescript hljs" data-lang="typescript">export async function title(bookId: string): Promise&lt;string | undefined&gt; {
+  const response: BooksGetResponse = await books.get({ bookId, xRequestId: crypto.randomUUID() });
+  switch (response.kind) {
+    case "Ok": {
+      const book: Book = response.body;
+      return book.title;
+    }
+    case "NotFound":
+      return undefined;
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>JSON bodies use <code>JSON.stringify</code> and <code>JSON.parse</code>; plain-text bodies with string, number, boolean, or enum schemas are
+read as text. The client does not validate decoded JSON against its schema: the types describe what a conforming
+server sends.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_handle_unexpected_responses"><a class="anchor" href="#_handle_unexpected_responses"></a>Handle unexpected responses</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The client selects the first output whose status matches, then checks fixed headers, chooses the body by
+<code>Content-Type</code>, and decodes declared headers. A status no output accepts, or a response that does not conform to the
+selected output, rejects the call with <code>UnexpectedResponseError</code>, which carries the endpoint ID, status, headers, and
+body text. Network failures and aborts propagate from <code>fetch</code> unchanged.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-typescript hljs" data-lang="typescript">export function serverFailure(error: unknown): boolean {
+  return error instanceof UnexpectedResponseError &amp;&amp; error.status &gt;= 500 &amp;&amp; error.endpointId.startsWith("Books.");
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_unsupported_endpoints"><a class="anchor" href="#_unsupported_endpoints"></a>Unsupported endpoints</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Generation fails, naming the endpoint, rather than producing a client that cannot work:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a <code>CONNECT</code> or <code>TRACE</code> endpoint, which <code>fetch</code> refuses to send;</p>
+</li>
+<li>
+<p>a <code>GET</code> or <code>HEAD</code> endpoint with a request body, which <code>fetch</code> also refuses to send;</p>
+</li>
+<li>
+<p>an output with a custom status matcher, whose Kotlin predicate cannot run in TypeScript;</p>
+</li>
+<li>
+<p>a <code>Content-Type</code> request header on an endpoint with a request body;</p>
+</li>
+<li>
+<p>a path, query, or header value whose schema is not a scalar or an enum, or a non-JSON body whose schema is not one;</p>
+</li>
+<li>
+<p>request body representations with different TypeScript types;</p>
+</li>
+<li>
+<p>two different schemas that would share a model name, two APIs with the same simple name, or a model named like a
+generated client.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../../_'</script>
+<script src="../../../_/js/site.js"></script>
+<script src="../../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../../_/js/theme.js"></script>
+<script src="../../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../../.." data-snippet-length="120" src="../../../_/js/search-ui.js"></script>
+<script src="../../../search-index.js"></script>
+  </body>
+</html>

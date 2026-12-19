@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.7.0">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -78,9 +78,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../getting-started.html">Quickstart</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
@@ -134,6 +131,9 @@
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -164,7 +164,16 @@
     <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/typescript-fetch.html">TypeScript fetch</a>
   </li>
 </ul>
   </li>
@@ -177,6 +186,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webflux.html">Spring WebFlux</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/ktor.html">Ktor</a>
@@ -242,14 +254,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.7.0</span>
+    <span class="version">v0.8.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.7.0</a>
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.7.0/index.html">v0.7.0</a>
         </li>
         <li class="version">
           <a href="../v0.6.1/index.html">v0.6.1</a>
@@ -308,9 +323,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="gradle.html">v0.7.0</a>
+    <a class="version is-current" href="gradle.html">v0.8.0</a>
+    <a class="version" href="../v0.7.0/reference/gradle.html">v0.7.0</a>
     <a class="version" href="../v0.6.1/reference/gradle.html">v0.6.1</a>
     <a class="version" href="../v0.6.0/reference/gradle.html">v0.6.0</a>
     <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
@@ -326,7 +342,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/reference/gradle.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/reference/gradle.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -355,20 +371,26 @@ declaration links point to the matching tapik release source on GitHub.</p>
 <h2 id="_apply_the_plugin"><a class="anchor" href="#_apply_the_plugin"></a>Apply the plugin</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Declare the Kotlin/JVM and tapik plugins with the same tapik version used by project dependencies:</p>
+<p>Declare the tapik version in <code>gradle.properties</code> so settings and project dependencies can share it:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">    plugins {
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">tapikVersion=0.8.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then declare the Kotlin/JVM and tapik plugin versions in the <code>pluginManagement</code> block of <code>settings.gradle.kts</code>, using the
+same tapik version as project dependencies:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">pluginManagement {
+    val tapikVersion = providers.gradleProperty("tapikVersion").get()
+    plugins {
         id("org.jetbrains.kotlin.jvm") version "2.5.0"
-        id("dev.akif.tapik.plugin.gradle") version
-            providers.gradleProperty("tapikVersion").orElse(providers.provider {
-                val rootPom = settingsDir.parentFile.resolve("pom.xml").readText()
-                Regex("&lt;artifactId&gt;tapik-parent&lt;/artifactId&gt;\\s*&lt;version&gt;([^&lt;]+)&lt;/version&gt;")
-                    .find(rootPom)?.groupValues?.get(1)
-                    ?: error("Could not read the tapik version from the root POM.")
-            }).get()
-    }</code></pre>
+        id("dev.akif.tapik.plugin.gradle") version tapikVersion
+    }
+}</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -393,9 +415,52 @@ no separate compiler block, package scan, or registry task. The Kotlin compiler 
 an <code>ApiRegistry</code> service provider.</p>
 </div>
 <div class="paragraph">
-<p>Import <code>dev.akif:tapik-bom:0.7.0</code> for ordinary tapik dependencies. The Gradle plugin version is still explicit
+<p>Import <code>dev.akif:tapik-bom:0.8.0</code> for ordinary tapik dependencies. The Gradle plugin version is still explicit
 in the plugins block. All resolved <code>dev.akif:tapik-*</code> modules used during generation must match that plugin version; tapik
 reports every mismatched coordinate before loading providers or changing output.</p>
+</div>
+<div class="sect2">
+<h3 id="version-catalog"><a class="anchor" href="#version-catalog"></a>Use a version catalog</h3>
+<div class="paragraph">
+<p>In a build with a version catalog, declare tapik&#8217;s version once in <code>gradle/libs.versions.toml</code> and refer to it from both
+the BOM and the plugin, so they cannot drift apart. Libraries managed by the BOM need no version of their own:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[versions]
+tapik = "0.8.0"
+
+[libraries]
+tapik-bom = { module = "dev.akif:tapik-bom", version.ref = "tapik" }
+tapik-core = { module = "dev.akif:tapik-core" }
+tapik-format-jackson = { module = "dev.akif:tapik-format-jackson" }
+
+[plugins]
+tapik = { id = "dev.akif.tapik.plugin.gradle", version.ref = "tapik" }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The catalog then replaces the version declarations shown elsewhere in this guide:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Apply the plugin with <code>alias(libs.plugins.tapik)</code> in the project&#8217;s <code>plugins</code> block instead of declaring its version in
+<code>settings.gradle.kts</code>. Gradle still resolves it from <code>pluginManagement.repositories</code>, so keep <code>mavenCentral()</code> there.</p>
+</li>
+<li>
+<p>Import the BOM with <code>implementation(platform(libs.tapik.bom))</code>.</p>
+</li>
+<li>
+<p>Add tapik libraries without versions, such as <code>implementation(libs.tapik.core)</code> and
+<code>implementation(libs.tapik.format.jackson)</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Everything else, including the <code>tapik { &#8230;&#8203; }</code> configuration and <code>tapikApiDependency</code>, is the same with or without a
+catalog.</p>
+</div>
 </div>
 </div>
 </div>
@@ -442,8 +507,8 @@ ordinary dependencies and <code>tapikApiDependency</code>; these configurations 
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">    implementation(project(":contract"))
-    tapikApiDependency(project(":contract"))</code></pre>
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">implementation(project(":contract"))
+tapikApiDependency(project(":contract"))</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -456,7 +521,7 @@ does this for OpenAPI:</p>
     mode(Mode.SAME_PROJECT)
 
     openApi {
-        version(tapikVersion)
+        version(project.version.toString())
         format(OpenApiFormat.YAML)
     }
 }</code></pre>
@@ -468,8 +533,8 @@ does this for OpenAPI:</p>
 <h2 id="_configure_named_executions"><a class="anchor" href="#_configure_named_executions"></a>Configure named executions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Each <code>openApi</code>, <code>springRestClient</code>, <code>springWebMvc</code>, <code>ktorServer</code>, <code>ktorClient</code>, or <code>target</code> block registers one execution. Its optional argument is
-the execution&#8217;s unique diagnostic name, not a target ID or output filename. Omitting the method means that target does
+<p>Each <code>openApi</code>, <code>springRestClient</code>, <code>springWebClient</code>, <code>springWebMvc</code>, <code>springWebFlux</code>, <code>ktorServer</code>, <code>ktorClient</code>, <code>javaHttpClient</code>,
+<code>typescriptFetch</code>, or <code>target</code> block registers one execution. Its optional argument is the execution&#8217;s unique diagnostic name, not a target ID or output filename. Omitting the method means that target does
 not run. Omitting the name uses the target ID, so additional executions of the same target need explicit names.
 Declarations run in source order.</p>
 </div>
@@ -479,12 +544,33 @@ Declarations run in source order.</p>
     mode(Mode.COMPILED_API_DEPENDENCY)
 
     openApi("public") {
-        version(tapikVersion)
+        version(project.version.toString())
         format(OpenApiFormat.YAML)
+    }
+
+    openApi("filtered") {
+        includeApis("Authors", "Catalog")
+        excludeApis("Authors")
+        version(project.version.toString())
+        output("filtered/{api}.yml")
     }
 
     springRestClient("client") {
         packageName("com.example.library.generated")
+    }
+
+    springWebClient("reactive-client") {
+        packageName("com.example.library.generated")
+        clientSuffix("ReactiveClient")
+    }
+
+    javaHttpClient("jdk-client") {
+        packageName("com.example.library.generated")
+        clientSuffix("JdkClient")
+    }
+
+    typescriptFetch("frontend") {
+        outputDirectory = layout.buildDirectory.dir("typescript/api")
     }
 
     springWebMvc("server") {
@@ -512,9 +598,18 @@ it is excluded. Unknown IDs and an empty final selection fail.</p>
 <dd>
 <p>Accepts <code>packageName(String)</code> and <code>clientSuffix(String)</code>.</p>
 </dd>
+<dt class="hdlist1"><code>springWebClient</code></dt>
+<dd>
+<p>Accepts <code>packageName(String)</code>, <code>clientSuffix(String)</code>, and <code>coroutines(Boolean)</code>.</p>
+</dd>
 <dt class="hdlist1"><code>springWebMvc</code></dt>
 <dd>
 <p>Accepts <code>packageName(String)</code>, <code>serverSuffix(String)</code>, and <code>controllerSuffix(String)</code>.</p>
+</dd>
+<dt class="hdlist1"><code>springWebFlux</code></dt>
+<dd>
+<p>Accepts <code>packageName(String)</code>, <code>serverSuffix(String)</code>, <code>controllerSuffix(String)</code>, and
+<code>coroutines(Boolean)</code>.</p>
 </dd>
 <dt class="hdlist1"><code>ktorServer</code></dt>
 <dd>
@@ -523,6 +618,15 @@ it is excluded. Unknown IDs and an empty final selection fail.</p>
 <dt class="hdlist1"><code>ktorClient</code></dt>
 <dd>
 <p>Accepts <code>packageName(String)</code> and <code>clientSuffix(String)</code>.</p>
+</dd>
+<dt class="hdlist1"><code>javaHttpClient</code></dt>
+<dd>
+<p>Accepts <code>packageName(String)</code> and <code>clientSuffix(String)</code>.</p>
+</dd>
+<dt class="hdlist1"><code>typescriptFetch</code></dt>
+<dd>
+<p>Requires <code>outputDirectory</code>, set with <code>outputDirectory(File)</code> or as a <code>DirectoryProperty</code>. It must
+lie outside the output root and other executions' directories and hold only generated code.</p>
 </dd>
 </dl>
 </div>
@@ -566,6 +670,19 @@ implementation maps:</p>
         clientSuffix("Client")
     }
 
+    springWebClient("catalogReactiveClient") {
+        packageName("com.example.generated.reactive")
+        clientSuffix("Client")
+        coroutines(true)
+    }
+
+    springWebFlux("catalogReactiveServer") {
+        packageName("com.example.generated.webflux")
+        serverSuffix("Server")
+        controllerSuffix("GeneratedController")
+        coroutines(false)
+    }
+
     ktorServer("catalogKtorServer") {
         includeApis("Catalog")
         packageName("com.example.generated")
@@ -577,6 +694,17 @@ implementation maps:</p>
         includeApis("Catalog")
         packageName("com.example.generated.ktor")
         clientSuffix("Client")
+    }
+
+    javaHttpClient("catalogJdkClient") {
+        includeApis("Catalog")
+        packageName("com.example.generated.jdk")
+        clientSuffix("Client")
+    }
+
+    typescriptFetch("catalogTypeScript") {
+        includeApis("Catalog")
+        outputDirectory(file("../frontend/src/api/generated"))
     }
 
     target("companyDocs", "company-docs") {
@@ -624,6 +752,11 @@ implementation maps:</p>
         serverSuffix('Server')
         controllerSuffix('GeneratedController')
     }
+
+    typescriptFetch('frontend') {
+        includeApis('Books')
+        outputDirectory(file('../frontend/src/api/generated'))
+    }
 }</code></pre>
 </div>
 </div>
@@ -661,6 +794,10 @@ implementation maps:</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Documentation</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>documentation/</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">External, such as TypeScript sources</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The execution&#8217;s own <code>outputDirectory</code>, not below the output root</p></td>
 </tr>
 </tbody>
 </table>
@@ -773,6 +910,24 @@ whether a conflicting component came from an external module, project dependency
 <script src="../../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../../_/js/theme.js"></script>
+<script src="../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
 <script src="../../search-index.js"></script>

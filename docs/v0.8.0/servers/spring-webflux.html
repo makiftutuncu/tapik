@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Generate a Spring WebFlux server :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/v0.8.0/servers/spring-webflux.html">
+    <meta name="description" content="Generate Kotlin server interfaces and non-blocking Spring WebFlux controllers from tapik endpoints.">
+    <meta name="generator" content="Antora 3.2.3">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../../_/css/site.css">
+<link rel="stylesheet" href="../../../_/css/search.css">
+<link rel="stylesheet" href="../../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../endpoints/formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../endpoints/documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/typescript-fetch.html">TypeScript fetch</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="spring-webflux.html">Spring WebFlux</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="ktor.html">Ktor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.8.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.7.0/index.html">v0.7.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.6.1/index.html">v0.6.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.6.0/index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Implement servers</li>
+    <li><a href="spring-webflux.html">Spring WebFlux</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="spring-webflux.html">v0.8.0</a>
+    <a class="version is-missing" href="../../v0.7.0/index.html">v0.7.0</a>
+    <a class="version is-missing" href="../../v0.6.1/index.html">v0.6.1</a>
+    <a class="version is-missing" href="../../v0.6.0/index.html">v0.6.0</a>
+    <a class="version is-missing" href="../../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/servers/spring-webflux.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Generate a Spring WebFlux server</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>For each selected API, the <code>spring-webflux</code> target generates:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a pure Kotlin <code>Server</code> interface implemented by application handlers;</p>
+</li>
+<li>
+<p>an internal generated Spring controller that owns mapping annotations, wire conversion, and delegation.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>It is the non-blocking counterpart of the <a href="spring-webmvc.html" class="xref page">Spring WebMVC target</a>. By default, handler
+methods are <code>suspend</code> functions. Set <code>coroutines</code> to <code>false</code> to generate ordinary methods that return <code>Mono</code> instead.</p>
+</div>
+<div class="paragraph">
+<p>Spring WebFlux cannot map the <code>CONNECT</code> and <code>QUERY</code> methods. An API that contains either method fails target
+generation; the other HTTP methods in the DSL are supported.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_generate_from_a_compiled_api_module"><a class="anchor" href="#_generate_from_a_compiled_api_module"></a>Generate from a compiled API module</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
+then generate from that module before the application compiles. Add the API dependency, WebFlux runtime, Spring Boot
+WebFlux starter, and <code>kotlinx-coroutines-reactor</code>. The coroutine bridge is optional in tapik&#8217;s runtime, so an
+application generated with <code>coroutines</code> set to <code>false</code> can leave it out:</p>
+</div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+        &lt;artifactId&gt;tapik-example-contract&lt;/artifactId&gt;
+        &lt;version&gt;${tapik.version}&lt;/version&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+        &lt;artifactId&gt;tapik-target-spring-webflux&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+        &lt;artifactId&gt;spring-boot-starter-webflux&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;org.jetbrains.kotlinx&lt;/groupId&gt;
+        &lt;artifactId&gt;kotlinx-coroutines-reactor&lt;/artifactId&gt;
+    &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="paragraph">
+<p>Declare the API on both <code>implementation</code> and <code>tapikApiDependency</code>, as for
+<a href="spring-webmvc.html#_generate_from_a_compiled_api_module" class="xref page">WebMVC</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">dependencies {
+    implementation("dev.akif:tapik-target-spring-webflux")
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Configure the target:</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="paragraph">
+<p>Bind a <code>tapik-plugin-maven</code> execution to <code>generate-sources</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-webflux&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;spring-webflux&lt;/target&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="paragraph">
+<p>Select compiled API dependency mode and declare a <code>springWebFlux</code> execution:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    springWebFlux {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Then compile the application:</p>
+</div>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./mvnw -pl example-webflux -am compile</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./plugin-gradle/gradlew -p example-gradle :webflux:compileKotlin</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>For <code>Authors</code>, generation writes <code>AuthorsEndpoints.kt</code> and <code>AuthorsServer.kt</code> below the configured package and a
+registration descriptor below <code>META-INF/tapik/spring/webflux/</code>. The first source owns the shared endpoint response
+types; the second contains the public <code>AuthorsServer</code> interface and internal <code>AuthorsGeneratedController</code> adapter.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_choose_suspending_or_reactive_handlers"><a class="anchor" href="#_choose_suspending_or_reactive_handlers"></a>Choose suspending or reactive handlers</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 14.2857%;">
+<col style="width: 42.8571%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><code>coroutines</code></th>
+<th class="tableblock halign-left valign-top">Generated handler method</th>
+<th class="tableblock halign-left valign-top">Runtime requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> (default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>public suspend fun list(&#8230;&#8203;): ListResponse</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kotlinx-coroutines-reactor</code>, which Spring uses to run suspending controller methods.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>public fun list(&#8230;&#8203;): Mono&lt;ListResponse&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Only Spring WebFlux.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Both variants decode requests and encode responses the same way. In the reactive variant, the controller maps the
+handler&#8217;s <code>Mono</code> to the HTTP response, and an error signal propagates through Spring&#8217;s error handling.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_implement_the_handler"><a class="anchor" href="#_implement_the_handler"></a>Implement the handler</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The generated interface exposes the API value and one abstract method per endpoint. <code>Authors</code> is created from a class,
+so the handler supplies its instance; for an API declared as a Kotlin <code>object</code>, the generated property already returns
+it. The user-owned handler deals only with decoded Kotlin inputs and typed outputs:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">/** Serves the authors API from an in-memory list. */
+@Component
+class AuthorsHandler : AuthorsServer {
+    override val authorsApi: Authors = Authors()
+
+    private val authors = listOf(Author(id = "author-1", name = "Ursula K. Le Guin"))
+
+    override suspend fun list(
+        xRequestId: String,
+        name: List&lt;String&gt;?,
+        page: Int
+    ): AuthorsListResponse {
+        val matching = authors.filter { author -&gt; name == null || author.name in name }
+        return if (matching.isEmpty()) {
+            AuthorsListResponse.NotFound(body = "&lt;error&gt;${"No authors match $name".escapeXml()}&lt;/error&gt;")
+        } else {
+            AuthorsListResponse.Ok(body = matching)
+        }
+    }
+
+    override suspend fun create(
+        xRequestId: String,
+        body: CreateAuthor
+    ): CreateResponse =
+        if (body.name.isBlank()) {
+            CreateResponse.BadRequest
+        } else {
+            CreateResponse.Created(
+                body = Author(id = "author-2", name = body.name),
+                location = "/authors/author-2"
+            )
+        }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_let_spring_boot_register_the_controller"><a class="anchor" href="#_let_spring_boot_register_the_controller"></a>Let Spring Boot register the controller</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>tapik-target-spring-webflux</code> publishes Spring Boot auto-configuration. On startup, it reads tapik&#8217;s generated adapter
+descriptors, finds a handler bean for each generated <code>Server</code> interface, and registers the matching internal
+controller bean, exactly as the WebMVC target does. The example only needs an ordinary Spring Boot application and the
+<code>@Component</code> handlers:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">package com.example.library.webflux
+
+import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.runApplication
+
+/** Spring Boot WebFlux application whose generated controllers tapik registers automatically. */
+@SpringBootApplication(proxyBeanMethods = false)
+class LibraryWebFluxApplication
+
+/** Starts the library example on Spring Boot's reactive web server. */
+fun main(args: Array&lt;String&gt;) {
+    runApplication&lt;LibraryWebFluxApplication&gt;(*args)
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Handler resolution, ambiguity diagnostics, and one handler implementing several interfaces follow the
+<a href="spring-webmvc.html#_let_spring_boot_register_the_controller" class="xref page">WebMVC rules</a>.</p>
+</div>
+<div class="paragraph">
+<p>In a non-Boot Spring application, annotate a configuration class with
+<code>@dev.akif.tapik.target.spring.webflux.EnableTapikWebFlux</code>. It registers generated adapters only; it does not enable or
+configure Spring WebFlux itself.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_request_and_response_boundary"><a class="anchor" href="#_request_and_response_boundary"></a>Request and response boundary</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The generated controller validates and decodes inputs, negotiates request and response media types, and encodes the
+selected response exactly like the
+<a href="spring-webmvc.html#_request_and_response_boundary" class="xref page">WebMVC controller</a>: invalid input returns
+<code>400 Bad Request</code>, an unsupported request <code>Content-Type</code> returns <code>415 Unsupported Media Type</code>, and an <code>Accept</code> header
+that no response representation satisfies returns <code>406 Not Acceptable</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ownership_and_naming"><a class="anchor" href="#_ownership_and_naming"></a>Ownership and naming</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>tapik owns the generated <code>Server</code> interface, internal controller, registration descriptor, and wire conversion. Your
+application owns handler behavior, Spring bean annotations, dependencies, and other application policy.</p>
+</div>
+<div class="paragraph">
+<p>By default, each API generates into its own package followed by its lowercased type name. Set <code>packageName</code> to choose
+a different base package. The suffixes default to <code>Server</code> and <code>GeneratedController</code>. See
+<a href="../reference/generation-options.html#_spring_webflux" class="xref page">Spring WebFlux target options</a>. A WebFlux and a WebMVC execution
+for the same API in the same package would both claim <code>AuthorsServer</code>; give one of them a different <code>serverSuffix</code> or
+<code>packageName</code>.</p>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../../_'</script>
+<script src="../../../_/js/site.js"></script>
+<script src="../../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../../_/js/theme.js"></script>
+<script src="../../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../../.." data-snippet-length="120" src="../../../_/js/search-ui.js"></script>
+<script src="../../../search-index.js"></script>
+  </body>
+</html>

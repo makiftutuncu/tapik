@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Create a generation target :: tapik</title>
-    <link rel="canonical" href="https://tapik.akif.dev/docs/v0.7.0/generation/custom-targets.html">
+    <link rel="canonical" href="https://tapik.akif.dev/docs/generation/custom-targets.html">
     <meta name="description" content="Implement and register a host-neutral tapik generation target for Maven or Gradle.">
     <meta name="generator" content="Antora 3.2.3">
 <script>
@@ -246,9 +246,12 @@
   </div>
   <ul class="components">
     <li class="component is-current">
-      <div class="title"><a href="../index.html">tapik</a></div>
+      <div class="title"><a href="../../index.html">tapik</a></div>
       <ul class="versions">
-        <li class="version is-current is-latest">
+        <li class="version is-latest">
+          <a href="../../index.html">v0.8.0</a>
+        </li>
+        <li class="version is-current">
           <a href="../index.html">v0.7.0</a>
         </li>
         <li class="version">
@@ -310,6 +313,7 @@
 <div class="page-versions">
   <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
   <div class="version-menu">
+    <a class="version" href="../../generation/custom-targets.html">v0.8.0</a>
     <a class="version is-current" href="custom-targets.html">v0.7.0</a>
     <a class="version" href="../../v0.6.1/generation/custom-targets.html">v0.6.1</a>
     <a class="version" href="../../v0.6.0/generation/custom-targets.html">v0.6.0</a>
@@ -480,6 +484,24 @@ dependencies; align tapik dependencies added to the Maven plugin realm explicitl
 <script src="../../../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../../../_/js/theme.js"></script>
+<script src="../../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../../../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="../../.." data-snippet-length="120" src="../../../_/js/search-ui.js"></script>
 <script src="../../../search-index.js"></script>

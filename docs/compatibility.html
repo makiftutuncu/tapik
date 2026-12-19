@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.7.0">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -78,9 +78,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="getting-started.html">Quickstart</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="gradle-quickstart.html">Gradle quickstart</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="choose-a-goal.html">Choose a goal</a>
@@ -134,6 +131,9 @@
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="endpoints/formats/jackson.html">Jackson</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="endpoints/formats/gson.html">Gson</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -164,7 +164,16 @@
     <a class="nav-link" href="clients/spring-restclient.html">Spring RestClient</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="clients/typescript-fetch.html">TypeScript fetch</a>
   </li>
 </ul>
   </li>
@@ -177,6 +186,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="servers/spring-webflux.html">Spring WebFlux</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="servers/ktor.html">Ktor</a>
@@ -242,14 +254,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.7.0</span>
+    <span class="version">v0.8.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="index.html">v0.7.0</a>
+          <a href="index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="v0.7.0/index.html">v0.7.0</a>
         </li>
         <li class="version">
           <a href="v0.6.1/index.html">v0.6.1</a>
@@ -308,9 +323,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="compatibility.html">v0.7.0</a>
+    <a class="version is-current" href="compatibility.html">v0.8.0</a>
+    <a class="version" href="v0.7.0/compatibility.html">v0.7.0</a>
     <a class="version" href="v0.6.1/compatibility.html">v0.6.1</a>
     <a class="version" href="v0.6.0/compatibility.html">v0.6.0</a>
     <a class="version is-missing" href="v0.5.0/index.html">v0.5.0</a>
@@ -326,7 +342,7 @@
     <a class="version is-missing" href="v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/compatibility.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/compatibility.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -407,7 +423,7 @@ deployed version; API versioning and rollout remain application responsibilities
 <div class="paragraph">
 <p>Maven and Gradle Kotlin/JVM are supported build hosts. The supported toolchain uses Java 25 and Kotlin 2.5.0; Maven
 requires 3.9 or newer, and Gradle support covers 9.1 through 9.9. The built-in targets are OpenAPI 3.2.0, Spring
-RestClient, and Spring WebMVC. The generation design keeps
+RestClient, Spring WebClient, Spring WebMVC, Spring WebFlux, Ktor server, Ktor client, Java HttpClient, and TypeScript fetch. The generation design keeps
 build-tool details separate from endpoints, so other hosts and targets can be added without changing endpoint
 definitions.</p>
 </div>
@@ -416,7 +432,7 @@ definitions.</p>
 Kotlin, generate during <code>generate-sources</code> from a separately compiled API module.</p>
 </div>
 <div class="paragraph">
-<p>Kotlin serialization and Jackson formats derive schemas for their documented supported shapes. When a serializer
+<p>Kotlin serialization, Jackson, and Gson formats derive schemas for their documented supported shapes. When a serializer
 changes the wire shape in a way tapik cannot derive, supply an explicit schema or schema-registry entry; the caller
 then owns agreement between that schema and the codec.</p>
 </div>
@@ -441,6 +457,24 @@ then owns agreement between that schema and the codec.</p>
 <script src="../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../_/js/theme.js"></script>
+<script src="../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path=".." data-snippet-length="120" src="../_/js/search-ui.js"></script>
 <script src="../search-index.js"></script>

@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.7.0">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -78,9 +78,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../getting-started.html">Quickstart</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
@@ -134,6 +131,9 @@
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -164,7 +164,16 @@
     <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/typescript-fetch.html">TypeScript fetch</a>
   </li>
 </ul>
   </li>
@@ -177,6 +186,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webflux.html">Spring WebFlux</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/ktor.html">Ktor</a>
@@ -242,14 +254,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.7.0</span>
+    <span class="version">v0.8.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.7.0</a>
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.7.0/index.html">v0.7.0</a>
         </li>
         <li class="version">
           <a href="../v0.6.1/index.html">v0.6.1</a>
@@ -308,9 +323,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="generation-options.html">v0.7.0</a>
+    <a class="version is-current" href="generation-options.html">v0.8.0</a>
+    <a class="version" href="../v0.7.0/reference/generation-options.html">v0.7.0</a>
     <a class="version" href="../v0.6.1/reference/generation-options.html">v0.6.1</a>
     <a class="version" href="../v0.6.0/reference/generation-options.html">v0.6.0</a>
     <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
@@ -326,7 +342,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/reference/generation-options.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/reference/generation-options.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -409,24 +425,54 @@ produce unique paths or generation fails.</p>
 </div>
 <div class="paragraph">
 <p>The target produces a client source and a shared endpoint-types <code>SOURCE</code> artifact per selected API. The tested
-application binds it to <code>generate-sources</code> and chooses the same Spring output directory used by WebMVC:</p>
+application generates it from a compiled API dependency. With Maven, it also chooses the same Spring output directory
+used by WebMVC:</p>
 </div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
-                        &lt;id&gt;generate-restclient&lt;/id&gt;
-                        &lt;phase&gt;generate-sources&lt;/phase&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;spring-restclient&lt;/target&gt;
-                            &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-restclient&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;spring-restclient&lt;/target&gt;
+        &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    springRestClient("client") {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -445,8 +491,9 @@ application binds it to <code>generate-sources</code> and chooses the same Sprin
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>packageName</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif.tapik.generated</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin package prefix for per-API client namespaces.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API&#8217;s own package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  <code>com.example.generated.books</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>clientSuffix</code></p></td>
@@ -457,8 +504,103 @@ application binds it to <code>generate-sources</code> and chooses the same Sprin
 </table>
 <div class="paragraph">
 <p>With the example configuration, generated sources begin below
-<code>target/generated-sources/tapik-spring/com/example/library/generated/</code>.</p>
+<code>target/generated-sources/tapik-spring/com/example/library/generated/</code> with Maven and below
+<code>build/generated/tapik/sources/com/example/library/generated/</code> with Gradle.</p>
 </div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_spring_webclient"><a class="anchor" href="#_spring_webclient"></a>Spring WebClient</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Target ID: <code>spring-webclient</code></p>
+</div>
+<div class="paragraph">
+<p>The target produces a client source and a shared endpoint-types <code>SOURCE</code> artifact per selected API. The tested
+application generates it next to the RestClient client, so it sets a distinct <code>clientSuffix</code>:</p>
+</div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-webclient&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;spring-webclient&lt;/target&gt;
+        &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+            &lt;clientSuffix&gt;ReactiveClient&lt;/clientSuffix&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    springWebClient("reactive-client") {
+        packageName("com.example.library.generated")
+        clientSuffix("ReactiveClient")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>packageName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API&#8217;s own package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  <code>com.example.generated.books</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>clientSuffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Client</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin identifier appended to the API type name, such as <code>BooksClient</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>coroutines</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> generates <code>suspend</code> methods that await the exchange and requires <code>kotlinx-coroutines-reactor</code> at runtime.
+  <code>false</code> generates ordinary methods returning <code>Mono</code>. Any other value fails.</p></td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <div class="sect1">
@@ -471,22 +613,51 @@ application binds it to <code>generate-sources</code> and chooses the same Sprin
 <p>The target produces Kotlin <code>SOURCE</code> artifacts plus runtime <code>RESOURCE</code> descriptors used to register generated
 controllers. The tested application uses:</p>
 </div>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
-                        &lt;id&gt;generate-webmvc&lt;/id&gt;
-                        &lt;phase&gt;generate-sources&lt;/phase&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;spring-webmvc&lt;/target&gt;
-                            &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-webmvc&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;spring-webmvc&lt;/target&gt;
+        &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    springWebMvc("server") {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -505,8 +676,9 @@ controllers. The tested application uses:</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>packageName</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif.tapik.generated</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin package prefix for per-API type namespaces.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API&#8217;s own package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  <code>com.example.generated.books</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>serverSuffix</code></p></td>
@@ -522,40 +694,70 @@ controllers. The tested application uses:</p>
 </table>
 <div class="paragraph">
 <p>With the example configuration, Kotlin sources begin below
-<code>target/generated-sources/tapik-spring/com/example/library/generated/</code>. Registration descriptors use
+<code>target/generated-sources/tapik-spring/com/example/library/generated/</code> with Maven and below
+<code>build/generated/tapik/sources/com/example/library/generated/</code> with Gradle. Registration descriptors use
 <code>META-INF/tapik/spring/webmvc/</code> beneath the execution output. Maven registers them as project resources. Gradle writes
 them under <code>resources/</code> below <code>outputRoot</code> and adds that directory to the main output.</p>
 </div>
 <div class="paragraph">
-<p>When both Spring targets use the same <code>packageName</code>, they must also use the same output directory. Both executions then
-claim one shareable <code>BooksEndpoints.kt</code> path instead of placing duplicate declarations on separate compile roots.</p>
+<p>When both Spring targets use the same <code>packageName</code> with Maven, they must also use the same <code>outputDirectory</code>; Gradle
+always writes every execution below one root. Both executions then claim one shareable <code>BooksEndpoints.kt</code> path instead
+of placing duplicate declarations on separate compile roots.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_ktor_server"><a class="anchor" href="#_ktor_server"></a>Ktor server</h2>
+<h2 id="_spring_webflux"><a class="anchor" href="#_spring_webflux"></a>Spring WebFlux</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Target ID: <code>ktor-server</code></p>
+<p>Target ID: <code>spring-webflux</code></p>
 </div>
 <div class="paragraph">
-<p>The target produces Kotlin <code>SOURCE</code> artifacts only. The runnable Ktor example uses:</p>
+<p>The target produces Kotlin <code>SOURCE</code> artifacts plus runtime <code>RESOURCE</code> descriptors below
+<code>META-INF/tapik/spring/webflux/</code>, used to register generated controllers. The runnable WebFlux example uses:</p>
 </div>
+<div id="_tabs_4" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_4_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_4_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_4_maven--panel" class="tabpanel" aria-labelledby="_tabs_4_maven">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
-                        &lt;id&gt;generate-ktor-server&lt;/id&gt;
-                        &lt;phase&gt;generate-sources&lt;/phase&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;ktor-server&lt;/target&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-webflux&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;spring-webflux&lt;/target&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_4_gradle--panel" class="tabpanel" aria-labelledby="_tabs_4_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    springWebFlux {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -574,8 +776,107 @@ claim one shareable <code>BooksEndpoints.kt</code> path instead of placing dupli
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>packageName</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif.tapik.generated</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin package prefix for per-API type namespaces.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API&#8217;s own package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  <code>com.example.generated.books</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>serverSuffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Server</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin identifier appended to the API type name for the pure handler interface, such as <code>BooksServer</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>controllerSuffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GeneratedController</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin identifier appended to the API type name for the Spring adapter, such as <code>BooksGeneratedController</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>coroutines</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code> generates <code>suspend</code> handler and controller methods and requires <code>kotlinx-coroutines-reactor</code> at runtime.
+  <code>false</code> generates handler methods returning <code>Mono</code>. Any other value fails.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Use a different <code>serverSuffix</code> or <code>packageName</code> when it generates next to Spring WebMVC or Ktor server for the same API.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_ktor_server"><a class="anchor" href="#_ktor_server"></a>Ktor server</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Target ID: <code>ktor-server</code></p>
+</div>
+<div class="paragraph">
+<p>The target produces Kotlin <code>SOURCE</code> artifacts only. The runnable Ktor example uses:</p>
+</div>
+<div id="_tabs_5" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_5_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_5_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_5_maven--panel" class="tabpanel" aria-labelledby="_tabs_5_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-ktor-server&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;ktor-server&lt;/target&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_5_gradle--panel" class="tabpanel" aria-labelledby="_tabs_5_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    ktorServer {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>packageName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API&#8217;s own package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  <code>com.example.generated.books</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>serverSuffix</code></p></td>
@@ -591,7 +892,7 @@ claim one shareable <code>BooksEndpoints.kt</code> path instead of placing dupli
 </tbody>
 </table>
 <div class="paragraph">
-<p>The Ktor target follows the same namespace rules as the Spring targets below and claims the same shareable
+<p>The Ktor target follows the same package rules as the Spring targets below and claims the same shareable
 <code>BooksEndpoints.kt</code> path, so it can share an output directory and <code>packageName</code> with Spring RestClient. Use a different
 <code>serverSuffix</code> or <code>packageName</code> when it generates next to Spring WebMVC for the same API.</p>
 </div>
@@ -606,21 +907,50 @@ claim one shareable <code>BooksEndpoints.kt</code> path instead of placing dupli
 <div class="paragraph">
 <p>The target produces Kotlin <code>SOURCE</code> artifacts only. The runnable Ktor example uses:</p>
 </div>
+<div id="_tabs_6" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_6_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_6_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_6_maven--panel" class="tabpanel" aria-labelledby="_tabs_6_maven">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
-                        &lt;id&gt;generate-ktor-client&lt;/id&gt;
-                        &lt;phase&gt;generate-sources&lt;/phase&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;ktor-client&lt;/target&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-ktor-client&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;ktor-client&lt;/target&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_6_gradle--panel" class="tabpanel" aria-labelledby="_tabs_6_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    ktorClient {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -639,8 +969,9 @@ claim one shareable <code>BooksEndpoints.kt</code> path instead of placing dupli
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>packageName</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif.tapik.generated</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin package prefix for per-API type namespaces.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API&#8217;s own package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  <code>com.example.generated.books</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>clientSuffix</code></p></td>
@@ -650,9 +981,163 @@ claim one shareable <code>BooksEndpoints.kt</code> path instead of placing dupli
 </tbody>
 </table>
 <div class="paragraph">
-<p>The Ktor client target follows the same namespace rules and claims the same shareable <code>BooksEndpoints.kt</code> path, so it
+<p>The Ktor client target follows the same package rules and claims the same shareable <code>BooksEndpoints.kt</code> path, so it
 can share an output directory and <code>packageName</code> with the Ktor server and Spring targets. Use a different
 <code>clientSuffix</code> or <code>packageName</code> when it generates next to Spring RestClient for the same API.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_java_httpclient"><a class="anchor" href="#_java_httpclient"></a>Java HttpClient</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Target ID: <code>java-httpclient</code></p>
+</div>
+<div class="paragraph">
+<p>The target produces a client source and a shared endpoint-types <code>SOURCE</code> artifact per selected API. The tested
+application generates it next to the Spring clients, so it sets a distinct <code>clientSuffix</code>:</p>
+</div>
+<div id="_tabs_7" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_7_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_7_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_7_maven--panel" class="tabpanel" aria-labelledby="_tabs_7_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-java-httpclient&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;java-httpclient&lt;/target&gt;
+        &lt;outputDirectory&gt;${project.build.directory}/generated-sources/tapik-spring&lt;/outputDirectory&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+            &lt;clientSuffix&gt;JdkClient&lt;/clientSuffix&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_7_gradle--panel" class="tabpanel" aria-labelledby="_tabs_7_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    javaHttpClient("jdk-client") {
+        packageName("com.example.library.generated")
+        clientSuffix("JdkClient")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Option</th>
+<th class="tableblock halign-left valign-top">Default</th>
+<th class="tableblock halign-left valign-top">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>packageName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The API&#8217;s own package</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin base package. Each API generates into this base followed by its lowercased type name, such as
+  <code>com.example.generated.books</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>clientSuffix</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Client</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Valid Kotlin identifier appended to the API type name, such as <code>BooksClient</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Generation fails for a <code>CONNECT</code> endpoint and for request headers that <code>HttpClient</code> manages; see
+<a href="../clients/java-httpclient.html#_unsupported_endpoints" class="xref page">unsupported endpoints</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_typescript_fetch"><a class="anchor" href="#_typescript_fetch"></a>TypeScript fetch</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Target ID: <code>typescript-fetch</code></p>
+</div>
+<div class="paragraph">
+<p>The target has no options. It produces <code>models.ts</code>, one file per selected API named after the API in lowercase,
+<code>runtime.ts</code>, and <code>index.ts</code>, all as <code>EXTERNAL</code> artifacts: Maven writes them to the execution&#8217;s <code>outputDirectory</code>
+without adding them to the build, and Gradle writes them to the execution&#8217;s required <code>outputDirectory</code>.</p>
+</div>
+<div id="_tabs_8" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_8_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_8_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_8_maven--panel" class="tabpanel" aria-labelledby="_tabs_8_maven">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-typescript-fetch&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;typescript-fetch&lt;/target&gt;
+        &lt;outputDirectory&gt;${project.build.directory}/typescript/api&lt;/outputDirectory&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_8_gradle--panel" class="tabpanel" aria-labelledby="_tabs_8_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    typescriptFetch("frontend") {
+        outputDirectory = layout.buildDirectory.dir("typescript/api")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="paragraph">
+<p>Generated names start with the API&#8217;s type name, such as <code>BooksListRequest</code>, <code>BooksGetResponse</code>, <code>BooksClient</code>, and
+<code>FetchBooksClient</code>. Models use the last segment of their schema name, such as <code>Book</code>. See
+<a href="../clients/typescript-fetch.html#_unsupported_endpoints" class="xref page">unsupported endpoints</a> for the shapes the target rejects.</p>
 </div>
 </div>
 </div>
@@ -660,35 +1145,111 @@ can share an output directory and <code>packageName</code> with the Ktor server 
 <h2 id="_naming_and_collisions"><a class="anchor" href="#_naming_and_collisions"></a>Naming and collisions</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Spring targets keep readable simple names such as <code>BooksClient</code> and <code>BooksServer</code>. Each API gets its own namespace
-under <code>packageName</code>, derived from its JVM class name relative to the configured package&#8217;s parent, not <code>Api.apiId</code>.
-For API <code>com.example.library.contract.Authors</code> and <code>packageName</code> set to <code>com.example.library.generated</code>, import
-<code>com.example.library.generated.contract.Authors.AuthorsServer</code>: the shared <code>com.example.library</code> root appears only once.
-Endpoint response types and multi-representation request-body types are top-level declarations in that namespace and
-have the same fully qualified names regardless of which Spring targets are selected.</p>
+<p>Generated types keep readable simple names such as <code>BooksClient</code> and <code>BooksServer</code>. Each API gets its own package:
+a base package followed by the API&#8217;s type name in lowercase. The type name, not <code>Api.apiId</code>, decides the package.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Without <code>packageName</code>, the base is the API&#8217;s own package.</p>
+</li>
+<li>
+<p>With <code>packageName</code>, the base is exactly that value.</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
-<p>The source root is fixed by the configuration, never inferred from selected APIs. APIs outside that root retain their
-full class identity beneath a reserved <code>_external</code> namespace, so external <code>contract.Authors</code> cannot collide with local
-<code>com.example.library.contract.Authors</code>. A literal underscore in an API name is escaped, making that marker unambiguous.
-A one-segment <code>packageName</code> such as <code>generated</code> has no parent root and retains the full API identity below it.</p>
+<p>For API <code>com.example.api.Books</code>:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 40%;">
+<col style="width: 60%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><code>packageName</code></th>
+<th class="tableblock halign-left valign-top">Generated package</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><em>not set</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.example.api.books</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.anotherexample</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.anotherexample.books</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.example.generated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>com.example.generated.books</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Import <code>BooksClient</code>, <code>BooksServer</code>, response types such as <code>ListResponse</code>, and multi-representation request-body
+types from that package. They have the same fully qualified names regardless of which targets are selected.</p>
 </div>
 <div class="paragraph">
-<p>This policy is independent of API selection, declaration order, and whether generation runs in the API module or a
-consuming module. Two API artifacts with different qualified API classes cannot silently emit the same generated
-identity under the same prefix. Source paths, controller names, and WebMVC descriptor paths all use that namespace.</p>
+<p>The rule is the same whether generation reads APIs from a compiled dependency or from sources in the same module, and
+it doesn&#8217;t depend on API selection or declaration order. Source paths, controller names, and WebMVC descriptor paths
+all use the generated package.</p>
 </div>
 <div class="paragraph">
-<p>Dot-separated class-name segments retain ASCII letters and digits. Every other UTF-16 code unit becomes <code><em></code> followed
-by four lowercase hexadecimal digits; an invalid resulting Kotlin identifier gets prefix <code>_k</em></code>. Thus a nested
-<code>Outer$Books</code> uses <code>Outer_0024Books</code>, while an actual underscore is encoded as <code>_005f</code> so it cannot collide with an
-escape. API simple names and configured suffixes must remain valid Kotlin identifiers.</p>
+<p>A nested API such as <code>com.example.Outer.Books</code> maps each enclosing type to its own lowercase segment:
+<code>com.example.outer.books</code>. A segment that would be a Kotlin keyword, such as <code>object</code>, gets a leading underscore
+(<code>_object</code>). This also applies to the API&#8217;s own package when <code>packageName</code> isn&#8217;t set: <code>com.example.object.Books</code>
+generates into <code>com.example._object.books</code>. API simple names and configured suffixes must be valid Kotlin identifiers.</p>
+</div>
+<div class="paragraph">
+<p>Different APIs can map to the same package. For example, <code>com.a.Books</code> and <code>com.b.Books</code> with the same <code>packageName</code>
+both map to <code>&lt;packageName&gt;.books</code>, and their generated declarations would clash there:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>In one execution</strong>, both would generate <code>BooksEndpoints</code> and, for a client, <code>BooksClient</code>. Generation fails before
+writing anything and names both API classes and the clashing declarations.</p>
+</li>
+<li>
+<p><strong>In separate executions</strong>, the later execution keeps generating, but moves the clashing API into one extra package
+segment named after its target: <code>springrestclient</code>, <code>springwebclient</code>, <code>springwebmvc</code>, <code>springwebflux</code>,
+<code>ktorserver</code>, <code>ktorclient</code>, or <code>javahttpclient</code>. It logs a warning naming both APIs and both packages.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For example, with <code>packageName</code> set to <code>com.example.generated</code>, a client execution for <code>com.a.Books</code> followed by a
+server execution for <code>com.b.Books</code> generates:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>com.example.generated.books.BooksClient</code> and <code>com.example.generated.books.BooksEndpoints</code> for <code>com.a.Books</code></p>
+</li>
+<li>
+<p><code>com.example.generated.books.springwebmvc.BooksServer</code> and
+<code>com.example.generated.books.springwebmvc.BooksEndpoints</code> for <code>com.b.Books</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The extra segment only appears when there is a clash. Executions for the same API still share its package and
+<code>BooksEndpoints</code>. If the extra package is also taken by a different API, generation fails. Set a different
+<code>packageName</code> per execution to choose packages explicitly instead.</p>
+</div>
+<div class="paragraph">
+<p>Gradle and Maven both process executions in build order, so the earlier execution keeps the plain package. Gradle
+generates all executions together in declaration order. Maven compares against executions writing to the same output
+directory, using the ownership records in that directory, so a package assigned in an earlier build stays assigned
+until a clean build.</p>
 </div>
 <div class="paragraph">
 <p>Changing an API&#8217;s qualified class name, <code>packageName</code>, or a suffix changes its generated public identity. Treat such
 changes as compatibility changes. The naming policy itself is part of tapik&#8217;s compatibility policy. WebMVC server and
 controller suffixes must differ; different targets for the same API must also use distinct suffixes when sharing a
-prefix. Repeated API classes in one request are rejected. Local method and nested response-name collisions still use
+package. Repeated API classes in one request are rejected. Local method and nested response-name collisions still use
 deterministic numeric suffixes.</p>
 </div>
 <div class="paragraph">
@@ -731,6 +1292,24 @@ stages and diagnostics.</p>
 <script src="../../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../../_/js/theme.js"></script>
+<script src="../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
 <script src="../../search-index.js"></script>

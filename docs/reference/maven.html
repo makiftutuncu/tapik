@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.7.0">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -78,9 +78,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../getting-started.html">Quickstart</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
@@ -134,6 +131,9 @@
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -164,7 +164,16 @@
     <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/typescript-fetch.html">TypeScript fetch</a>
   </li>
 </ul>
   </li>
@@ -177,6 +186,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webflux.html">Spring WebFlux</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/ktor.html">Ktor</a>
@@ -242,14 +254,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.7.0</span>
+    <span class="version">v0.8.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.7.0</a>
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.7.0/index.html">v0.7.0</a>
         </li>
         <li class="version">
           <a href="../v0.6.1/index.html">v0.6.1</a>
@@ -308,9 +323,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="maven.html">v0.7.0</a>
+    <a class="version is-current" href="maven.html">v0.8.0</a>
+    <a class="version" href="../v0.7.0/reference/maven.html">v0.7.0</a>
     <a class="version" href="../v0.6.1/reference/maven.html">v0.6.1</a>
     <a class="version" href="../v0.6.0/reference/maven.html">v0.6.0</a>
     <a class="version" href="../v0.5.0/reference/configuration.html">v0.5.0</a>
@@ -326,7 +342,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/reference/maven.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/reference/maven.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -337,14 +353,14 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><code>dev.akif:tapik-plugin-maven:0.7.0</code> is tapik&#8217;s Maven plugin. It activates the Kotlin compiler plugin and runs
+<p><code>dev.akif:tapik-plugin-maven:0.8.0</code> is tapik&#8217;s Maven plugin. It activates the Kotlin compiler plugin and runs
 targets through its <code>generate</code> goal. Add one Maven execution for each target or configuration.</p>
 </div>
 <div class="paragraph">
 <p>See <a href="artifacts.html" class="xref page">Artifacts and the BOM</a> for the roles of API, target, runtime, and plugin dependencies.</p>
 </div>
 <div class="paragraph">
-<p>Import <code>dev.akif:tapik-bom:0.7.0</code> to align ordinary tapik dependencies. Maven build plugins and dependencies nested
+<p>Import <code>dev.akif:tapik-bom:0.8.0</code> to align ordinary tapik dependencies. Maven build plugins and dependencies nested
 inside a build plugin still require explicit versions.</p>
 </div>
 </div>
@@ -357,23 +373,23 @@ inside a build plugin still require explicit versions.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">            &lt;plugin&gt;
-                &lt;groupId&gt;org.jetbrains.kotlin&lt;/groupId&gt;
-                &lt;artifactId&gt;kotlin-maven-plugin&lt;/artifactId&gt;
-                &lt;version&gt;${kotlin.version}&lt;/version&gt;
-                &lt;configuration&gt;
-                    &lt;compilerPlugins&gt;
-                        &lt;plugin&gt;tapik&lt;/plugin&gt;
-                    &lt;/compilerPlugins&gt;
-                &lt;/configuration&gt;
-                &lt;dependencies&gt;
-                    &lt;dependency&gt;
-                        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
-                        &lt;artifactId&gt;tapik-plugin-maven&lt;/artifactId&gt;
-                        &lt;version&gt;${project.version}&lt;/version&gt;
-                    &lt;/dependency&gt;
-                &lt;/dependencies&gt;
-            &lt;/plugin&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+    &lt;groupId&gt;org.jetbrains.kotlin&lt;/groupId&gt;
+    &lt;artifactId&gt;kotlin-maven-plugin&lt;/artifactId&gt;
+    &lt;version&gt;${kotlin.version}&lt;/version&gt;
+    &lt;configuration&gt;
+        &lt;compilerPlugins&gt;
+            &lt;plugin&gt;tapik&lt;/plugin&gt;
+        &lt;/compilerPlugins&gt;
+    &lt;/configuration&gt;
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+            &lt;artifactId&gt;tapik-plugin-maven&lt;/artifactId&gt;
+            &lt;version&gt;${tapik.version}&lt;/version&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+&lt;/plugin&gt;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -391,25 +407,25 @@ phase:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">            &lt;plugin&gt;
-                &lt;groupId&gt;dev.akif&lt;/groupId&gt;
-                &lt;artifactId&gt;tapik-plugin-maven&lt;/artifactId&gt;
-                &lt;version&gt;${project.version}&lt;/version&gt;
-                &lt;executions&gt;
-                    &lt;execution&gt;
-                        &lt;id&gt;generate-openapi&lt;/id&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;openapi&lt;/target&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;version&gt;${project.version}&lt;/version&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;
-                &lt;/executions&gt;
-            &lt;/plugin&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;plugin&gt;
+    &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+    &lt;artifactId&gt;tapik-plugin-maven&lt;/artifactId&gt;
+    &lt;version&gt;${tapik.version}&lt;/version&gt;
+    &lt;executions&gt;
+        &lt;execution&gt;
+            &lt;id&gt;generate-openapi&lt;/id&gt;
+            &lt;goals&gt;
+                &lt;goal&gt;generate&lt;/goal&gt;
+            &lt;/goals&gt;
+            &lt;configuration&gt;
+                &lt;target&gt;openapi&lt;/target&gt;
+                &lt;targetConfiguration&gt;
+                    &lt;version&gt;${project.version}&lt;/version&gt;
+                &lt;/targetConfiguration&gt;
+            &lt;/configuration&gt;
+        &lt;/execution&gt;
+    &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -432,7 +448,8 @@ phase:</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>target</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Required</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Stable generation target ID. Built-ins are <code>openapi</code>, <code>spring-restclient</code>, and <code>spring-webmvc</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stable generation target ID. Built-ins are <code>openapi</code>, <code>spring-restclient</code>, <code>spring-webclient</code>,
+  <code>spring-webmvc</code>, <code>spring-webflux</code>, <code>ktor-server</code>, <code>ktor-client</code>, <code>java-httpclient</code>, and <code>typescript-fetch</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>outputDirectory</code></p></td>
@@ -472,27 +489,27 @@ matching. This tested execution includes <code>Authors</code> and <code>Catalog<
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
-                        &lt;id&gt;generate-filtered-openapi&lt;/id&gt;
-                        &lt;phase&gt;generate-sources&lt;/phase&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;openapi&lt;/target&gt;
-                            &lt;includeApis&gt;
-                                &lt;includeApi&gt;Authors&lt;/includeApi&gt;
-                                &lt;includeApi&gt;Catalog&lt;/includeApi&gt;
-                            &lt;/includeApis&gt;
-                            &lt;excludeApis&gt;
-                                &lt;excludeApi&gt;Authors&lt;/excludeApi&gt;
-                            &lt;/excludeApis&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;version&gt;${project.version}&lt;/version&gt;
-                                &lt;output&gt;filtered/{api}.yml&lt;/output&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-filtered-openapi&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;openapi&lt;/target&gt;
+        &lt;includeApis&gt;
+            &lt;includeApi&gt;Authors&lt;/includeApi&gt;
+            &lt;includeApi&gt;Catalog&lt;/includeApi&gt;
+        &lt;/includeApis&gt;
+        &lt;excludeApis&gt;
+            &lt;excludeApi&gt;Authors&lt;/excludeApi&gt;
+        &lt;/excludeApis&gt;
+        &lt;targetConfiguration&gt;
+            &lt;version&gt;${project.version}&lt;/version&gt;
+            &lt;output&gt;filtered/{api}.yml&lt;/output&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -638,6 +655,24 @@ or delete the last successful output.</p>
 <script src="../../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../../_/js/theme.js"></script>
+<script src="../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
 <script src="../../search-index.js"></script>

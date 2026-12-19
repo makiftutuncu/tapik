@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.7.0">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -78,9 +78,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../getting-started.html">Quickstart</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
@@ -134,6 +131,9 @@
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -164,7 +164,16 @@
     <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/typescript-fetch.html">TypeScript fetch</a>
   </li>
 </ul>
   </li>
@@ -177,6 +186,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spring-webflux.html">Spring WebFlux</a>
   </li>
   <li class="nav-item is-current-page" data-depth="2">
     <a class="nav-link" href="ktor.html">Ktor</a>
@@ -242,14 +254,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.7.0</span>
+    <span class="version">v0.8.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.7.0</a>
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.7.0/index.html">v0.7.0</a>
         </li>
         <li class="version">
           <a href="../v0.6.1/index.html">v0.6.1</a>
@@ -308,9 +323,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="ktor.html">v0.7.0</a>
+    <a class="version is-current" href="ktor.html">v0.8.0</a>
+    <a class="version" href="../v0.7.0/servers/ktor.html">v0.7.0</a>
     <a class="version is-missing" href="../v0.6.1/index.html">v0.6.1</a>
     <a class="version is-missing" href="../v0.6.0/index.html">v0.6.0</a>
     <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
@@ -326,7 +342,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/servers/ktor.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/servers/ktor.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -365,13 +381,31 @@ reaches the route depends on the Ktor engine.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Application source must be able to implement the generated interface before it compiles. Put endpoints in an API module,
-then generate from that module during <code>generate-sources</code>. Add the API dependency, the Ktor server target, and a Ktor
-engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated routes run
-against. The runnable example imports tapik versions through the tapik BOM and Ktor versions through the Ktor BOM:</p>
+then generate from that module before the application compiles. Add the API dependency, the Ktor server target, and a
+Ktor engine. The target does not bring Ktor with it: the engine you choose supplies the Ktor version generated routes
+run against. The runnable example imports tapik versions through the tapik BOM and Ktor versions through the Ktor BOM:</p>
 </div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencies&gt;
+    &lt;dependency&gt;
+        &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+        &lt;artifactId&gt;tapik-example-contract&lt;/artifactId&gt;
+        &lt;version&gt;${tapik.version}&lt;/version&gt;
+    &lt;/dependency&gt;
     &lt;dependency&gt;
         &lt;groupId&gt;dev.akif&lt;/groupId&gt;
         &lt;artifactId&gt;tapik-target-ktor-server&lt;/artifactId&gt;
@@ -383,32 +417,112 @@ against. The runnable example imports tapik versions through the tapik BOM and K
 &lt;/dependencies&gt;</code></pre>
 </div>
 </div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="paragraph">
+<p>Declare the API on both <code>implementation</code> and <code>tapikApiDependency</code>: the first lets application source import it, the
+second makes its registry available to generation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">dependencies {
+    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
+    implementation(platform("io.ktor:ktor-bom:3.6.2"))
+    implementation(project(":contract"))
+    tapikApiDependency(project(":contract"))
+
+    implementation("dev.akif:tapik-target-ktor-server")
+    implementation("io.ktor:ktor-server-netty-jvm")
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="paragraph">
 <p>Configure the target:</p>
 </div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
+<div class="paragraph">
+<p>Bind a <code>tapik-plugin-maven</code> execution to <code>generate-sources</code>:</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">                    &lt;execution&gt;
-                        &lt;id&gt;generate-ktor-server&lt;/id&gt;
-                        &lt;phase&gt;generate-sources&lt;/phase&gt;
-                        &lt;goals&gt;
-                            &lt;goal&gt;generate&lt;/goal&gt;
-                        &lt;/goals&gt;
-                        &lt;configuration&gt;
-                            &lt;target&gt;ktor-server&lt;/target&gt;
-                            &lt;targetConfiguration&gt;
-                                &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
-                            &lt;/targetConfiguration&gt;
-                        &lt;/configuration&gt;
-                    &lt;/execution&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;execution&gt;
+    &lt;id&gt;generate-ktor-server&lt;/id&gt;
+    &lt;phase&gt;generate-sources&lt;/phase&gt;
+    &lt;goals&gt;
+        &lt;goal&gt;generate&lt;/goal&gt;
+    &lt;/goals&gt;
+    &lt;configuration&gt;
+        &lt;target&gt;ktor-server&lt;/target&gt;
+        &lt;targetConfiguration&gt;
+            &lt;packageName&gt;com.example.library.generated&lt;/packageName&gt;
+        &lt;/targetConfiguration&gt;
+    &lt;/configuration&gt;
+&lt;/execution&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="paragraph">
+<p>Select compiled API dependency mode and declare a <code>ktorServer</code> execution:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">tapik {
+    mode(Mode.COMPILED_API_DEPENDENCY)
+
+    ktorServer {
+        packageName("com.example.library.generated")
+    }
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
-<p>Run at least <code>compile</code>:</p>
+<p>Then compile the application:</p>
 </div>
+<div id="_tabs_3" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_3_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_3_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_3_maven--panel" class="tabpanel" aria-labelledby="_tabs_3_maven">
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./mvnw -pl example-ktor -am compile</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_3_gradle--panel" class="tabpanel" aria-labelledby="_tabs_3_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./plugin-gradle/gradlew -p example-gradle :ktor:compileKotlin</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
@@ -416,39 +530,15 @@ against. The runnable example imports tapik versions through the tapik BOM and K
 source owns the shared endpoint response types; the second contains the public <code>AuthorsServer</code> interface, the public
 <code>Route.authorsRoutes</code> function, and private adapters.</p>
 </div>
-<div class="paragraph">
-<p>In Gradle, declare the API dependency on both <code>implementation</code> and <code>tapikApiDependency</code>, choose
-<code>Mode.COMPILED_API_DEPENDENCY</code>, and configure <code>ktorServer { &#8230;&#8203; }</code>:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">    implementation("dev.akif:tapik-target-ktor-server")
-    implementation("io.ktor:ktor-server-netty-jvm")
-
-tapik {
-    mode(Mode.COMPILED_API_DEPENDENCY)
-
-    ktorServer {
-        packageName("com.example.library.generated")
-    }
-
-    ktorClient {
-        packageName("com.example.library.generated")
-    }
-}</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The plugin adds generated source to the ordinary main lifecycle. See <a href="../reference/gradle.html" class="xref page">Gradle reference</a> for
-the tested build.</p>
-</div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="_implement_the_handler"><a class="anchor" href="#_implement_the_handler"></a>Implement the handler</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The generated interface exposes the original API value and one <code>suspend</code> method per endpoint. Each method receives the
+<p>The generated interface exposes the API value, which the handler supplies here because <code>Authors</code> is created from a
+class; for an API declared as a Kotlin <code>object</code>, the generated property already returns it. It also declares one
+<code>suspend</code> method per endpoint. Each method receives the
 decoded path, query, header, and body inputs and returns a top-level sealed response type from the shared endpoint-types
 source:</p>
 </div>
@@ -636,8 +726,9 @@ owns handler behavior, the Ktor application and its plugins, dependencies, persi
 application policy.</p>
 </div>
 <div class="paragraph">
-<p>The defaults are package prefix <code>dev.akif.tapik.generated</code>, interface suffix <code>Server</code>, and routes suffix <code>Routes</code>; all
-three are configurable. The routes function name is the API type name with a lowercase first letter followed by the
+<p>By default, each API generates into its own package followed by its lowercased type name, so
+<code>com.example.api.Books</code> produces <code>com.example.api.books.BooksServer</code>. Set <code>packageName</code> to choose a different base
+package. The interface suffix defaults to <code>Server</code> and the routes suffix to <code>Routes</code>; both are configurable. The routes function name is the API type name with a lowercase first letter followed by the
 routes suffix. See <a href="../reference/generation-options.html#_ktor_server" class="xref page">Ktor server target options</a>.</p>
 </div>
 </div>
@@ -654,6 +745,24 @@ routes suffix. See <a href="../reference/generation-options.html#_ktor_server" c
 <script src="../../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../../_/js/theme.js"></script>
+<script src="../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
 <script src="../../search-index.js"></script>

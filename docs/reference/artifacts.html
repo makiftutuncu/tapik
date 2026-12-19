@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.7.0">
+<div class="nav-container" data-component="docs" data-version="v0.8.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -78,9 +78,6 @@
 <ul class="nav-list">
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../getting-started.html">Quickstart</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../gradle-quickstart.html">Gradle quickstart</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
@@ -134,6 +131,9 @@
   <li class="nav-item" data-depth="3">
     <a class="nav-link" href="../endpoints/formats/jackson.html">Jackson</a>
   </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../endpoints/formats/gson.html">Gson</a>
+  </li>
 </ul>
   </li>
   <li class="nav-item" data-depth="2">
@@ -164,7 +164,16 @@
     <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/typescript-fetch.html">TypeScript fetch</a>
   </li>
 </ul>
   </li>
@@ -177,6 +186,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webflux.html">Spring WebFlux</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../servers/ktor.html">Ktor</a>
@@ -242,14 +254,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.7.0</span>
+    <span class="version">v0.8.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.7.0</a>
+          <a href="../index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.7.0/index.html">v0.7.0</a>
         </li>
         <li class="version">
           <a href="../v0.6.1/index.html">v0.6.1</a>
@@ -308,9 +323,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.7.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.8.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="artifacts.html">v0.7.0</a>
+    <a class="version is-current" href="artifacts.html">v0.8.0</a>
+    <a class="version" href="../v0.7.0/reference/artifacts.html">v0.7.0</a>
     <a class="version" href="../v0.6.1/reference/artifacts.html">v0.6.1</a>
     <a class="version" href="../v0.6.0/reference/artifacts.html">v0.6.0</a>
     <a class="version is-missing" href="../v0.5.0/index.html">v0.5.0</a>
@@ -326,7 +342,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.7.0/docs/modules/ROOT/pages/reference/artifacts.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.8.0/docs/modules/ROOT/pages/reference/artifacts.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -376,6 +392,11 @@ the application dependency supplies the runtime classes referenced by generated 
 <td class="tableblock halign-left valign-top"><p class="tableblock">An API module that uses Jackson.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-format-gson</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gson JSON formats, strict decoding, and schema derivation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An API module that uses Gson.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-openapi</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The OpenAPI generation target and programmatic document API.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies it for generation. Add it to application code only when calling the programmatic API; projects
@@ -387,9 +408,21 @@ the application dependency supplies the runtime classes referenced by generated 
 <td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies the target; the application also needs it on its compile and runtime classpaths.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-spring-webclient</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The WebClient generation target and runtime support used by generated clients.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies the target; the application also needs it on its compile and runtime classpaths, with
+  <code>kotlinx-coroutines-reactor</code> when generated methods suspend.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-spring-webmvc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The WebMVC generation target and runtime support used by generated servers.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies the target; the application also needs it on its compile and runtime classpaths.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-spring-webflux</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The WebFlux generation target and runtime support used by generated servers.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies the target; the application also needs it on its compile and runtime classpaths, with
+  <code>kotlinx-coroutines-reactor</code> when generated handlers suspend.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-ktor-server</code></p></td>
@@ -400,6 +433,16 @@ the application dependency supplies the runtime classes referenced by generated 
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-ktor-client</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The Ktor client generation target and runtime support used by generated clients.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies the target; the application also needs it on its compile and runtime classpaths.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-java-httpclient</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Java HttpClient generation target and runtime support used by generated clients. It needs no framework.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies the target; the application also needs it on its compile and runtime classpaths.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-target-typescript-fetch</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The TypeScript fetch generation target. Generated TypeScript carries its own runtime.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The build host supplies the target. The JVM application does not depend on it.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>dev.akif:tapik-plugin-maven</code></p></td>
@@ -426,21 +469,50 @@ dependency and on <code>tapikApiDependency</code>; see the <a href="gradle.html"
 <div class="paragraph">
 <p>The <code>dev.akif:tapik-bom</code> BOM manages versions for tapik&#8217;s published production artifacts. Import it in Maven&#8217;s
 <code>dependencyManagement</code> or as a Gradle platform, then omit versions from ordinary tapik dependencies. The runnable
-Maven API module uses:</p>
+API module uses:</p>
 </div>
+<div id="_tabs_1" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_1_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_1_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_1_maven--panel" class="tabpanel" aria-labelledby="_tabs_1_maven">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">    &lt;dependencyManagement&gt;
-        &lt;dependencies&gt;
-            &lt;dependency&gt;
-                &lt;groupId&gt;dev.akif&lt;/groupId&gt;
-                &lt;artifactId&gt;tapik-bom&lt;/artifactId&gt;
-                &lt;version&gt;${project.version}&lt;/version&gt;
-                &lt;type&gt;pom&lt;/type&gt;
-                &lt;scope&gt;import&lt;/scope&gt;
-            &lt;/dependency&gt;
-        &lt;/dependencies&gt;
-    &lt;/dependencyManagement&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependencyManagement&gt;
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+            &lt;artifactId&gt;tapik-bom&lt;/artifactId&gt;
+            &lt;version&gt;${tapik.version}&lt;/version&gt;
+            &lt;type&gt;pom&lt;/type&gt;
+            &lt;scope&gt;import&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_1_gradle--panel" class="tabpanel" aria-labelledby="_tabs_1_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">val tapikVersion = providers.gradleProperty("tapikVersion").get()
+
+dependencies {
+    implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
+    implementation("dev.akif:tapik-core")
+    implementation("dev.akif:tapik-format-jackson")
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class="paragraph">
@@ -460,20 +532,33 @@ generation fails on version skew.</p>
 </div>
 <div class="paragraph">
 <p>Spring and Ktor targets have two roles. The build host loads their generation provider, while the generated Kotlin
-code also uses runtime classes from the same target artifact. Add the RestClient, WebMVC, or Ktor server target
-artifact to the application dependencies when its generated source is compiled or its runtime support is used. The example application shows the
-Maven dependencies for both integrations:</p>
+code also uses runtime classes from the same target artifact. Add the RestClient, WebMVC, WebFlux, or Ktor server target
+artifact to the application dependencies when its generated source is compiled or its runtime support is used. The
+example application declares both Spring integrations:</p>
 </div>
+<div id="_tabs_2" class="openblock tabs is-sync is-loading">
+<div class="content">
+<div class="ulist tablist">
+<ul>
+<li id="_tabs_2_maven" class="tab">
+<p>Maven</p>
+</li>
+<li id="_tabs_2_gradle" class="tab">
+<p>Gradle</p>
+</li>
+</ul>
+</div>
+<div id="_tabs_2_maven--panel" class="tabpanel" aria-labelledby="_tabs_2_maven">
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">        &lt;dependency&gt;
-            &lt;groupId&gt;dev.akif&lt;/groupId&gt;
-            &lt;artifactId&gt;tapik-target-spring-restclient&lt;/artifactId&gt;
-        &lt;/dependency&gt;
-        &lt;dependency&gt;
-            &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-            &lt;artifactId&gt;spring-boot-starter-restclient&lt;/artifactId&gt;
-        &lt;/dependency&gt;
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;dependency&gt;
+    &lt;groupId&gt;dev.akif&lt;/groupId&gt;
+    &lt;artifactId&gt;tapik-target-spring-restclient&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-restclient&lt;/artifactId&gt;
+&lt;/dependency&gt;
         &lt;dependency&gt;
             &lt;groupId&gt;dev.akif&lt;/groupId&gt;
             &lt;artifactId&gt;tapik-target-spring-webmvc&lt;/artifactId&gt;
@@ -482,6 +567,22 @@ Maven dependencies for both integrations:</p>
             &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
             &lt;artifactId&gt;spring-boot-starter-webmvc&lt;/artifactId&gt;
         &lt;/dependency&gt;</code></pre>
+</div>
+</div>
+</div>
+<div id="_tabs_2_gradle--panel" class="tabpanel" aria-labelledby="_tabs_2_gradle">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">dependencies {
+    implementation("dev.akif:tapik-target-spring-restclient")
+    implementation("org.springframework.boot:spring-boot-starter-restclient")
+
+    implementation("dev.akif:tapik-target-spring-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+}</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -538,6 +639,24 @@ configuration.</p>
 <script src="../../_/js/vendor/highlight.js"></script>
 <script>if (window.hljs) window.hljs.highlightAll()</script>
 <script src="../../_/js/theme.js"></script>
+<script src="../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
 <script src="../../_/js/vendor/lunr.js"></script>
 <script id="search-ui-script" data-site-root-path="../.." data-snippet-length="120" src="../../_/js/search-ui.js"></script>
 <script src="../../search-index.js"></script>
