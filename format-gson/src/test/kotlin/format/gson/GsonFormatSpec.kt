@@ -75,7 +75,7 @@ class GsonFormatSpec :
                     name = Shelf::class.qualifiedName
                 )
             val snakeCase = GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-            jsonFormat<Renamed>(format = snakeCase.withTapikValueClasses().create()).schema shouldBe
+            jsonFormat<Renamed>(format = snakeCase.withTapikTypes().create()).schema shouldBe
                 ObjectSchema(
                     linkedMapOf(
                         "page_count" to SchemaProperty(ScalarSchema(SchemaType.INTEGER, "int32"), true),
@@ -170,7 +170,7 @@ class GsonFormatSpec :
             val gson =
                 GsonBuilder()
                     .registerTypeAdapter(LocalDate::class.java, LocalDateAdapter)
-                    .withTapikValueClasses()
+                    .withTapikTypes()
                     .create()
             val registry = GsonSchemaRegistry().withSchema<LocalDate>(ScalarSchema(SchemaType.STRING, "date"))
             val format = jsonFormat<Dated>(format = gson, registry = registry)
@@ -202,7 +202,7 @@ class GsonFormatSpec :
 
         test("cache derived formats by Gson, registry, and type") {
             jsonFormat<GsonBook>() shouldBeSameInstanceAs jsonFormat<GsonBook>()
-            val other = GsonBuilder().withTapikValueClasses().create()
+            val other = GsonBuilder().withTapikTypes().create()
             jsonFormat<GsonBook>(format = other) shouldNotBeSameInstanceAs jsonFormat<GsonBook>()
             jsonFormat<GsonBook>(registry = GsonSchemaRegistry()) shouldNotBeSameInstanceAs jsonFormat<GsonBook>()
         }
@@ -226,7 +226,7 @@ class GsonFormatSpec :
         }
 
         test("encode boxed value classes as their underlying value") {
-            val gson = GsonBuilder().withTapikValueClasses().create()
+            val gson = GsonBuilder().withTapikTypes().create()
             gson.toJson(ShelfId("s1")) shouldBe "\"s1\""
             gson.fromJson("\"s1\"", ShelfId::class.java) shouldBe ShelfId("s1")
             gson.toJson(listOf(Tag("a"))) shouldBe "[\"a\"]"

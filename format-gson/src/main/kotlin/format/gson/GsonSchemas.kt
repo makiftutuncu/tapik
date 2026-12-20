@@ -8,8 +8,10 @@ import com.google.gson.annotations.JsonAdapter
 import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
 import dev.akif.tapik.*
+import dev.akif.tapik.common.format.RefinedValueType
 import dev.akif.tapik.common.format.SchemaDerivationException
 import dev.akif.tapik.common.format.builtInSchema
+import dev.akif.tapik.common.format.refinedValueTypeOf
 import kotlin.reflect.KClass
 import kotlin.reflect.KType
 import kotlin.reflect.full.createType
@@ -67,6 +69,7 @@ internal class GsonDerivation(
         val name = classifier.qualifiedName ?: classifier.java.name
         val token = TypeToken.get(type.javaType)
         registry.schema(classifier.java, token)?.let { schema -> return schema to GsonShape.Any }
+        refinedValueTypeOf(classifier)?.let { refined -> return deriveRefined(refined, name, activeObjects) }
         if (classifier.java.isAnnotationPresent(JsonAdapter::class.java)) unsupported(name, "@JsonAdapter")
         if (classifier.java.name.startsWith("java.time.")) {
             unsupported(name, "type ${classifier.java.name} without a built-in Gson adapter")
@@ -87,6 +90,19 @@ internal class GsonDerivation(
             name in activeObjects -> ReferenceSchema(name) to GsonShape.Reference(name)
             else -> deriveObject(classifier, token, name, activeObjects)
         }
+    }
+
+    private fun deriveRefined(
+        refined: RefinedValueType,
+        name: String,
+        activeObjects: Set<String>
+    ): Pair<Schema, GsonShape> {
+        // A value-class KType resolves to its inlined JVM type, so look up the refined class itself.
+        val adapter =
+            adapter(TypeToken.get(refined.type.java), name) as? ValueTypeAdapter
+                ?: unsupported(name, "refined value type without withTapikTypes() registered")
+        val (schema, shape) = derive(refined.rawType, activeObjects, includeNullability = true)
+        return schema to GsonShape.Refined(shape, adapter)
     }
 
     private fun deriveValueClass(
@@ -289,6 +305,12 @@ internal sealed interface GsonShape {
         val name: String
     ) : GsonShape
 
+    /** A refined value type's raw [shape], refined by [adapter] after the raw shape is valid. */
+    class Refined(
+        val shape: GsonShape,
+        val adapter: ValueTypeAdapter
+    ) : GsonShape
+
     data class Property(
         val name: String,
         val required: Boolean,
@@ -307,6 +329,6 @@ private fun unsupported(
 
 private val STANDARD_GSON: List<Gson> =
     listOf(
-        GsonBuilder().withTapikValueClasses().create(),
-        GsonBuilder().withTapikValueClasses().serializeSpecialFloatingPointValues().create()
+        GsonBuilder().withTapikTypes().create(),
+        GsonBuilder().withTapikTypes().serializeSpecialFloatingPointValues().create()
     )

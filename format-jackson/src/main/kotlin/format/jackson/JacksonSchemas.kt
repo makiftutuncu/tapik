@@ -3,6 +3,7 @@ package dev.akif.tapik.format.jackson
 import dev.akif.tapik.*
 import dev.akif.tapik.common.format.SchemaDerivationException
 import dev.akif.tapik.common.format.builtInSchema
+import dev.akif.tapik.common.format.refinedValueTypeOf
 import tools.jackson.databind.JavaType
 import tools.jackson.databind.ObjectMapper
 import kotlin.reflect.KClass
@@ -50,6 +51,11 @@ private fun deriveSchema(
     val name = classifier.qualifiedName ?: classifier.java.name
     val jacksonType = format.typeFactory.constructType(type.javaType)
     registry.schema(classifier.java, jacksonType)?.let { return it }
+    refinedValueTypeOf(classifier)?.let { refined ->
+        // A value-class KType resolves to its inlined JVM type, so check the refined class itself.
+        requireTapikValueTypeSerialization(format, format.typeFactory.constructType(classifier.java), name)
+        return deriveSchema(format, refined.rawType, registry, activeObjects, includeNullability = true)
+    }
     requireSupportedJacksonSerialization(format, jacksonType, registry)
     builtInSchema(classifier.java)?.let { return it }
 
@@ -83,11 +89,23 @@ private fun deriveStructuredSchema(
                 values = deriveEnumValues(format, classifier.java, name),
                 name = name
             )
-        classifier.isSubclassOf(Map::class) ->
+        classifier.isSubclassOf(Map::class) -> {
+            val keyClass =
+                type.arguments
+                    .firstOrNull()
+                    ?.type
+                    ?.classifier as? KClass<*>
+            if (keyClass != null && refinedValueTypeOf(keyClass) != null) {
+                throw SchemaDerivationException(
+                    "Unsupported Jackson map key type '${keyClass.qualifiedName}' on '$name'; refined value types " +
+                        "cannot be map keys"
+                )
+            }
             MapSchema(
                 keys = deriveTypeArgument(format, type, 0, registry, activeObjects),
                 values = deriveTypeArgument(format, type, 1, registry, activeObjects)
             )
+        }
         classifier.isSubclassOf(Collection::class) || classifier.java.isArray ->
             ArraySchema(items = deriveTypeArgument(format, type, 0, registry, activeObjects))
         else -> deriveObjectSchema(format, type, classifier, name, registry, activeObjects)

@@ -402,6 +402,64 @@ caller's root schema without attempting derivation, consulting the registry, or 
 owns its accuracy and Gson's leniency for that value. Explicit-schema formats do not enter the inferred-format cache.
 Decoding still parses strict JSON and rejects a decoded `null` root value.
 
+### Refined value types
+
+A refined value type is a Kotlin type that wraps exactly one raw value and only admits raw values satisfying a
+predicate. `dev.akif:tapik-common-format` provides the building blocks, and every format integration depends on it.
+tapik ships no concrete refined types; users define them for their own domains:
+
+```kotlin
+@JvmInline
+value class PositiveInteger private constructor(override val get: Int) : ValueType<Int, PositiveInteger> {
+    companion object : SmartConstructor<Int, PositiveInteger>(
+        constructor = ::PositiveInteger,
+        validation = { raw -> if (raw > 0) null else DecodeError("Expected a positive integer, got $raw") }
+    )
+}
+```
+
+- `ValueType<Raw, Self>` exposes the raw value through `get`. `Self` is the implementing type itself.
+- `SmartConstructor<Raw, Self>` is the refined type's companion object. Its `validation` function returns `null` for a
+  valid raw value or the `DecodeError` describing why it is invalid. The refined type owns that error entirely: its
+  message, location, and cause. `of` returns a `DecodeResult<Self>` carrying that error unchanged, `orNull` returns a
+  nullable value, and `orThrow` throws `RefinementException`, an `IllegalArgumentException` carrying the errors.
+- `ValueType` and `SmartConstructor` use no reflection or JVM-only API, so refined types can be shared with Kotlin
+  Multiplatform code. Only the JVM format integrations inspect refined types reflectively.
+- A refined type may be a value class or an ordinary class. Its raw type is read from its `ValueType` supertype and must
+  be a concrete type. Its smart constructor is its companion object.
+- Every constructor of a refined type is private, so the smart constructor's `of`, `orNull`, and `orThrow` are the only
+  ways to create a value and validation cannot be bypassed. Format integrations reject, at format creation, a refined
+  type without a `SmartConstructor` companion or with a non-private constructor.
+
+Refined types are transparent on the wire and in schemas: every format encodes the raw value exactly as it would encode
+`Raw`, and derives exactly the raw type's schema, without naming it after the refined type. Decoding always reads a
+`Raw` value and passes it to `SmartConstructor.of`; a refinement failure is a `DecodeResult.Failure` carrying the smart
+constructor's `DecodeError` values unchanged, at every position: root values, object properties, nullable values,
+collection elements, and map values. Integrations throw `RefinementException` from inside their serialization
+libraries, and derived formats return its errors even when the library wraps it in another exception. A schema registry registration for the refined type still takes precedence over transparent derivation.
+
+`Format<Raw, Representation>.refined(constructor)` turns any format into one for the refined type with the same
+representation and schema. It lets string formats carry refined path variables, query parameters, and headers.
+
+Per-integration behavior:
+
+- Kotlin serialization: a refined type declares `@Serializable(with = ...)` using a serializer object extending
+  `ValueTypeSerializer(serialName, rawSerializer, constructor)`. On the JVM, `ValueTypeSerializer(rawSerializer,
+  constructor)` derives the serial name reflectively from the refined type's qualified name; the explicit form uses no
+  reflection, for code that must stay platform independent. Its descriptor wraps the raw serializer's descriptor under that name, and schema derivation unwraps it,
+  including through nullable descriptors.
+- Jackson: `TapikValueTypeModule` serializes any `ValueType` as its raw value and deserializes through its smart
+  constructor, at boxed and inlined value-class positions alike. tapik's default `ObjectMapper` registers it; a supplied
+  mapper must register it before deriving a schema that contains a refined type, and derivation fails otherwise.
+- Gson: `withTapikTypes()` also registers `ValueTypeAdapterFactory`, which encodes any `ValueType` as its raw
+  value and decodes through its smart constructor. Because Gson binds inlined value-class fields directly, a derived
+  Gson format also runs the smart constructor while validating the decoded tree, so inlined positions are refined too.
+  A supplied `Gson` must register the factory before deriving a schema that contains a refined type. An explicit root
+  schema skips tree validation, so inlined refined value-class fields are then not refined.
+
+Jackson and Gson reject refined value types as map keys during derivation, because their key serializers would not
+write the raw value.
+
 ## Request headers and input
 
 Request headers belong directly to an endpoint and append in declaration order:

@@ -76,6 +76,33 @@ internal fun requireSupportedJacksonSerialization(
     }
 }
 
+internal fun requireTapikValueTypeSerialization(
+    mapper: ObjectMapper,
+    type: JavaType,
+    location: String
+) {
+    var serializer: ValueSerializer<*>? = null
+    try {
+        mapper.acceptJsonFormatVisitor(
+            type,
+            object : JsonFormatVisitorWrapper.Base() {
+                override fun setContext(context: SerializationContext) {
+                    super.setContext(context)
+                    serializer = context.findRootValueSerializer(type)
+                }
+            }
+        )
+    } catch (failure: JacksonException) {
+        unsupportedJacksonShape(location, failure.message ?: "serializer resolution failed")
+    }
+    if (serializer !is TapikValueTypeSerializer) {
+        unsupportedJacksonShape(
+            location,
+            "refined value type serialization without TapikValueTypeModule registered after the Kotlin module"
+        )
+    }
+}
+
 private fun requireSupportedAnnotations(
     configuration: SerializationConfig,
     annotated: Annotated,
@@ -111,6 +138,8 @@ private fun requireSupportedSerializer(
     // Kotlin's boxing converter erases its output type. Schema derivation checks the Kotlin value class and its
     // underlying type separately, including the serializers selected for each. Other converters are unsupported.
     if (serializer.isKotlinValueClassSerializer()) return
+    // Refined value types derive their raw type's schema separately.
+    if (serializer is TapikValueTypeSerializer) return
     val implementation = serializer.javaClass
     if (implementation !in supportedSerializers(type)) {
         unsupportedJacksonShape(location, "serializer '${implementation.name}'")

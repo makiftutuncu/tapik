@@ -5,6 +5,12 @@ The `dev.akif:tapik-format-jackson` artifact provides JSON formats backed by Jac
 `dev.akif.tapik.format.jackson` for request and response bodies. Pass the configured Jackson `ObjectMapper` as
 `format` when you need custom mapper settings.
 
+== Refined value types
+
+tapik's default mapper registers `TapikValueTypeModule`, which encodes a refined value type as its raw value and decodes
+it through its smart constructor. A supplied mapper must register it after the Kotlin module. See
+xref:endpoints/refined-value-types.adoc[Refined value types].
+
 == Schema derivation
 
 tapik derives neutral schemas from ordinary Kotlin structures using its recognized standard serializers. It preserves

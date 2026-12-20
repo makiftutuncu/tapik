@@ -11,7 +11,7 @@ import dev.akif.tapik.ScalarSchema
 import dev.akif.tapik.SchemaType
 import dev.akif.tapik.format.gson.GsonSchemaRegistry
 import dev.akif.tapik.format.gson.jsonBody
-import dev.akif.tapik.format.gson.withTapikValueClasses
+import dev.akif.tapik.format.gson.withTapikTypes
 import dev.akif.tapik.test.fixtures.library.Book
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -26,7 +26,7 @@ class GsonFormatExamplesSpec :
             val gson =
                 GsonBuilder()
                     .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                    .withTapikValueClasses()
+                    .withTapikTypes()
                     .create()
 
             val bookBody = jsonBody<Book>(format = gson)
@@ -43,7 +43,7 @@ class GsonFormatExamplesSpec :
             val gson =
                 GsonBuilder()
                     .registerTypeAdapter(LocalDate::class.java, IsoLocalDateAdapter)
-                    .withTapikValueClasses()
+                    .withTapikTypes()
                     .create()
             val registry =
                 GsonSchemaRegistry.Default

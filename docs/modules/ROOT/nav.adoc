@@ -17,6 +17,7 @@
 *** xref:endpoints/formats/kotlin-serialization.adoc[Kotlin serialization]
 *** xref:endpoints/formats/jackson.adoc[Jackson]
 *** xref:endpoints/formats/gson.adoc[Gson]
+** xref:endpoints/refined-value-types.adoc[Refined value types]
 ** xref:endpoints/documentation-and-composition.adoc[Documentation and composition]
 * Generate documentation
 ** xref:documentation/index.adoc[Overview]
