@@ -9,7 +9,7 @@
     <version>1</version>
 
     <properties>
-        <tapik.version>0.8.1-SNAPSHOT</tapik.version>
+        <tapik.version>0.9.0</tapik.version>
     </properties>
 
     <dependencies>
