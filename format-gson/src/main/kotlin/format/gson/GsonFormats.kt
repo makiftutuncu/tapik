@@ -24,7 +24,7 @@ private object GsonFormatCache {
 }
 
 @PublishedApi
-internal val DefaultGson: Gson = GsonBuilder().withTapikValueClasses().create()
+internal val DefaultGson: Gson = GsonBuilder().withTapikTypes().create()
 
 /**
  * Builds or reuses a JSON byte-array format for [type], [format], and [registry].

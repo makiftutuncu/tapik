@@ -8,6 +8,7 @@ import com.google.gson.reflect.TypeToken
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
+import dev.akif.tapik.common.format.ValueType
 import kotlin.reflect.KClass
 import kotlin.reflect.KFunction
 import kotlin.reflect.KProperty1
@@ -22,7 +23,8 @@ import kotlin.reflect.jvm.javaType
  * The JVM inlines a value class into fields of its type but boxes it in collections, nullable positions of primitive
  * types, and as a root value. Plain Gson then writes the boxed form as an object holding the underlying value. With
  * this factory registered every position uses the underlying value, so a value class has one wire shape. Boxed values
- * are created through the value class's constructor; inlined fields are written directly by Gson.
+ * are created through the value class's constructor; inlined fields are written directly by Gson. Refined value types
+ * are left to [ValueTypeAdapterFactory].
  */
 object KotlinValueClassTypeAdapterFactory : TypeAdapterFactory {
     override fun <T : Any?> create(
@@ -32,18 +34,20 @@ object KotlinValueClassTypeAdapterFactory : TypeAdapterFactory {
         val raw = type.rawType
         if (!raw.isAnnotationPresent(JvmInline::class.java)) return null
         val kotlinClass = raw.kotlin
-        if (!kotlinClass.isValue) return null
+        if (!kotlinClass.isValue || ValueType::class.java.isAssignableFrom(raw)) return null
         @Suppress("UNCHECKED_CAST")
         return KotlinValueClassTypeAdapter(gson, kotlinClass) as TypeAdapter<T>
     }
 }
 
 /**
- * Registers [KotlinValueClassTypeAdapterFactory], which tapik's derived Gson formats require for value classes.
+ * Registers [KotlinValueClassTypeAdapterFactory] and [ValueTypeAdapterFactory], which tapik's derived Gson formats
+ * require for value classes and refined value types.
  *
  * @return this builder.
  */
-fun GsonBuilder.withTapikValueClasses(): GsonBuilder = registerTypeAdapterFactory(KotlinValueClassTypeAdapterFactory)
+fun GsonBuilder.withTapikTypes(): GsonBuilder =
+    registerTypeAdapterFactory(KotlinValueClassTypeAdapterFactory).registerTypeAdapterFactory(ValueTypeAdapterFactory)
 
 internal class KotlinValueClassTypeAdapter(
     gson: Gson,

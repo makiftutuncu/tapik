@@ -19,6 +19,12 @@ plugin. Keep tapik's `tapik` compiler plugin enabled in the same project. In Gra
 to encode values and derive schemas. See the xref:reference/maven.adoc[Maven] and xref:reference/gradle.adoc[Gradle]
 references for tapik's compiler-plugin setup.
 
+== Refined value types
+
+Give a refined value type a serializer object extending `ValueTypeSerializer` and attach it with
+`@Serializable(with = ...)`. Its schema is the raw type's schema. See
+xref:endpoints/refined-value-types.adoc[Refined value types].
+
 == Schema derivation
 
 tapik derives neutral schemas from serializer descriptors. The same built-in scalar catalog handles primitive values

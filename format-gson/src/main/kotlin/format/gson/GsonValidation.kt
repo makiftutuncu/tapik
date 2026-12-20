@@ -6,7 +6,9 @@ import com.google.gson.JsonParser
 import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
+import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.SchemaType
+import dev.akif.tapik.common.format.RefinementException
 import java.io.IOException
 import java.io.StringReader
 
@@ -58,6 +60,11 @@ internal class GsonValidation(
                 element.asJsonObject.entrySet().forEach { (key, value) -> check(value, shape.values, "$path.$key") }
             }
             is GsonShape.Reference -> checkPresent(element, objects.getValue(shape.name), path)
+            is GsonShape.Refined -> {
+                checkPresent(element, shape.shape, path)
+                val result = shape.adapter.decode(element)
+                if (result is DecodeResult.Failure) throw RefinementException(result.errors)
+            }
             is GsonShape.Object -> {
                 require(element.isJsonObject) { "$path must be an object" }
                 val members = element.asJsonObject

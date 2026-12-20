@@ -14,7 +14,7 @@ include::example$dsl/GsonFormatExamples.kt[tag=gson-body]
 
 Gson has no Kotlin support of its own. tapik's default `Gson` registers `KotlinValueClassTypeAdapterFactory`, which
 encodes a boxed value class, such as a list element or a root value, as its underlying value, matching the inlined
-field form. A `Gson` you supply must register it too, with `withTapikValueClasses()`, before it can derive a schema that
+field form. A `Gson` you supply must register it too, with `withTapikTypes()`, before it can derive a schema that
 contains a value class. Inlined fields never call the value class's constructor, so its `init` checks do not run there.
 
 == Strict decoding
@@ -31,6 +31,12 @@ validates the JSON tree against the derived schema before Gson binds it.
 
 A violation becomes a decoding failure that names the JSON path, such as `$.title is required`. Encoding uses Gson
 unchanged.
+
+== Refined value types
+
+`withTapikTypes()` also registers `ValueTypeAdapterFactory`, which encodes a refined value type as its raw value
+and decodes it through its smart constructor. A derived format runs the smart constructor while validating decoded JSON,
+so inlined value-class fields are refined too. See xref:endpoints/refined-value-types.adoc[Refined value types].
 
 == Schema derivation
 

@@ -1,0 +1,144 @@
+= Refined value types
+:description: Define validated domain types that every tapik format encodes and documents as their raw values.
+
+A refined value type wraps a raw value, such as a `String` or an `Int`, and only admits values that satisfy a rule: an
+ISBN with 13 digits, or a page number greater than zero. tapik lets you use one in an endpoint wherever its raw type
+fits. Every format integration encodes it exactly as its raw value, and documents it with exactly the raw type's
+schema. Decoding always validates through the type's smart constructor, so an invalid value is a decoding failure, not
+a domain object in an invalid state.
+
+The building blocks live in `dev.akif:tapik-common-format`, which every format integration already depends on.
+
+== Define a refined type
+
+A refined type implements `ValueType<Raw, Self>` and has a `SmartConstructor<Raw, Self>` companion object:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-type]
+----
+
+* `ValueType` exposes the raw value as `get`. `Self` is the refined type itself, which keeps the smart constructor's
+  results precisely typed.
+* `SmartConstructor` takes the constructor and a `validation` function. That function returns `null` for a valid raw
+  value, or the `DecodeError` describing why it is invalid. The refined type decides the error's message, and it can
+  set a `location` and a `cause`. tapik passes that error through to the caller unchanged.
+* The constructor is `private`, so `Isbn.of`, `Isbn.orNull`, and `Isbn.orThrow` are the only ways to create an `Isbn`
+  and no code can skip validation. Declare every constructor of a refined type private: format integrations reject a
+  refined type with a public, internal, or protected constructor when the format is created.
+* A refined type can be a value class, as here, which avoids an allocation at inlined positions, or an ordinary class.
+* The `@Serializable(with = ...)` annotation is only needed for Kotlin serialization; see
+  <<kotlin-serialization,below>>. Jackson and Gson ignore it.
+
+Construct values through the companion:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-construction]
+----
+
+`of` returns a `DecodeResult`, the same structured result tapik uses for decoding. `orNull` and `orThrow` suit code
+that has already decided how to handle invalid input. `orThrow` throws `RefinementException`, an
+`IllegalArgumentException` whose `errors` hold the validation errors.
+
+`ValueType` and `SmartConstructor` use no reflection or other JVM-only API, so refined types can live in Kotlin
+Multiplatform code shared with non-JVM targets.
+
+tapik does not ship concrete refined types; define the ones your domain needs. The examples below also use this one:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-positive-integer]
+----
+
+== Use refined types in URIs and headers
+
+`refined` turns any format for the raw type into a format for the refined type with the same representation and schema.
+Use it with the built-in string formats for path variables, query parameters, and headers:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-parameters]
+----
+
+A request with `/editions/42` is rejected with `Invalid ISBN '42': must contain exactly 13 digits`. The endpoint
+type still carries `Isbn` and `PositiveInteger`, so handlers and clients receive validated values.
+
+== Use refined types in bodies
+
+Refined types work in body models at every position, including root values, object properties, nullable values,
+collection elements, and map values:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-model]
+----
+
+With each integration's default JSON instance, no further setup is needed:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-bodies]
+----
+
+All three encode `Edition` with plain JSON strings for `isbn` and each element of `translations`. They derive a schema
+whose `isbn` property is a plain `string`, and reject `"translations":["42"]` with the smart constructor's message.
+
+[[kotlin-serialization]]
+=== Kotlin serialization
+
+Kotlin serialization needs a serializer for every type in a `@Serializable` model, chosen at compile time. Give each
+refined type a serializer object extending `ValueTypeSerializer`, built from the raw type's serializer and the smart
+constructor:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-kotlinx-serializer]
+----
+
+Attach it to the refined type with `@Serializable(with = IsbnSerializer::class)`, as in the definition above. You can
+also attach it to a single property, which is how you use a refined type you do not own.
+
+The serial name, which `KotlinxSchemaRegistry` matches registrations by, defaults to the refined type's qualified name.
+That default is derived with JVM reflection. Code that must stay platform independent passes it explicitly instead, as
+in `ValueTypeSerializer("com.example.Isbn", String.serializer(), Isbn)`.
+
+=== Jackson and Gson
+
+Jackson and Gson discover refined types themselves. tapik's default `ObjectMapper` registers `TapikValueTypeModule`,
+and its default `Gson` registers `ValueTypeAdapterFactory` through `withTapikTypes()`. A mapper or `Gson` that
+you supply must register them too:
+
+[source,kotlin]
+----
+include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-custom-instances]
+----
+
+Register `TapikValueTypeModule` after the Jackson Kotlin module, because Jackson gives precedence to modules registered
+later. Without the module or factory, deriving a schema that contains a refined type fails with a
+`SchemaDerivationException` that says what to register.
+
+== Schemas
+
+A refined type is transparent in schemas: its schema is exactly its raw type's schema, without a name, so OpenAPI
+describes an `Isbn` property as `type: string`. The refinement rule exists only in Kotlin, so it does not appear in
+generated documentation or clients. A TypeScript client sends and receives plain strings, and the server validates them.
+
+To publish more detail, such as a `format` or a name, register a schema for the refined type in the integration's
+schema registry. A registration takes precedence over transparent derivation:
+
+[source,kotlin]
+----
+KotlinxSchemaRegistry.Default.withSchema<Isbn>(ScalarSchema(SchemaType.STRING, format = "isbn"))
+----
+
+== Limitations
+
+* A refined type's raw type must be concrete and non-null; `ValueType<T, ...>` with a type parameter is unsupported.
+* A refined type must have a `SmartConstructor` companion object and only private constructors. Format integrations
+  reject one without them. A `data class` would also expose `copy`, so prefer a value class or an ordinary class.
+* Jackson and Gson do not support refined types as map keys.
+* Gson writes and reads value-class fields that the JVM inlines without consulting any adapter. A derived Gson format
+  still refines them, because it runs the smart constructor while it validates the decoded JSON. A Gson format with an
+  explicit root schema skips that validation, so its inlined refined value-class fields are not refined. Use an
+  ordinary class for the refined type, or let tapik derive the schema.

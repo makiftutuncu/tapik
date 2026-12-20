@@ -39,6 +39,10 @@ include::example$dsl/library/Identifiers.kt[tag=book-id-format]
 failure. `transformOrThrow` is the explicit propagating variant. Both retain the original wire representation and
 schema. `.named("BookId")` gives schema-aware targets a stable name they can reuse.
 
+For validated domain types, such as an ISBN or a positive page number, prefer a
+xref:endpoints/refined-value-types.adoc[refined value type]: `format.string.refined(Isbn)` decodes through the type's
+smart constructor, and every JSON integration supports the same type in bodies.
+
 Every format also has `.repeated()`, which produces a list format, preserves element order, and accumulates decoding
 errors. Repeated query parameters use this operation internally.
 

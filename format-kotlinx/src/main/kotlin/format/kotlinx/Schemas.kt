@@ -90,6 +90,8 @@ internal class KotlinxSchemaDeriver(
         }
 
         registry.schema(descriptor)?.let { return it }
+        // A refined value type is transparent: derive its raw descriptor's schema, without its name.
+        ValueTypeDescriptors.rawOf(descriptor)?.let { raw -> return derive(raw, activeSchemas) }
         builtInSchema(descriptor.schemaKey)?.let { return it }
 
         if (descriptor.isInline) {

@@ -26,6 +26,12 @@ deterministic; a predicate that throws produces a contextual construction failur
 ## Format-creation failures
 
 - A format integration cannot derive a required schema for its wire type
+- A refined value type has no `SmartConstructor` companion, a non-private constructor, or a non-concrete raw type, or
+  is reached by a Jackson mapper or Gson instance without tapik's refined value type support registered
+
+## Decoding failures
+
+- A refined value type's smart constructor rejects a decoded raw value; the failure carries its `DecodeError` unchanged
 
 Schema derivation happens when the format is created, not when a target later reads it. Supplying an explicit schema
 lets the caller describe a wire shape the integration cannot derive; the caller is responsible for keeping it aligned

@@ -11,7 +11,8 @@ import dev.akif.tapik.common.format.SchemaDerivationException
 import dev.akif.tapik.common.format.WeakScopedFormatCache
 import dev.akif.tapik.common.format.decodeCatching
 import tools.jackson.databind.ObjectMapper
-import tools.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jsonMapper
+import tools.jackson.module.kotlin.kotlinModule
 import kotlin.reflect.KType
 import kotlin.reflect.jvm.javaType
 import kotlin.reflect.typeOf
@@ -22,7 +23,7 @@ private object JacksonFormatCache {
 }
 
 @PublishedApi
-internal val DefaultObjectMapper: ObjectMapper = jacksonObjectMapper()
+internal val DefaultObjectMapper: ObjectMapper = jsonMapper { addModules(kotlinModule(), TapikValueTypeModule) }
 
 /**
  * Builds or reuses a JSON byte-array format for [type], [format], and [registry].
