@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.akif</groupId>
         <artifactId>tapik-parent</artifactId>
-        <version>0.9.0</version>
+        <version>0.9.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>tapik-example-contract</artifactId>
@@ -15,7 +15,7 @@
 
     <properties>
         <!-- tag::tapik-version[] -->
-        <tapik.version>0.9.0</tapik.version>
+        <tapik.version>0.9.1-SNAPSHOT</tapik.version>
         <!-- end::tapik-version[] -->
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
