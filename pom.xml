@@ -46,6 +46,7 @@
 
     <modules>
         <module>bom</module>
+        <module>refined</module>
         <module>core</module>
         <module>plugin-compiler</module>
         <module>common-plugin</module>
@@ -324,6 +325,7 @@
                                 <classpath/>
                                 <argument>com.pinterest.ktlint.Main</argument>
                                 <argument>--relative</argument>
+                                <argument>**/src/commonMain/kotlin/**/*.kt</argument>
                                 <argument>**/src/main/kotlin/**/*.kt</argument>
                                 <argument>**/src/main/kotlin/**/*.kts</argument>
                                 <argument>**/src/test/kotlin/**/*.kt</argument>

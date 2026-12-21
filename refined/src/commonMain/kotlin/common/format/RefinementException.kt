@@ -5,8 +5,7 @@ import dev.akif.tapik.DecodeError
 /**
  * A raw value rejected by a refined type's [SmartConstructor].
  *
- * Format integrations throw it from inside their serialization libraries. [decodeCatching] finds it in the cause chain
- * and returns [errors] unchanged, so their locations and causes survive.
+ * Format integrations use this exception to preserve [errors] when a serialization library wraps the failure.
  *
  * @property errors the validation errors, in order.
  */

@@ -87,6 +87,12 @@ The standalone Gradle plugin has its own verification command:
 ./scripts/verify-gradle.sh
 ```
 
+Build the refined value type publications into `refined/build/repository` for local consumption:
+
+```shell
+./plugin-gradle/gradlew -p refined publishAllPublicationsToBuildRepository
+```
+
 The repository contains the [behavioral specifications](specification/README.md),
 [source-backed documentation](docs/modules/ROOT/pages/index.adoc), and runnable examples. Start with the
 [development guide](https://tapik.akif.dev/docs/development.html) before changing public behavior.
