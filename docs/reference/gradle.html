@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.9.0">
+<div class="nav-container" data-component="docs" data-version="v0.9.1">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -257,14 +257,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.9.0</span>
+    <span class="version">v0.9.1</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.9.0</a>
+          <a href="../index.html">v0.9.1</a>
+        </li>
+        <li class="version">
+          <a href="../v0.9.0/index.html">v0.9.0</a>
         </li>
         <li class="version">
           <a href="../v0.8.0/index.html">v0.8.0</a>
@@ -329,9 +332,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.9.0</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.9.1</button>
   <div class="version-menu">
-    <a class="version is-current" href="gradle.html">v0.9.0</a>
+    <a class="version is-current" href="gradle.html">v0.9.1</a>
+    <a class="version" href="../v0.9.0/reference/gradle.html">v0.9.0</a>
     <a class="version" href="../v0.8.0/reference/gradle.html">v0.8.0</a>
     <a class="version" href="../v0.7.0/reference/gradle.html">v0.7.0</a>
     <a class="version" href="../v0.6.1/reference/gradle.html">v0.6.1</a>
@@ -349,7 +353,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.9.0/docs/modules/ROOT/pages/reference/gradle.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.9.1/docs/modules/ROOT/pages/reference/gradle.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -382,7 +386,7 @@ declaration links point to the matching tapik release source on GitHub.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">tapikVersion=0.9.0</code></pre>
+<pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties">tapikVersion=0.9.1</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -422,7 +426,7 @@ no separate compiler block, package scan, or registry task. The Kotlin compiler 
 an <code>ApiRegistry</code> service provider.</p>
 </div>
 <div class="paragraph">
-<p>Import <code>dev.akif:tapik-bom:0.9.0</code> for ordinary tapik dependencies. The Gradle plugin version is still explicit
+<p>Import <code>dev.akif:tapik-bom:0.9.1</code> for ordinary tapik dependencies. The Gradle plugin version is still explicit
 in the plugins block. All resolved <code>dev.akif:tapik-*</code> modules used during generation must match that plugin version; tapik
 reports every mismatched coordinate before loading providers or changing output.</p>
 </div>
@@ -435,7 +439,7 @@ the BOM and the plugin, so they cannot drift apart. Libraries managed by the BOM
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-toml hljs" data-lang="toml">[versions]
-tapik = "0.9.0"
+tapik = "0.9.1"
 
 [libraries]
 tapik-bom = { module = "dev.akif:tapik-bom", version.ref = "tapik" }

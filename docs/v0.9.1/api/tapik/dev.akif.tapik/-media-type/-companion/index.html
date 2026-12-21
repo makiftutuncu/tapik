@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>Companion</title>
+    <link href="../../../../images/logo-icon.svg" rel="icon" type="image/svg">
+        <script>var pathToRoot = "../../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../../../styles/style.css" rel="Stylesheet">
+<link href="../../../../styles/main.css" rel="Stylesheet">
+<link href="../../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../../../ui-kit/ui-kit.min.js" defer="defer"></script>
+<link href="../../../../styles/tapik-integration.css" rel="Stylesheet">
+<script data-tapik-theme-bootstrap>(function(){try{var theme=localStorage.getItem('tapik-theme');if(theme==='light'||theme==='dark'){document.documentElement.classList.toggle('theme-dark',theme==='dark');localStorage.setItem('dokka-dark-mode',JSON.stringify(theme==='dark'))}}catch(e){}})()</script>
+<script defer src="../../../../styles/tapik-theme.js"></script>
+</head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+            <a class="library-name--link" href="../../../../index.html" tabindex="1">
+                    tapik
+            </a>
+        <a class="tapik-user-guide-link" href="../../../../../index.html" tabindex="1">User guide</a>
+        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle"
+                type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true"
+                        data-filter="tapik/JVM">JVM</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox"
+                        data-role="dropdown-toggle"
+                        aria-controls="platform-tags-listbox"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Toggle source sets"
+                ></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id="tapik/JVM"
+                                       data-filter="tapik/JVM"/>
+                                <span class="checkbox--icon"></span>
+                                JVM
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button"
+                    type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config='{"defaultSize": 280, "minSize": 200, "maxSize": 400}'>
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list"
+                    data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    tapik
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageIds="tapik::dev.akif.tapik/MediaType.Companion///PointingToDeclaration//1822311385">
+  <div class="breadcrumbs"><a href="../../../../index.html">tapik</a><span class="delimiter">/</span><a href="../../index.html">dev.akif.tapik</a><span class="delimiter">/</span><a href="../index.html">MediaType</a><span class="delimiter">/</span><span class="current">Companion</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Companion</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">Companion</a></div><p class="paragraph">Common media types used by body builders.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="-2084745054%2FProperties%2F1822311385" anchor-label="AtomXml" id="-2084745054%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-atom-xml.html"><span>Atom</span><wbr></wbr><span><span>Xml</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2084745054%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-atom-xml.html">AtomXml</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/atom+xml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1533909040%2FProperties%2F1822311385" anchor-label="Cbor" id="1533909040%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-cbor.html"><span><span>Cbor</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1533909040%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-cbor.html">Cbor</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/cbor</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-79809554%2FProperties%2F1822311385" anchor-label="EventStream" id="-79809554%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-event-stream.html"><span>Event</span><wbr></wbr><span><span>Stream</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-79809554%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-event-stream.html">EventStream</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">text/event-stream</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-28173553%2FProperties%2F1822311385" anchor-label="FormUrlEncoded" id="-28173553%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-form-url-encoded.html"><span>Form</span><wbr></wbr><span>Url</span><wbr></wbr><span><span>Encoded</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-28173553%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-form-url-encoded.html">FormUrlEncoded</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/x-www-form-urlencoded</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1553805604%2FProperties%2F1822311385" anchor-label="Gif" id="1553805604%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-gif.html"><span><span>Gif</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1553805604%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-gif.html">Gif</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">image/gif</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1741279166%2FProperties%2F1822311385" anchor-label="GraphQlResponse" id="1741279166%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-graph-ql-response.html"><span>Graph</span><wbr></wbr><span>Ql</span><wbr></wbr><span><span>Response</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1741279166%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-graph-ql-response.html">GraphQlResponse</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/graphql-response+json</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1695187161%2FProperties%2F1822311385" anchor-label="Html" id="-1695187161%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-html.html"><span><span>Html</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1695187161%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-html.html">Html</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">text/html</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1451885834%2FProperties%2F1822311385" anchor-label="Jpeg" id="1451885834%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-jpeg.html"><span><span>Jpeg</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1451885834%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-jpeg.html">Jpeg</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">image/jpeg</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1931020426%2FProperties%2F1822311385" anchor-label="Json" id="1931020426%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-json.html"><span><span>Json</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1931020426%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-json.html">Json</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/json</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1748050973%2FProperties%2F1822311385" anchor-label="Markdown" id="-1748050973%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-markdown.html"><span><span>Markdown</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1748050973%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-markdown.html">Markdown</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">text/markdown</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2039188722%2FProperties%2F1822311385" anchor-label="MultipartFormData" id="-2039188722%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-multipart-form-data.html"><span>Multipart</span><wbr></wbr><span>Form</span><wbr></wbr><span><span>Data</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2039188722%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-multipart-form-data.html">MultipartFormData</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">multipart/form-data</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-619912605%2FProperties%2F1822311385" anchor-label="MultipartMixed" id="-619912605%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-multipart-mixed.html"><span>Multipart</span><wbr></wbr><span><span>Mixed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-619912605%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-multipart-mixed.html">MultipartMixed</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">multipart/mixed</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1839127539%2FProperties%2F1822311385" anchor-label="MultipartRelated" id="1839127539%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-multipart-related.html"><span>Multipart</span><wbr></wbr><span><span>Related</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1839127539%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-multipart-related.html">MultipartRelated</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">multipart/related</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-756468428%2FProperties%2F1822311385" anchor-label="NdJson" id="-756468428%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-nd-json.html"><span>Nd</span><wbr></wbr><span><span>Json</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-756468428%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-nd-json.html">NdJson</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/x-ndjson</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="199691801%2FProperties%2F1822311385" anchor-label="OctetStream" id="199691801%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-octet-stream.html"><span>Octet</span><wbr></wbr><span><span>Stream</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="199691801%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-octet-stream.html">OctetStream</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/octet-stream</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1251926090%2FProperties%2F1822311385" anchor-label="Pdf" id="-1251926090%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-pdf.html"><span><span>Pdf</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1251926090%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-pdf.html">Pdf</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/pdf</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1515623951%2FProperties%2F1822311385" anchor-label="PlainText" id="-1515623951%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-plain-text.html"><span>Plain</span><wbr></wbr><span><span>Text</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1515623951%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-plain-text.html">PlainText</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">text/plain</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-194700705%2FProperties%2F1822311385" anchor-label="Png" id="-194700705%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-png.html"><span><span>Png</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-194700705%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-png.html">Png</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">image/png</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-384708831%2FProperties%2F1822311385" anchor-label="ProblemJson" id="-384708831%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-problem-json.html"><span>Problem</span><wbr></wbr><span><span>Json</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-384708831%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-problem-json.html">ProblemJson</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/problem+json</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2012442298%2FProperties%2F1822311385" anchor-label="ProblemXml" id="2012442298%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-problem-xml.html"><span>Problem</span><wbr></wbr><span><span>Xml</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2012442298%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-problem-xml.html">ProblemXml</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/problem+xml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-297356089%2FProperties%2F1822311385" anchor-label="Protobuf" id="-297356089%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-protobuf.html"><span><span>Protobuf</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-297356089%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-protobuf.html">Protobuf</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/x-protobuf</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-233476499%2FProperties%2F1822311385" anchor-label="RssXml" id="-233476499%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-rss-xml.html"><span>Rss</span><wbr></wbr><span><span>Xml</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-233476499%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-rss-xml.html">RssXml</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/rss+xml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1930454402%2FProperties%2F1822311385" anchor-label="TextXml" id="-1930454402%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-text-xml.html"><span>Text</span><wbr></wbr><span><span>Xml</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1930454402%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-text-xml.html">TextXml</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">text/xml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1265288062%2FProperties%2F1822311385" anchor-label="XhtmlXml" id="1265288062%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-xhtml-xml.html"><span>Xhtml</span><wbr></wbr><span><span>Xml</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1265288062%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-xhtml-xml.html">XhtmlXml</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/xhtml+xml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1255859249%2FProperties%2F1822311385" anchor-label="Xml" id="1255859249%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-xml.html"><span><span>Xml</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1255859249%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-xml.html">Xml</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/xml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2042634155%2FProperties%2F1822311385" anchor-label="Yaml" id="2042634155%2FProperties%2F1822311385" data-filterable-set="tapik/JVM"></a>
+          <div class="table-row table-row_content" data-filterable-current="tapik/JVM" data-filterable-set="tapik/JVM">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-yaml.html"><span><span>Yaml</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2042634155%2FProperties%2F1822311385"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable="tapik/JVM"><div class="symbol monospace"><span class="token keyword">val </span><a href="-yaml.html">Yaml</a><span class="token operator">: </span><a href="../index.html">MediaType</a></div><div class="brief "><p class="paragraph"><code class="lang-kotlin">application/yaml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
