@@ -55,6 +55,19 @@ class PartlyGuarded private constructor(
 
 class RefinedValueTypesSpec :
     FunSpec({
+        test("ships the portable refinement and decoding types together") {
+            val types =
+                listOf(
+                    ValueType::class,
+                    SmartConstructor::class,
+                    RefinementException::class,
+                    DecodeError::class,
+                    DecodeResult::class
+                )
+
+            types.map { it.java.protectionDomain.codeSource.location }.distinct().size shouldBe 1
+        }
+
         context("SmartConstructor") {
             test("constructs valid raw values") {
                 PositiveInteger.of(1) shouldBe DecodeResult.Success(PositiveInteger.orThrow(1))

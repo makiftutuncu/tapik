@@ -423,8 +423,10 @@ value class PositiveInteger private constructor(override val get: Int) : ValueTy
   valid raw value or the `DecodeError` describing why it is invalid. The refined type owns that error entirely: its
   message, location, and cause. `of` returns a `DecodeResult<Self>` carrying that error unchanged, `orNull` returns a
   nullable value, and `orThrow` throws `RefinementException`, an `IllegalArgumentException` carrying the errors.
-- `ValueType` and `SmartConstructor` use no reflection or JVM-only API, so refined types can be shared with Kotlin
-  Multiplatform code. Only the JVM format integrations inspect refined types reflectively.
+- The `tapik-refined` Kotlin Multiplatform artifact provides `ValueType`, `SmartConstructor`, `RefinementException`,
+  `DecodeError`, and `DecodeResult` in their existing packages. It can be used from `commonMain` on JVM-compatible
+  targets, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64 without a dependency on HTTP or reflection.
+  The JVM core and format integrations use the same declarations through `tapik-refined-jvm`.
 - A refined type may be a value class or an ordinary class. Its raw type is read from its `ValueType` supertype and must
   be a concrete type. Its smart constructor is its companion object.
 - Every constructor of a refined type is private, so the smart constructor's `of`, `orNull`, and `orThrow` are the only
