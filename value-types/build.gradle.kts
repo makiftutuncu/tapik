@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     `maven-publish`
@@ -7,6 +5,7 @@ plugins {
 
 group = "dev.akif"
 val rootPom = file("../pom.xml").readText()
+val jvmVersion = requireNotNull(Regex("""<jvm\.version>([^<]+)</jvm\.version>""").find(rootPom)).groupValues[1].toInt()
 version = requireNotNull(
     Regex("""<artifactId>tapik-parent</artifactId>\s*<version>([^<]+)</version>""").find(rootPom)
 ).groupValues[1]
@@ -16,20 +15,14 @@ repositories {
 }
 
 kotlin {
-    jvmToolchain(25)
-    jvm {
-        compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8)
-    }
+    jvmToolchain(jvmVersion)
+    jvm()
     js {
         nodejs()
     }
     iosArm64()
     iosSimulatorArm64()
     macosArm64()
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release.set(8)
 }
 
 publishing {
@@ -42,7 +35,7 @@ publishing {
 
     publications.withType<MavenPublication>().configureEach {
         pom {
-            name.set("tapik refined value types")
+            name.set("tapik value types")
             description.set("Platform-independent smart constructors and decoding results")
             url.set("https://tapik.akif.dev")
             licenses {

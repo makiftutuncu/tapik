@@ -3,6 +3,7 @@ package dev.akif.tapik.target.openapi
 import dev.akif.tapik.*
 import dev.akif.tapik.test.fixtures.library.Books
 import dev.akif.tapik.test.fixtures.library.Library
+import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly

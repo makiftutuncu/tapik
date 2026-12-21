@@ -1,8 +1,8 @@
 package dev.akif.tapik.target.spring.restclient
 
 import dev.akif.tapik.ByteArrayFormat
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.StringFormat
+import dev.akif.tapik.valuetypes.DecodeResult
 
 /**
  * Decodes response [bytes] with [format].

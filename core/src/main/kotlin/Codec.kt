@@ -1,5 +1,7 @@
 package dev.akif.tapik
 
+import dev.akif.tapik.valuetypes.DecodeResult
+
 /** Decodes a serialized [Representation] into a [Value]. */
 fun interface Decoder<in Representation : Any, out Value : Any> {
     /**

@@ -1,9 +1,9 @@
 package dev.akif.tapik.format.jackson
 
 import dev.akif.tapik.common.format.RefinedValueType
-import dev.akif.tapik.common.format.RefinementException
-import dev.akif.tapik.common.format.ValueType
 import dev.akif.tapik.common.format.refinedValueTypeOf
+import dev.akif.tapik.valuetypes.RefinementException
+import dev.akif.tapik.valuetypes.ValueType
 import tools.jackson.core.JsonGenerator
 import tools.jackson.core.JsonParser
 import tools.jackson.core.Version

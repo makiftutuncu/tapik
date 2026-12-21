@@ -30,11 +30,11 @@ class KotlinImportsSpec :
                     " * import fake.kdoc.Type",
                     " * gamma.kdoc.Book",
                     " */",
-                    "public fun load(value: java.time.Instant): dev.akif.tapik.DecodeResult.Success {",
+                    "public fun load(value: java.time.Instant): dev.akif.tapik.valuetypes.DecodeResult.Success {",
                     "    val quoted = \"delta.quoted.Book and import fake.quoted.Type\"",
                     "    val character = 'x'",
                     "    // import fake.line.Type",
-                    "    return dev.akif.tapik.DecodeResult.Success(value)",
+                    "    return dev.akif.tapik.valuetypes.DecodeResult.Success(value)",
                     "}"
                 ).joinToString("\n")
 
@@ -55,7 +55,7 @@ class KotlinImportsSpec :
                     "*/",
                     "package generated",
                     "",
-                    "import dev.akif.tapik.DecodeResult",
+                    "import dev.akif.tapik.valuetypes.DecodeResult",
                     "import java.time.Instant",
                     "",
                     "/**",
@@ -110,10 +110,10 @@ class KotlinImportsSpec :
                         second: beta.model.Book,
                         bytes: kotlin.ByteArray,
                         local: generated.LocalType
-                    ): dev.akif.tapik.DecodeResult.Success {
+                    ): dev.akif.tapik.valuetypes.DecodeResult.Success {
                         val literal = "java.time.Instant"
                         // org.springframework.http.MediaType
-                        return dev.akif.tapik.DecodeResult.Success(first)
+                        return dev.akif.tapik.valuetypes.DecodeResult.Success(first)
                     }
                 }
                 """.trimIndent()
@@ -122,8 +122,8 @@ class KotlinImportsSpec :
                 """
                 package generated
 
-                import dev.akif.tapik.DecodeResult
                 import dev.akif.tapik.common.spring.toSpringMediaType
+                import dev.akif.tapik.valuetypes.DecodeResult
                 import java.time.Instant as Moment
                 import org.springframework.web.bind.annotation.RestController
 

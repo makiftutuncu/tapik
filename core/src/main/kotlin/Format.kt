@@ -1,5 +1,8 @@
 package dev.akif.tapik
 
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
+
 /**
  * A [codec] and [schema] describing a non-null Kotlin [Value] in serialized [Representation] form.
  *

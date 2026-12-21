@@ -1,7 +1,8 @@
 package dev.akif.tapik.common.format
 
-import dev.akif.tapik.DecodeError
-import dev.akif.tapik.DecodeResult
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.valuetypes.RefinementException
 
 /**
  * Runs [decode] and converts an exception into a decoding failure retaining its cause.

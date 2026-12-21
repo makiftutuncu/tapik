@@ -16,7 +16,7 @@ the application dependency supplies the runtime classes referenced by generated 
 |The API DSL, endpoint values, formats, and schemas.
 |The module that declares or consumes tapik APIs.
 
-|`dev.akif:tapik-refined`
+|`dev.akif:tapik-value-types`
 |Refined value types, smart constructors, and decoding results.
 |A Kotlin Multiplatform module's `commonMain` dependencies.
 

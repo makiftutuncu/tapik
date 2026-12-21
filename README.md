@@ -87,10 +87,10 @@ The standalone Gradle plugin has its own verification command:
 ./scripts/verify-gradle.sh
 ```
 
-Build the refined value type publications into `refined/build/repository` for local consumption:
+Build the value type publications into `value-types/build/repository` for local consumption:
 
 ```shell
-./plugin-gradle/gradlew -p refined publishAllPublicationsToBuildRepository
+./plugin-gradle/gradlew -p value-types publishAllPublicationsToBuildRepository
 ```
 
 The repository contains the [behavioral specifications](specification/README.md),

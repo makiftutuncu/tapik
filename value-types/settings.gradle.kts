@@ -11,4 +11,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "tapik-refined"
+rootProject.name = "tapik-value-types"

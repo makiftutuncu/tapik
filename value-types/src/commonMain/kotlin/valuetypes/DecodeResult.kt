@@ -1,4 +1,4 @@
-package dev.akif.tapik
+package dev.akif.tapik.valuetypes
 
 /**
  * A structured decoding error.

@@ -3,6 +3,7 @@ package dev.akif.tapik.format.jackson
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonValue
 import dev.akif.tapik.*
+import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf

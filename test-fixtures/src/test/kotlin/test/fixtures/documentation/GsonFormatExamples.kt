@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder
 import com.google.gson.TypeAdapter
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonWriter
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.ObjectSchema
 import dev.akif.tapik.ScalarSchema
 import dev.akif.tapik.SchemaType
@@ -13,6 +12,7 @@ import dev.akif.tapik.format.gson.GsonSchemaRegistry
 import dev.akif.tapik.format.gson.jsonBody
 import dev.akif.tapik.format.gson.withTapikTypes
 import dev.akif.tapik.test.fixtures.library.Book
+import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain

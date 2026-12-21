@@ -8,10 +8,10 @@ import com.google.gson.reflect.TypeToken
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.common.format.RefinedValueType
-import dev.akif.tapik.common.format.ValueType
 import dev.akif.tapik.common.format.refinedValueTypeOf
+import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.valuetypes.ValueType
 import kotlin.reflect.jvm.javaType
 
 /**
@@ -19,7 +19,7 @@ import kotlin.reflect.jvm.javaType
  *
  * Gson writes and reads value-class fields that the JVM inlines directly, without consulting any adapter. tapik's
  * derived Gson formats therefore also run the smart constructor while validating decoded JSON, so inlined positions
- * are refined too. A rejected raw value throws [dev.akif.tapik.common.format.RefinementException]. [withTapikTypes]
+ * are refined too. A rejected raw value throws [dev.akif.tapik.valuetypes.RefinementException]. [withTapikTypes]
  * registers this factory.
  */
 object ValueTypeAdapterFactory : TypeAdapterFactory {

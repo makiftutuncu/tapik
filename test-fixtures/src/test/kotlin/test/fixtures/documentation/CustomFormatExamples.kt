@@ -1,6 +1,8 @@
 package dev.akif.tapik.test.fixtures.documentation
 
 import dev.akif.tapik.*
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
 
 // tag::custom-byte-format[]
 internal data class TrackingCode(

@@ -1,7 +1,4 @@
-package dev.akif.tapik.common.format
-
-import dev.akif.tapik.DecodeError
-import dev.akif.tapik.DecodeResult
+package dev.akif.tapik.valuetypes
 
 /**
  * Validating constructor of the refined [ValueType] [Self], intended as [Self]'s companion object.

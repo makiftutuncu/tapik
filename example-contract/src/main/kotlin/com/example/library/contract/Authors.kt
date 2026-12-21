@@ -2,6 +2,7 @@ package com.example.library.contract
 
 import dev.akif.tapik.*
 import dev.akif.tapik.format.jackson.jsonBody
+import dev.akif.tapik.valuetypes.DecodeResult
 
 /** Operations concerning authors. */
 class Authors : Api() {
