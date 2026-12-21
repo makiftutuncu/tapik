@@ -19,7 +19,7 @@ class BomSpec :
                         module == "bom" || module.startsWith("test-") || module.startsWith("example-")
                     }.map { module ->
                         documentElement(repository.resolve(module).resolve("pom.xml")).childText("artifactId")
-                    }.plus(listOf("tapik-plugin-gradle", "tapik-refined"))
+                    }.plus(listOf("tapik-plugin-gradle", "tapik-value-types"))
 
             val managedDependencies = elements(repository.resolve("bom/pom.xml"), "dependency")
             val managedArtifacts = managedDependencies.map { dependency -> dependency.childText("artifactId") }

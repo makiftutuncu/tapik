@@ -1,6 +1,7 @@
 package dev.akif.tapik.target.openapi
 
 import dev.akif.tapik.*
+import dev.akif.tapik.valuetypes.DecodeResult
 import java.math.BigDecimal
 import java.math.BigInteger
 

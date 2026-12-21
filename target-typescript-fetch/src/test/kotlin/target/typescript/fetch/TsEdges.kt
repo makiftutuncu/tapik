@@ -1,6 +1,7 @@
 package dev.akif.tapik.target.typescript.fetch
 
 import dev.akif.tapik.*
+import dev.akif.tapik.valuetypes.DecodeResult
 
 /** Wire mode used by edge-case headers. */
 enum class EdgeMode { FAST, SLOW }

@@ -7,10 +7,10 @@ fits. Every format integration encodes it exactly as its raw value, and document
 schema. Decoding always validates through the type's smart constructor, so an invalid value is a decoding failure, not
 a domain object in an invalid state.
 
-The building blocks live in `dev.akif:tapik-refined`. Add it to the `commonMain` dependencies of a Kotlin Multiplatform
+The building blocks live in `dev.akif:tapik-value-types`. Add it to the `commonMain` dependencies of a Kotlin Multiplatform
 project. The supported targets are JVM and Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64.
-On the JVM, `dev.akif:tapik-refined-jvm` is available on its own and is already included by `tapik-core`
-and the format integrations.
+The `dev.akif:tapik-value-types-jvm` artifact targets Java 25. It is also included by `tapik-core`
+and the format integrations. Android builds use a dexer that supports Java 25 class files.
 
 == Define a refined type
 

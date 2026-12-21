@@ -1,6 +1,4 @@
-package dev.akif.tapik.common.format
-
-import dev.akif.tapik.DecodeError
+package dev.akif.tapik.valuetypes
 
 /**
  * A raw value rejected by a refined type's [SmartConstructor].

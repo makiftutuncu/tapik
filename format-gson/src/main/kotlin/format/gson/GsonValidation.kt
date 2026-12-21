@@ -6,9 +6,9 @@ import com.google.gson.JsonParser
 import com.google.gson.Strictness
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.SchemaType
-import dev.akif.tapik.common.format.RefinementException
+import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.valuetypes.RefinementException
 import java.io.IOException
 import java.io.StringReader
 

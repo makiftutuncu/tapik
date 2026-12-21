@@ -10,8 +10,8 @@
         <version>0.9.1-SNAPSHOT</version>
     </parent>
 
-    <artifactId>tapik-refined-jvm</artifactId>
-    <name>tapik refined value types</name>
+    <artifactId>tapik-value-types-jvm</artifactId>
+    <name>tapik value types</name>
 
     <properties>
         <release.artifacts.skip>false</release.artifacts.skip>
@@ -30,9 +30,6 @@
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>
-                <configuration>
-                    <jvmTarget>1.8</jvmTarget>
-                </configuration>
                 <executions>
                     <execution>
                         <id>kotlin-compile</id>

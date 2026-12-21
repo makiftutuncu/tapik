@@ -1,6 +1,6 @@
 package dev.akif.tapik.common.format
 
-import dev.akif.tapik.DecodeResult
+import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -12,7 +12,7 @@ class DecodingSpec :
             decodeCatching<String>("decoding failed") { throw cause } shouldBe
                 DecodeResult.Failure(
                     error =
-                        dev.akif.tapik.DecodeError(
+                        dev.akif.tapik.valuetypes.DecodeError(
                             message = "invalid value",
                             cause = cause
                         )
@@ -25,7 +25,7 @@ class DecodingSpec :
             decodeCatching<String>("decoding failed") { throw cause } shouldBe
                 DecodeResult.Failure(
                     error =
-                        dev.akif.tapik.DecodeError(
+                        dev.akif.tapik.valuetypes.DecodeError(
                             message = "decoding failed",
                             cause = cause
                         )

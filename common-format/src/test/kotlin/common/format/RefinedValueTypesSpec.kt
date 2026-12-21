@@ -1,10 +1,13 @@
 package dev.akif.tapik.common.format
 
-import dev.akif.tapik.DecodeError
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.Format
 import dev.akif.tapik.ScalarSchema
 import dev.akif.tapik.SchemaType
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.valuetypes.RefinementException
+import dev.akif.tapik.valuetypes.SmartConstructor
+import dev.akif.tapik.valuetypes.ValueType
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -65,6 +68,7 @@ class RefinedValueTypesSpec :
                     DecodeResult::class
                 )
 
+            types.map { it.java.packageName }.distinct() shouldBe listOf("dev.akif.tapik.valuetypes")
             types.map { it.java.protectionDomain.codeSource.location }.distinct().size shouldBe 1
         }
 

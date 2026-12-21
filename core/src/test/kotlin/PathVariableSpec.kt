@@ -1,5 +1,7 @@
 package dev.akif.tapik
 
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe

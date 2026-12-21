@@ -1,10 +1,10 @@
 package dev.akif.tapik.target.ktor.client
 
 import dev.akif.tapik.ByteArrayFormat
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.MediaType
 import dev.akif.tapik.StringFormat
 import dev.akif.tapik.common.server.matchesRequestMediaType
+import dev.akif.tapik.valuetypes.DecodeResult
 
 /**
  * Validates response body framing and selects the compatible declared media type.

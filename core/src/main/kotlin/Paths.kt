@@ -1,5 +1,7 @@
 package dev.akif.tapik
 
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.time.Duration

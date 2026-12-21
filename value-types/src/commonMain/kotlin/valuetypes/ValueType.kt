@@ -1,4 +1,4 @@
-package dev.akif.tapik.common.format
+package dev.akif.tapik.valuetypes
 
 /**
  * A refined value type: a Kotlin type wrapping exactly one [Raw] value that satisfies the refinement's rules.

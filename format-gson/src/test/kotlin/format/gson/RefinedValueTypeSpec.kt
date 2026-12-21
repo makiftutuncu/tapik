@@ -5,8 +5,10 @@ import com.google.gson.GsonBuilder
 import dev.akif.tapik.*
 import dev.akif.tapik.common.format.PositiveInteger
 import dev.akif.tapik.common.format.SchemaDerivationException
-import dev.akif.tapik.common.format.SmartConstructor
-import dev.akif.tapik.common.format.ValueType
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.valuetypes.SmartConstructor
+import dev.akif.tapik.valuetypes.ValueType
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe

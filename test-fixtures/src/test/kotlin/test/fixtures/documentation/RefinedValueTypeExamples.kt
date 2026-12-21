@@ -3,12 +3,14 @@ package dev.akif.tapik.test.fixtures.documentation
 import com.google.gson.FieldNamingPolicy
 import com.google.gson.GsonBuilder
 import dev.akif.tapik.*
-import dev.akif.tapik.common.format.SmartConstructor
-import dev.akif.tapik.common.format.ValueType
 import dev.akif.tapik.common.format.refined
 import dev.akif.tapik.format.gson.withTapikTypes
 import dev.akif.tapik.format.jackson.TapikValueTypeModule
 import dev.akif.tapik.format.kotlinx.ValueTypeSerializer
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.valuetypes.SmartConstructor
+import dev.akif.tapik.valuetypes.ValueType
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain

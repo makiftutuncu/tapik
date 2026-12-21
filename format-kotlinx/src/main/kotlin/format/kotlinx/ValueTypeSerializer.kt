@@ -1,9 +1,9 @@
 package dev.akif.tapik.format.kotlinx
 
-import dev.akif.tapik.DecodeResult
-import dev.akif.tapik.common.format.RefinementException
-import dev.akif.tapik.common.format.SmartConstructor
-import dev.akif.tapik.common.format.ValueType
+import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.valuetypes.RefinementException
+import dev.akif.tapik.valuetypes.SmartConstructor
+import dev.akif.tapik.valuetypes.ValueType
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.SerialDescriptor

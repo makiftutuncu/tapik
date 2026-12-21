@@ -1,9 +1,9 @@
 package dev.akif.tapik.common.server
 
 import dev.akif.tapik.ByteArrayFormat
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.Format
 import dev.akif.tapik.StringFormat
+import dev.akif.tapik.valuetypes.DecodeResult
 
 /**
  * Decodes one raw string request value.

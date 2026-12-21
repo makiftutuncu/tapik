@@ -1,6 +1,7 @@
 package dev.akif.tapik.target.openapi
 
 import dev.akif.tapik.*
+import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonArray

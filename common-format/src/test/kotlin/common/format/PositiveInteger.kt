@@ -1,6 +1,8 @@
 package dev.akif.tapik.common.format
 
-import dev.akif.tapik.DecodeError
+import dev.akif.tapik.valuetypes.DecodeError
+import dev.akif.tapik.valuetypes.SmartConstructor
+import dev.akif.tapik.valuetypes.ValueType
 
 /** Test fixture: an [Int] greater than zero. */
 @JvmInline

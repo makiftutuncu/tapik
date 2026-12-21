@@ -1,8 +1,8 @@
 package dev.akif.tapik.common.format
 
 import dev.akif.tapik.ByteArrayFormat
-import dev.akif.tapik.DecodeResult
 import dev.akif.tapik.Schema
+import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
