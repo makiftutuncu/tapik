@@ -11,13 +11,13 @@ import dev.akif.tapik.common.plugin.GenerationTargetRegistry
 import dev.akif.tapik.common.plugin.claimedApiPackages
 import dev.akif.tapik.common.plugin.endpointTypesArtifact
 import dev.akif.tapik.common.plugin.targetConfigurationOf
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.target.ktor.server.KtorServerTarget
 import dev.akif.tapik.target.spring.restclient.RestClientTarget
 import dev.akif.tapik.test.fixtures.library.Authors
 import dev.akif.tapik.test.fixtures.library.Books
 import dev.akif.tapik.test.fixtures.library.Library
 import dev.akif.tapik.test.fixtures.library.Rentals
-import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
@@ -386,7 +386,7 @@ private val textFormat: ByteArrayFormat<String> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                decoder = Decoder { value -> Outcome.Success(value.decodeToString()) },
                 encoder = Encoder(String::encodeToByteArray)
             ),
         schema = ScalarSchema(SchemaType.STRING)

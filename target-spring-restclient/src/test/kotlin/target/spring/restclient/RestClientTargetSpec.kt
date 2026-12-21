@@ -5,11 +5,11 @@ import dev.akif.tapik.common.plugin.ArtifactKind
 import dev.akif.tapik.common.plugin.GenerationRequest
 import dev.akif.tapik.common.plugin.GenerationResult
 import dev.akif.tapik.common.plugin.targetConfigurationOf
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.test.fixtures.library.Authors
 import dev.akif.tapik.test.fixtures.library.Books
 import dev.akif.tapik.test.fixtures.library.Library
 import dev.akif.tapik.test.fixtures.library.Rentals
-import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
@@ -302,7 +302,7 @@ public object BinaryDownloads : Api() {
         Format(
             codec =
                 Codec(
-                    decoder = Decoder { bytes -> DecodeResult.Success(bytes) },
+                    decoder = Decoder { bytes -> Outcome.Success(bytes) },
                     encoder = Encoder { bytes -> bytes }
                 ),
             schema = ScalarSchema(SchemaType.STRING, format = "binary")
@@ -318,7 +318,7 @@ public object ResponseConformance : Api() {
         Format(
             codec =
                 Codec(
-                    decoder = Decoder { bytes -> DecodeResult.Success(bytes.decodeToString()) },
+                    decoder = Decoder { bytes -> Outcome.Success(bytes.decodeToString()) },
                     encoder = Encoder(String::encodeToByteArray)
                 ),
             schema = ScalarSchema(SchemaType.STRING)
@@ -359,7 +359,7 @@ public object RequestBodyAlternatives : Api() {
         Format(
             codec =
                 Codec(
-                    decoder = Decoder { bytes -> DecodeResult.Success(bytes.decodeToString()) },
+                    decoder = Decoder { bytes -> Outcome.Success(bytes.decodeToString()) },
                     encoder = Encoder(String::encodeToByteArray)
                 ),
             schema = ScalarSchema(SchemaType.STRING)
@@ -391,7 +391,7 @@ public object RestClientNamingCollisions : Api() {
         Format(
             codec =
                 Codec(
-                    decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                    decoder = Decoder { value -> Outcome.Success(value.decodeToString()) },
                     encoder = Encoder(String::encodeToByteArray)
                 ),
             schema = ScalarSchema(SchemaType.STRING)
@@ -451,7 +451,7 @@ private val restClientText: ByteArrayFormat<String> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                decoder = Decoder { value -> Outcome.Success(value.decodeToString()) },
                 encoder = Encoder(String::encodeToByteArray)
             ),
         schema = ScalarSchema(SchemaType.STRING)

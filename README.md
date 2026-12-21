@@ -87,7 +87,8 @@ The standalone Gradle plugin has its own verification command:
 ./scripts/verify-gradle.sh
 ```
 
-Build the value type publications into `value-types/build/repository` for local consumption:
+Build the outcome and value type publications into `value-types/build/repository` for local consumption.
+Use macOS to build all supported variants:
 
 ```shell
 ./plugin-gradle/gradlew -p value-types publishAllPublicationsToBuildRepository

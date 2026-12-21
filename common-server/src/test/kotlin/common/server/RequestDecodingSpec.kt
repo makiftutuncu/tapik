@@ -1,8 +1,8 @@
 package dev.akif.tapik.common.server
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -48,7 +48,7 @@ private val stringSchema: Schema = ScalarSchema(SchemaType.STRING)
 
 private val stringFormat: StringFormat<String> =
     Format(
-        codec = Codec(decoder = Decoder { value -> DecodeResult.Success(value) }, encoder = Encoder { value -> value }),
+        codec = Codec(decoder = Decoder { value -> Outcome.Success(value) }, encoder = Encoder { value -> value }),
         schema = stringSchema
     )
 
@@ -60,7 +60,7 @@ private val throwingStringFormat: StringFormat<String> =
 
 private val stringsFormat: Format<List<String>, List<String>> =
     Format(
-        codec = Codec(decoder = Decoder { value -> DecodeResult.Success(value) }, encoder = Encoder { value -> value }),
+        codec = Codec(decoder = Decoder { value -> Outcome.Success(value) }, encoder = Encoder { value -> value }),
         schema = ArraySchema(stringSchema)
     )
 
@@ -68,7 +68,7 @@ private val bytesFormat: ByteArrayFormat<String> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                decoder = Decoder { value -> Outcome.Success(value.decodeToString()) },
                 encoder = Encoder(String::encodeToByteArray)
             ),
         schema = stringSchema
@@ -78,7 +78,7 @@ private val failingBytesFormat: ByteArrayFormat<String> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { DecodeResult.Failure(DecodeError("invalid body")) },
+                decoder = Decoder { Outcome.Failure(OutcomeError("invalid body")) },
                 encoder = Encoder(String::encodeToByteArray)
             ),
         schema = stringSchema

@@ -11,8 +11,8 @@ import dev.akif.tapik.SchemaType
 import dev.akif.tapik.format.gson.GsonSchemaRegistry
 import dev.akif.tapik.format.gson.jsonBody
 import dev.akif.tapik.format.gson.withTapikTypes
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.test.fixtures.library.Book
-import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -35,7 +35,7 @@ class GsonFormatExamplesSpec :
             val schema = bookBody.format.schema.shouldBeInstanceOf<ObjectSchema>()
             schema.properties.keys.toList() shouldBe listOf("id", "title", "authors")
             val missingTitle = bookBody.format.decode("""{"id":"b1","authors":[]}""".encodeToByteArray())
-            (missingTitle as DecodeResult.Failure).errors.single().message shouldContain "$.title is required"
+            (missingTitle as Outcome.Failure).errors.single().message shouldContain "$.title is required"
         }
 
         test("register a schema for a type with a custom Gson adapter") {

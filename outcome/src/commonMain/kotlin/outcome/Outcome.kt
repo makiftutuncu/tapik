@@ -1,60 +1,60 @@
-package dev.akif.tapik.valuetypes
+package dev.akif.tapik.outcome
 
 /**
- * A structured decoding error.
+ * A structured error from an unsuccessful operation.
  *
  * @property message human-readable explanation of the failure.
- * @property location optional logical location of the invalid value.
+ * @property location optional logical location associated with the error.
  * @property cause optional exception that caused the failure.
  */
-data class DecodeError(
+data class OutcomeError(
     /** Human-readable explanation of the failure. */
     val message: String,
-    /** Optional logical location of the invalid value. */
+    /** Optional logical location associated with the error. */
     val location: String? = null,
     /** Optional exception that caused the failure. */
     val cause: Throwable? = null
 )
 
-/** The result of decoding a representation into a Kotlin value. */
-sealed interface DecodeResult<out Value : Any> {
-    /** A successfully decoded [value].
+/** The outcome of an operation that produces a Kotlin value or one or more errors. */
+sealed interface Outcome<out Value : Any> {
+    /** A successful operation with its [value].
      *
-     * @property value decoded Kotlin value.
+     * @property value value produced by the operation.
      */
     data class Success<Value : Any>(
-        /** Decoded Kotlin value. */
+        /** Value produced by the operation. */
         val value: Value
-    ) : DecodeResult<Value>
+    ) : Outcome<Value>
 
     /**
-     * One or more errors encountered while decoding.
+     * One or more errors reported by the operation.
      *
-     * @param errors decoding errors, copied in their original order.
+     * @param errors errors, copied in their original order.
      * @throws IllegalArgumentException when [errors] is empty.
      */
     class Failure(
-        errors: List<DecodeError>
-    ) : DecodeResult<Nothing> {
-        /** Unmodifiable snapshot of errors in decoding order. */
-        val errors: List<DecodeError> = buildList { addAll(errors) }
+        errors: List<OutcomeError>
+    ) : Outcome<Nothing> {
+        /** Unmodifiable snapshot of errors in the original order. */
+        val errors: List<OutcomeError> = buildList { addAll(errors) }
 
         init {
-            require(this.errors.isNotEmpty()) { "A decode failure must contain at least one error" }
+            require(this.errors.isNotEmpty()) { "A failure must contain at least one error" }
         }
 
         /**
          * Creates a failure containing one [error].
          *
-         * @param error decoding error to include.
+         * @param error error to include.
          */
-        constructor(error: DecodeError) : this(listOf(error))
+        constructor(error: OutcomeError) : this(listOf(error))
 
         /** Returns [errors] for destructuring. */
-        operator fun component1(): List<DecodeError> = errors
+        operator fun component1(): List<OutcomeError> = errors
 
         /** Returns a copy, snapshotting structural collection inputs. */
-        fun copy(errors: List<DecodeError> = this.errors): Failure = Failure(errors)
+        fun copy(errors: List<OutcomeError> = this.errors): Failure = Failure(errors)
 
         /** Compares this value with [other]. */
         override fun equals(other: Any?): Boolean =

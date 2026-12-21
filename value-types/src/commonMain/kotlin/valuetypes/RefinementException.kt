@@ -1,5 +1,7 @@
 package dev.akif.tapik.valuetypes
 
+import dev.akif.tapik.outcome.OutcomeError
+
 /**
  * A raw value rejected by a refined type's [SmartConstructor].
  *
@@ -8,7 +10,7 @@ package dev.akif.tapik.valuetypes
  * @property errors the validation errors, in order.
  */
 class RefinementException(
-    val errors: List<DecodeError>
+    val errors: List<OutcomeError>
 ) : IllegalArgumentException(
         errors.joinToString(", ") { error -> error.message },
         errors.firstNotNullOfOrNull { error -> error.cause }

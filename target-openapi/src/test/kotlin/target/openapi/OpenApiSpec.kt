@@ -1,9 +1,9 @@
 package dev.akif.tapik.target.openapi
 
 import dev.akif.tapik.*
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.test.fixtures.library.Books
 import dev.akif.tapik.test.fixtures.library.Library
-import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
@@ -616,7 +616,7 @@ private fun openApiBody(schema: Schema): Body<String> =
             Format(
                 codec =
                     Codec(
-                        decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                        decoder = Decoder { value -> Outcome.Success(value.decodeToString()) },
                         encoder = Encoder(String::encodeToByteArray)
                     ),
                 schema = schema

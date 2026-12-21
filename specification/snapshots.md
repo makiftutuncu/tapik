@@ -8,7 +8,7 @@ containers. Destructuring has the same boundary as property access. Value equali
 
 | Area | Protected structure |
 | --- | --- |
-| Core decoding | `DecodeResult.Failure.errors`; successful values retain caller identity |
+| Core decoding | `Outcome.Failure.errors`; successful values retain caller identity |
 | Core API values | URI segments, endpoint tags, and status sets |
 | Core schemas | Enum values, object properties, union alternatives, and discriminator mappings |
 | API and tuple views | API endpoint/inclusion lists and tuple value lists are fresh views; changing a view cannot change the source |

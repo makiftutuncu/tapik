@@ -1,6 +1,6 @@
 package dev.akif.tapik.format.kotlinx
 
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.valuetypes.RefinementException
 import dev.akif.tapik.valuetypes.SmartConstructor
 import dev.akif.tapik.valuetypes.ValueType
@@ -26,7 +26,7 @@ import java.util.WeakHashMap
  * value class Isbn private constructor(override val get: String) : ValueType<String, Isbn> {
  *     companion object : SmartConstructor<String, Isbn>(
  *         constructor = ::Isbn,
- *         validation = { raw -> if (raw.length == 13) null else DecodeError("ISBN must have 13 digits") }
+ *         validation = { raw -> if (raw.length == 13) null else OutcomeError("ISBN must have 13 digits") }
  *     )
  * }
  *
@@ -72,8 +72,8 @@ abstract class ValueTypeSerializer<Raw : Any, Self : ValueType<Raw, Self>>(
 
     override fun deserialize(decoder: Decoder): Self =
         when (val result = constructor.of(decoder.decodeSerializableValue(rawSerializer))) {
-            is DecodeResult.Success -> result.value
-            is DecodeResult.Failure -> throw RefinementException(result.errors)
+            is Outcome.Success -> result.value
+            is Outcome.Failure -> throw RefinementException(result.errors)
         }
 }
 

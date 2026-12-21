@@ -1,7 +1,7 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
@@ -9,9 +9,9 @@ import io.kotest.matchers.types.shouldBeSameInstanceAs
 class StructuralSnapshotSpec :
     FunSpec({
         test("failure construction and copy snapshot errors and protect destructuring") {
-            val error = DecodeError("invalid")
+            val error = OutcomeError("invalid")
             val errors = mutableListOf(error)
-            val failure = DecodeResult.Failure(errors)
+            val failure = Outcome.Failure(errors)
             val copy = failure.copy(errors = errors)
             val hash = failure.hashCode()
             errors.clear()
@@ -67,7 +67,7 @@ class StructuralSnapshotSpec :
 
         test("domain values are retained by identity rather than copied") {
             val value = mutableListOf("owned by caller")
-            DecodeResult.Success(value).value shouldBeSameInstanceAs value
+            Outcome.Success(value).value shouldBeSameInstanceAs value
             Tuple1<List<String>, List<String>>(value).values.single() shouldBeSameInstanceAs value
         }
 

@@ -171,8 +171,8 @@ One generic format combines a codec and schema:
 Format<Value, Representation>
 ```
 
-Both types are non-null. A codec uses tapik's dependency-free `DecodeResult`, whose failure contains one or more
-`DecodeError` values. A decode error has a message and may retain a cause and a string location. Custom decoders return
+Both types are non-null. A codec uses tapik's dependency-free `Outcome`, whose failure contains one or more
+`OutcomeError` values. A decode error has a message and may retain a cause and a string location. Custom decoders return
 failures for invalid input; exceptions thrown by custom decoders or encoders propagate to the caller. Schemas are
 untyped; the enclosing `Format<Value, Representation>` establishes their relationship to the Kotlin type.
 
@@ -363,7 +363,7 @@ against the derived schema before binding. Every non-null Kotlin property is req
 nullable properties may be absent or `null`, and an absent nullable property decodes as `null` even when its constructor
 declares a default. Scalars must have their schema's JSON kind, enums one of their encoded values, and arrays, maps, and
 objects their schema's shape at every depth, including through recursive references. A violation is a
-`DecodeResult.Failure`, like any other decoding failure. Encoding uses the supplied `Gson` unchanged, so whether a
+`Outcome.Failure`, like any other decoding failure. Encoding uses the supplied `Gson` unchanged, so whether a
 `null` property is omitted or written follows its `serializeNulls` setting; derived schemas mark nullable properties as
 optional either way.
 
@@ -404,8 +404,13 @@ Decoding still parses strict JSON and rejects a decoded `null` root value.
 
 ### Refined value types
 
+The independently consumable `tapik-outcome` Kotlin Multiplatform module defines `Outcome<T>` and `OutcomeError`
+in `dev.akif.tapik.outcome`. Domain validation and format decoders use the same result and error types. The module
+depends only on the Kotlin standard library. The JVM API core and the common value types depend on it.
+
 A refined value type is a Kotlin type that wraps exactly one raw value and only admits raw values satisfying a
-predicate. `dev.akif:tapik-common-format` provides the building blocks, and every format integration depends on it.
+predicate. `dev.akif:tapik-value-types` provides the building blocks, and the format integrations use them through
+`dev.akif:tapik-common-format`.
 tapik ships no concrete refined types; users define them for their own domains:
 
 ```kotlin
@@ -413,20 +418,20 @@ tapik ships no concrete refined types; users define them for their own domains:
 value class PositiveInteger private constructor(override val get: Int) : ValueType<Int, PositiveInteger> {
     companion object : SmartConstructor<Int, PositiveInteger>(
         constructor = ::PositiveInteger,
-        validation = { raw -> if (raw > 0) null else DecodeError("Expected a positive integer, got $raw") }
+        validation = { raw -> if (raw > 0) null else OutcomeError("Expected a positive integer, got $raw") }
     )
 }
 ```
 
 - `ValueType<Raw, Self>` exposes the raw value through `get`. `Self` is the implementing type itself.
 - `SmartConstructor<Raw, Self>` is the refined type's companion object. Its `validation` function returns `null` for a
-  valid raw value or the `DecodeError` describing why it is invalid. The refined type owns that error entirely: its
-  message, location, and cause. `of` returns a `DecodeResult<Self>` carrying that error unchanged, `orNull` returns a
+  valid raw value or the `OutcomeError` describing why it is invalid. The refined type owns that error entirely: its
+  message, location, and cause. `of` returns a `Outcome<Self>` carrying that error unchanged, `orNull` returns a
   nullable value, and `orThrow` throws `RefinementException`, an `IllegalArgumentException` carrying the errors.
-- The `tapik-value-types` Kotlin Multiplatform artifact provides `ValueType`, `SmartConstructor`,
-  `RefinementException`, `DecodeError`, and `DecodeResult` in `dev.akif.tapik.valuetypes`. It can be used from
+- The `tapik-value-types` Kotlin Multiplatform artifact provides `ValueType`, `SmartConstructor`, and
+  `RefinementException` in `dev.akif.tapik.valuetypes`. It exposes `tapik-outcome` as a dependency and can be used from
   `commonMain` on JVM-compatible targets, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64 without a
-  dependency on HTTP or reflection. The JVM artifact uses tapik's Java 25 target. The JVM core and format integrations
+  dependency on HTTP or reflection. The JVM artifacts use tapik's Java 25 target. The format integrations
   use the same declarations through `tapik-value-types-jvm`.
 - A refined type may be a value class or an ordinary class. Its raw type is read from its `ValueType` supertype and must
   be a concrete type. Its smart constructor is its companion object.
@@ -436,8 +441,8 @@ value class PositiveInteger private constructor(override val get: Int) : ValueTy
 
 Refined types are transparent on the wire and in schemas: every format encodes the raw value exactly as it would encode
 `Raw`, and derives exactly the raw type's schema, without naming it after the refined type. Decoding always reads a
-`Raw` value and passes it to `SmartConstructor.of`; a refinement failure is a `DecodeResult.Failure` carrying the smart
-constructor's `DecodeError` values unchanged, at every position: root values, object properties, nullable values,
+`Raw` value and passes it to `SmartConstructor.of`; a refinement failure is a `Outcome.Failure` carrying the smart
+constructor's `OutcomeError` values unchanged, at every position: root values, object properties, nullable values,
 collection elements, and map values. Integrations throw `RefinementException` from inside their serialization
 libraries, and derived formats return its errors even when the library wraps it in another exception. A schema registry registration for the refined type still takes precedence over transparent derivation.
 

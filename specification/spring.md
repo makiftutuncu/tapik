@@ -278,7 +278,7 @@ the target adds Spring mapping names, Spring parameter binding, and its method r
 
 Generated Spring adapter methods receive wire values rather than asking Spring to convert endpoint values. They decode
 path variables, query parameters, headers, and bodies through the formats attached to the endpoint. A decoder's
-`DecodeResult.Failure` and fixed-header mismatches produce `400 Bad Request`. Exceptions thrown directly by custom
+`Outcome.Failure` and fixed-header mismatches produce `400 Bad Request`. Exceptions thrown directly by custom
 decoders propagate through Spring. `CONNECT` and `QUERY` fail generation because Spring WebMVC cannot map them.
 
 A remaining path uses Spring's terminal `{*name}` mapping and is exposed to handlers as `List<String>`. Its one-or-more

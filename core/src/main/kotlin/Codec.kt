@@ -1,14 +1,14 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 
 /** Decodes a serialized [Representation] into a [Value]. */
 fun interface Decoder<in Representation : Any, out Value : Any> {
     /**
-     * Decodes [representation]. Return [DecodeResult.Failure] for invalid input; exceptions thrown by this decoder
+     * Decodes [representation]. Return [Outcome.Failure] for invalid input; exceptions thrown by this decoder
      * propagate to the caller.
      */
-    fun decode(representation: Representation): DecodeResult<Value>
+    fun decode(representation: Representation): Outcome<Value>
 }
 
 /** Encodes a [Value] into its serialized [Representation]. */
@@ -32,7 +32,7 @@ data class Codec<Value : Any, Representation : Any>(
     val encoder: Encoder<Value, Representation>
 ) {
     /** Decodes [representation]; exceptions thrown by [decoder] propagate to the caller. */
-    fun decode(representation: Representation): DecodeResult<Value> = decoder.decode(representation)
+    fun decode(representation: Representation): Outcome<Value> = decoder.decode(representation)
 
     /** Encodes [value]; exceptions thrown by [encoder] propagate to the caller. */
     fun encode(value: Value): Representation = encoder.encode(value)

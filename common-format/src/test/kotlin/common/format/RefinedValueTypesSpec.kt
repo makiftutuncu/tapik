@@ -3,8 +3,8 @@ package dev.akif.tapik.common.format
 import dev.akif.tapik.Format
 import dev.akif.tapik.ScalarSchema
 import dev.akif.tapik.SchemaType
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import dev.akif.tapik.valuetypes.RefinementException
 import dev.akif.tapik.valuetypes.SmartConstructor
 import dev.akif.tapik.valuetypes.ValueType
@@ -30,7 +30,11 @@ class Slug private constructor(
             if (raw.matches(Regex("[a-z0-9-]+"))) {
                 null
             } else {
-                DecodeError("Invalid Slug value '$raw': must be a lowercase slug", location = "slug", cause = SlugCause)
+                OutcomeError(
+                    "Invalid Slug value '$raw': must be a lowercase slug",
+                    location = "slug",
+                    cause = SlugCause
+                )
             }
         }
     )
@@ -58,48 +62,45 @@ class PartlyGuarded private constructor(
 
 class RefinedValueTypesSpec :
     FunSpec({
-        test("ships the portable refinement and decoding types together") {
-            val types =
-                listOf(
-                    ValueType::class,
-                    SmartConstructor::class,
-                    RefinementException::class,
-                    DecodeError::class,
-                    DecodeResult::class
-                )
+        test("ships portable outcomes independently of the value-type factories") {
+            val valueTypes = listOf(ValueType::class, SmartConstructor::class, RefinementException::class)
+            val outcomes = listOf(Outcome::class, OutcomeError::class)
 
-            types.map { it.java.packageName }.distinct() shouldBe listOf("dev.akif.tapik.valuetypes")
-            types.map { it.java.protectionDomain.codeSource.location }.distinct().size shouldBe 1
+            valueTypes.map { it.java.packageName }.distinct() shouldBe listOf("dev.akif.tapik.valuetypes")
+            outcomes.map { it.java.packageName }.distinct() shouldBe listOf("dev.akif.tapik.outcome")
+            val valueTypeSource = valueTypes.map { it.java.protectionDomain.codeSource.location }.distinct().single()
+            val outcomeSource = outcomes.map { it.java.protectionDomain.codeSource.location }.distinct().single()
+            (valueTypeSource != outcomeSource) shouldBe true
         }
 
         context("SmartConstructor") {
             test("constructs valid raw values") {
-                PositiveInteger.of(1) shouldBe DecodeResult.Success(PositiveInteger.orThrow(1))
+                PositiveInteger.of(1) shouldBe Outcome.Success(PositiveInteger.orThrow(1))
                 PositiveInteger.orNull(2) shouldBe PositiveInteger.orThrow(2)
                 PositiveInteger.orThrow(3) shouldBe PositiveInteger.orThrow(3)
             }
 
             test("names the refined type, the raw value, and the validation error") {
                 PositiveInteger.of(0) shouldBe
-                    DecodeResult.Failure(
-                        DecodeError("Invalid PositiveInteger value '0': must be greater than zero")
+                    Outcome.Failure(
+                        OutcomeError("Invalid PositiveInteger value '0': must be greater than zero")
                     )
                 PositiveInteger.orNull(0) shouldBe null
                 val exception = shouldThrow<RefinementException> { PositiveInteger.orThrow(-1) }
                 exception.message shouldBe "Invalid PositiveInteger value '-1': must be greater than zero"
                 exception.errors shouldBe
-                    listOf(DecodeError("Invalid PositiveInteger value '-1': must be greater than zero"))
+                    listOf(OutcomeError("Invalid PositiveInteger value '-1': must be greater than zero"))
             }
 
             test("keep the use-site error's location and cause") {
                 val error =
-                    DecodeError(
+                    OutcomeError(
                         message = "Invalid Slug value 'A': must be a lowercase slug",
                         location = "slug",
                         cause = SlugCause
                     )
 
-                Slug.of("A") shouldBe DecodeResult.Failure(error)
+                Slug.of("A") shouldBe Outcome.Failure(error)
                 shouldThrow<RefinementException> { Slug.orThrow("A") }.cause shouldBe SlugCause
             }
         }
@@ -111,7 +112,7 @@ class RefinedValueTypesSpec :
                 refined.type shouldBe PositiveInteger::class
                 refined.rawType shouldBe typeOf<Int>()
                 refined.constructor shouldBe PositiveInteger
-                refined.decode(4) shouldBe DecodeResult.Success(PositiveInteger.orThrow(4))
+                refined.decode(4) shouldBe Outcome.Success(PositiveInteger.orThrow(4))
                 refined.encode(PositiveInteger.orThrow(4)) shouldBe 4
             }
 
@@ -119,7 +120,7 @@ class RefinedValueTypesSpec :
                 val refined = requireNotNull(refinedValueTypeOf(Slug::class))
 
                 refined.rawType shouldBe typeOf<String>()
-                (refined.decode("Not a slug") as DecodeResult.Failure).errors.single().message shouldBe
+                (refined.decode("Not a slug") as Outcome.Failure).errors.single().message shouldBe
                     "Invalid Slug value 'Not a slug': must be a lowercase slug"
             }
 
@@ -142,11 +143,11 @@ class RefinedValueTypesSpec :
 
         context("decodeCatching") {
             test("return refinement errors found in an exception's cause chain unchanged") {
-                val error = DecodeError("refined", location = "$.slug")
+                val error = OutcomeError("refined", location = "$.slug")
 
                 decodeCatching<String>("failed") {
                     throw IllegalStateException("wrapper", RefinementException(listOf(error)))
-                } shouldBe DecodeResult.Failure(error)
+                } shouldBe Outcome.Failure(error)
             }
         }
 
@@ -156,18 +157,18 @@ class RefinedValueTypesSpec :
             test("keeps the raw representation and schema") {
                 positiveIntegers.schema shouldBe ScalarSchema(SchemaType.INTEGER, "int32")
                 positiveIntegers.encode(PositiveInteger.orThrow(42)) shouldBe "42"
-                positiveIntegers.decode("42") shouldBe DecodeResult.Success(PositiveInteger.orThrow(42))
+                positiveIntegers.decode("42") shouldBe Outcome.Success(PositiveInteger.orThrow(42))
             }
 
             test("fails decoding through the smart constructor") {
                 positiveIntegers.decode("0") shouldBe
-                    DecodeResult.Failure(
-                        DecodeError("Invalid PositiveInteger value '0': must be greater than zero")
+                    Outcome.Failure(
+                        OutcomeError("Invalid PositiveInteger value '0': must be greater than zero")
                     )
             }
 
             test("keeps raw decoding failures") {
-                (positiveIntegers.decode("zero") is DecodeResult.Failure) shouldBe true
+                (positiveIntegers.decode("zero") is Outcome.Failure) shouldBe true
             }
         }
     })

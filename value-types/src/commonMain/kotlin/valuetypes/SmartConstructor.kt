@@ -1,9 +1,12 @@
 package dev.akif.tapik.valuetypes
 
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
+
 /**
  * Validating constructor of the refined [ValueType] [Self], intended as [Self]'s companion object.
  *
- * Format integrations decode a refined value by decoding a [Raw] value and passing it to [of]. The [DecodeError] that
+ * Format integrations decode a refined value by decoding a [Raw] value and passing it to [of]. The [OutcomeError] that
  * [validation] returns reaches the caller unchanged, including its message, location, and cause.
  *
  * Declare every constructor of [Self] private and pass it as [constructor], so this smart constructor is the only way to
@@ -19,7 +22,7 @@ package dev.akif.tapik.valuetypes
  */
 abstract class SmartConstructor<Raw : Any, out Self : ValueType<Raw, Self>>(
     private val constructor: (Raw) -> Self,
-    private val validation: (Raw) -> DecodeError? = { null }
+    private val validation: (Raw) -> OutcomeError? = { null }
 ) {
     /**
      * Validates [rawValue] and constructs the refined value.
@@ -27,10 +30,10 @@ abstract class SmartConstructor<Raw : Any, out Self : ValueType<Raw, Self>>(
      * @param rawValue raw value to refine.
      * @return the refined value, or a failure carrying the error returned by validation.
      */
-    fun of(rawValue: Raw): DecodeResult<Self> =
+    fun of(rawValue: Raw): Outcome<Self> =
         when (val error = validation(rawValue)) {
-            null -> DecodeResult.Success(constructor(rawValue))
-            else -> DecodeResult.Failure(error)
+            null -> Outcome.Success(constructor(rawValue))
+            else -> Outcome.Failure(error)
         }
 
     /**
@@ -41,8 +44,8 @@ abstract class SmartConstructor<Raw : Any, out Self : ValueType<Raw, Self>>(
      */
     fun orNull(rawValue: Raw): Self? =
         when (val result = of(rawValue)) {
-            is DecodeResult.Failure -> null
-            is DecodeResult.Success -> result.value
+            is Outcome.Failure -> null
+            is Outcome.Success -> result.value
         }
 
     /**
@@ -54,7 +57,7 @@ abstract class SmartConstructor<Raw : Any, out Self : ValueType<Raw, Self>>(
      */
     fun orThrow(rawValue: Raw): Self =
         when (val result = of(rawValue)) {
-            is DecodeResult.Failure -> throw RefinementException(result.errors)
-            is DecodeResult.Success -> result.value
+            is Outcome.Failure -> throw RefinementException(result.errors)
+            is Outcome.Success -> result.value
         }
 }

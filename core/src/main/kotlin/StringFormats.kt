@@ -1,7 +1,7 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.time.Duration
@@ -18,7 +18,7 @@ import java.util.UUID
  * Default formats whose serialized representation is [String].
  *
  * Strings pass through unchanged. Booleans accept only `true` and `false`. Other formats use their standard Kotlin or
- * JDK parsers and encoders; parse failures return [DecodeResult.Failure].
+ * JDK parsers and encoders; parse failures return [Outcome.Failure].
  */
 object StringFormats : FormatDefaults<String> {
     override val boolean: StringFormat<Boolean> =
@@ -50,7 +50,7 @@ object StringFormats : FormatDefaults<String> {
 
     override val string: StringFormat<String> =
         Format(
-            codec = Codec(decoder = Decoder { DecodeResult.Success(it) }, encoder = Encoder { it }),
+            codec = Codec(decoder = Decoder { Outcome.Success(it) }, encoder = Encoder { it }),
             schema = ScalarSchema(SchemaType.STRING)
         )
 
@@ -104,10 +104,10 @@ private fun <Value : Any> parsingFormat(
                 decoder =
                     Decoder { representation ->
                         try {
-                            DecodeResult.Success(decode(representation))
+                            Outcome.Success(decode(representation))
                         } catch (cause: Exception) {
-                            DecodeResult.Failure(
-                                DecodeError(
+                            Outcome.Failure(
+                                OutcomeError(
                                     message = "Cannot decode '$representation' as $typeName",
                                     cause = cause
                                 )

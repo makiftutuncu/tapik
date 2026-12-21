@@ -73,8 +73,14 @@ signed during a release build. POM-packaged artifacts do not attach empty source
 Publication is opt-in through the Maven `release` profile. Ordinary builds, including CI's `./mvnw verify`, neither
 load signing credentials nor contact Central. `./mvnw -Prelease -Dgpg.skip=true verify` is the credential-free local
 check for release packaging; it must attach a `sources` JAR and a `javadoc` JAR to every production JAR module. An
-authenticated `./mvnw -Prelease clean deploy` creates one reactor-wide Central deployment, publishes it automatically,
-and waits for publication to finish.
+authenticated `./mvnw -Prelease clean deploy` publishes the JVM-only reactor modules and waits for publication.
+
+The `tapik-outcome` and `tapik-value-types` Gradle build publishes both root modules, their Gradle metadata, and the
+JVM, JS, iOS ARM64, iOS simulator ARM64, and macOS ARM64 variants from a single macOS runner. Maven builds the same JVM
+sources for reactor and local verification, but excludes both JVM coordinates from its Central deployment. Both
+Multiplatform roots and all platform variants must be visible on Central before Maven publication. The Gradle plugin
+publication waits for the full library release. Release rehearsal verifies the Gradle metadata and actual artifacts
+without credentials.
 
 Modules whose folder begins with `test-` or `example-` remain installable for reactor and local integration builds, but
 release packaging does not attach publication artifacts to them and Central deployment excludes them. The parent POM
@@ -107,8 +113,8 @@ performed by the rehearsal.
 tapik starts with one `dev.akif:tapik-core` artifact. Add another artifact only when a specification needs an
 independently consumable boundary. Maven module folders are flat beneath the repository root and omit the
 `tapik-` artifact prefix. Runtime and integration modules, except for `core`, begin with exactly one role prefix:
-`common-`, `example-`, `format-`, `plugin-`, `target-`, or `test-`. The structural `bom` module is the other unprefixed
-exception. Artifacts add `tapik-` before the complete module folder name. The Kotlin serialization
+`common-`, `example-`, `format-`, `plugin-`, `target-`, or `test-`. The structural `bom` and portable `outcome` and
+`value-types` libraries have no role prefix. Artifacts add `tapik-` before the complete module folder name. The Kotlin serialization
 integration is therefore `dev.akif:tapik-format-kotlinx` with packages under `dev.akif.tapik.format.kotlinx`.
 
 `plugin-` is reserved for integrations invoked by a compiler or build tool. Modules implementing the host-neutral
@@ -122,6 +128,8 @@ directly beneath `src/main/kotlin` or `src/test/kotlin`; subpackage paths begin 
 | --- | --- |
 | `bom` | `dev.akif:tapik-bom` |
 | `core` | `dev.akif:tapik-core` |
+| `outcome` | `dev.akif:tapik-outcome-jvm` |
+| `value-types` | `dev.akif:tapik-value-types-jvm` |
 | `common-format` | `dev.akif:tapik-common-format` |
 | `common-plugin` | `dev.akif:tapik-common-plugin` |
 | `common-server` | `dev.akif:tapik-common-server` |

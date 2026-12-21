@@ -2,7 +2,7 @@ package com.example.library.contract
 
 import dev.akif.tapik.*
 import dev.akif.tapik.format.jackson.jsonBody
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 
 /** Operations concerning authors. */
 class Authors : Api() {
@@ -16,7 +16,7 @@ class Authors : Api() {
             Format(
                 codec =
                     Codec(
-                        decoder = Decoder { bytes -> DecodeResult.Success(bytes.decodeToString()) },
+                        decoder = Decoder { bytes -> Outcome.Success(bytes.decodeToString()) },
                         encoder = Encoder(String::encodeToByteArray)
                     ),
                 schema = ScalarSchema(SchemaType.STRING)

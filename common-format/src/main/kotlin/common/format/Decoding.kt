@@ -1,7 +1,7 @@
 package dev.akif.tapik.common.format
 
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import dev.akif.tapik.valuetypes.RefinementException
 
 /**
@@ -12,12 +12,12 @@ import dev.akif.tapik.valuetypes.RefinementException
 inline fun <Value : Any> decodeCatching(
     fallbackMessage: String,
     decode: () -> Value
-): DecodeResult<Value> =
+): Outcome<Value> =
     try {
-        DecodeResult.Success(decode())
+        Outcome.Success(decode())
     } catch (cause: Exception) {
-        refinementFailure(cause) ?: DecodeResult.Failure(
-            DecodeError(
+        refinementFailure(cause) ?: Outcome.Failure(
+            OutcomeError(
                 message = cause.message ?: fallbackMessage,
                 cause = cause
             )
@@ -26,11 +26,11 @@ inline fun <Value : Any> decodeCatching(
 
 /** Returns the errors of a [RefinementException] in [exception]'s cause chain, or `null`. */
 @PublishedApi
-internal fun refinementFailure(exception: Throwable): DecodeResult.Failure? =
+internal fun refinementFailure(exception: Throwable): Outcome.Failure? =
     generateSequence(exception) { current -> current.cause?.takeIf { cause -> cause !== current } }
         .take(MAX_CAUSE_DEPTH)
         .filterIsInstance<RefinementException>()
         .firstOrNull()
-        ?.let { refinement -> DecodeResult.Failure(refinement.errors) }
+        ?.let { refinement -> Outcome.Failure(refinement.errors) }
 
 private const val MAX_CAUSE_DEPTH = 32

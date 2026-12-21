@@ -46,6 +46,7 @@
 
     <modules>
         <module>bom</module>
+        <module>outcome</module>
         <module>value-types</module>
         <module>core</module>
         <module>plugin-compiler</module>
@@ -430,6 +431,8 @@
                             <waitUntil>published</waitUntil>
                             <skipPublishing>${central.skipPublishing}</skipPublishing>
                             <excludeArtifacts>
+                                <excludeArtifact>tapik-outcome-jvm</excludeArtifact>
+                                <excludeArtifact>tapik-value-types-jvm</excludeArtifact>
                                 <excludeArtifact>tapik-test-fixtures</excludeArtifact>
                                 <excludeArtifact>tapik-example-contract</excludeArtifact>
                                 <excludeArtifact>tapik-example-application</excludeArtifact>

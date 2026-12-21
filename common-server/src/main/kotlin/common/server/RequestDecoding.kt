@@ -3,7 +3,7 @@ package dev.akif.tapik.common.server
 import dev.akif.tapik.ByteArrayFormat
 import dev.akif.tapik.Format
 import dev.akif.tapik.StringFormat
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 
 /**
  * Decodes one raw string request value.
@@ -59,11 +59,11 @@ fun <Value : Any> decodeRequest(
     fail: (String) -> Nothing
 ): Value = format.decode(raw).valueOr(location, fail)
 
-private fun <Value : Any> DecodeResult<Value>.valueOr(
+private fun <Value : Any> Outcome<Value>.valueOr(
     location: String,
     fail: (String) -> Nothing
 ): Value =
     when (this) {
-        is DecodeResult.Success -> value
-        is DecodeResult.Failure -> fail("Cannot decode $location: " + errors.joinToString { it.message })
+        is Outcome.Success -> value
+        is Outcome.Failure -> fail("Cannot decode $location: " + errors.joinToString { it.message })
     }

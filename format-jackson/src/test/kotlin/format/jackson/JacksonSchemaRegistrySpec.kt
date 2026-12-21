@@ -3,7 +3,7 @@ package dev.akif.tapik.format.jackson
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonValue
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -24,8 +24,8 @@ class JacksonSchemaRegistrySpec :
 
             dateFormat.schema shouldBe ScalarSchema(SchemaType.STRING, "date")
             instantFormat.schema shouldBe ScalarSchema(SchemaType.STRING, "date-time")
-            dateFormat.decode(dateFormat.encode(date)) shouldBe DecodeResult.Success(date)
-            instantFormat.decode(instantFormat.encode(instant)) shouldBe DecodeResult.Success(instant)
+            dateFormat.decode(dateFormat.encode(date)) shouldBe Outcome.Success(date)
+            instantFormat.decode(instantFormat.encode(instant)) shouldBe Outcome.Success(instant)
 
             val schema = jsonFormat<TemporalValues>().schema.shouldBeInstanceOf<ObjectSchema>()
             schema.properties.getValue("date").schema shouldBe ScalarSchema(SchemaType.STRING, "date")
@@ -74,7 +74,7 @@ class JacksonSchemaRegistrySpec :
                     idsByName = mapOf("featured" to RegisteredWireId("book-3")),
                     homepage = URI("https://tapik.akif.dev")
                 )
-            format.decode(format.encode(value)) shouldBe DecodeResult.Success(value)
+            format.decode(format.encode(value)) shouldBe Outcome.Success(value)
         }
 
         test("apply registered schemas to Kotlin value-class properties before unboxing") {

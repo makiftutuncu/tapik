@@ -1,7 +1,7 @@
 package dev.akif.tapik.format.kotlinx
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -31,8 +31,8 @@ class KotlinxSchemaRegistrySpec :
 
             dateFormat.schema shouldBe ScalarSchema(SchemaType.STRING, "date")
             instantFormat.schema shouldBe ScalarSchema(SchemaType.STRING, "date-time")
-            dateFormat.decode(dateFormat.encode(date)) shouldBe DecodeResult.Success(date)
-            instantFormat.decode(instantFormat.encode(instant)) shouldBe DecodeResult.Success(instant)
+            dateFormat.decode(dateFormat.encode(date)) shouldBe Outcome.Success(date)
+            instantFormat.decode(instantFormat.encode(instant)) shouldBe Outcome.Success(instant)
 
             deriveSchema(ListSerializer(LocalDateSerializer.nullable)) shouldBe
                 ArraySchema(NullableSchema(ScalarSchema(SchemaType.STRING, "date")))
@@ -67,7 +67,7 @@ class KotlinxSchemaRegistrySpec :
                     ids = listOf(RegisteredWireId("book-2")),
                     idsByName = mapOf("featured" to RegisteredWireId("book-3"))
                 )
-            format.decode(format.encode(value)) shouldBe DecodeResult.Success(value)
+            format.decode(format.encode(value)) shouldBe Outcome.Success(value)
         }
 
         test("invoke schema providers with the resolved descriptor") {

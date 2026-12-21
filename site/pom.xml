@@ -194,6 +194,8 @@
                         <include>${project.basedir}/Module.md</include>
                     </includes>
                     <sourceDirectories>
+                        <dir>${project.basedir}/../outcome/src/commonMain/kotlin</dir>
+                        <dir>${project.basedir}/../value-types/src/commonMain/kotlin</dir>
                         <dir>${project.basedir}/../core/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-format/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-plugin/src/main/kotlin</dir>

@@ -1,6 +1,6 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -27,21 +27,21 @@ class StringFormatsSpec :
         }
 
         test("provide string and scalar formats") {
-            format.string.decode("tapik") shouldBe DecodeResult.Success("tapik")
-            format.boolean.decode("true") shouldBe DecodeResult.Success(true)
-            format.byte.decode("8") shouldBe DecodeResult.Success(8.toByte())
-            format.short.decode("16") shouldBe DecodeResult.Success(16.toShort())
-            format.int.decode("32") shouldBe DecodeResult.Success(32)
-            format.long.decode("64") shouldBe DecodeResult.Success(64L)
-            format.float.decode("1.5") shouldBe DecodeResult.Success(1.5F)
-            format.double.decode("2.5") shouldBe DecodeResult.Success(2.5)
+            format.string.decode("tapik") shouldBe Outcome.Success("tapik")
+            format.boolean.decode("true") shouldBe Outcome.Success(true)
+            format.byte.decode("8") shouldBe Outcome.Success(8.toByte())
+            format.short.decode("16") shouldBe Outcome.Success(16.toShort())
+            format.int.decode("32") shouldBe Outcome.Success(32)
+            format.long.decode("64") shouldBe Outcome.Success(64L)
+            format.float.decode("1.5") shouldBe Outcome.Success(1.5F)
+            format.double.decode("2.5") shouldBe Outcome.Success(2.5)
             format.bigInteger.decode("12345678901234567890") shouldBe
-                DecodeResult.Success(BigInteger("12345678901234567890"))
+                Outcome.Success(BigInteger("12345678901234567890"))
             format.bigDecimal.decode("1234567890.123456789") shouldBe
-                DecodeResult.Success(BigDecimal("1234567890.123456789"))
+                Outcome.Success(BigDecimal("1234567890.123456789"))
 
             val uuid = UUID.fromString("123e4567-e89b-12d3-a456-426614174000")
-            format.uuid.decode(uuid.toString()) shouldBe DecodeResult.Success(uuid)
+            format.uuid.decode(uuid.toString()) shouldBe Outcome.Success(uuid)
             format.uuid.encode(uuid) shouldBe uuid.toString()
         }
 
@@ -49,10 +49,10 @@ class StringFormatsSpec :
             val visibility: StringFormat<Visibility> = format.enumValue<Visibility>()
 
             visibility.encode(Visibility.PUBLIC) shouldBe "PUBLIC"
-            visibility.decode("PRIVATE") shouldBe DecodeResult.Success(Visibility.PRIVATE)
+            visibility.decode("PRIVATE") shouldBe Outcome.Success(Visibility.PRIVATE)
             visibility.schema shouldBe EnumSchema(listOf("PUBLIC", "PRIVATE"))
 
-            val failure = visibility.decode("private").shouldBeInstanceOf<DecodeResult.Failure>()
+            val failure = visibility.decode("private").shouldBeInstanceOf<Outcome.Failure>()
             failure.errors.single().message shouldBe
                 "Unknown enum value 'private'; expected one of [PUBLIC, PRIVATE]"
             failure.errors
@@ -76,7 +76,7 @@ class StringFormatsSpec :
         }
 
         test("return a structured failure for invalid scalar input") {
-            val failure = format.int.decode("not-an-int").shouldBeInstanceOf<DecodeResult.Failure>()
+            val failure = format.int.decode("not-an-int").shouldBeInstanceOf<Outcome.Failure>()
 
             failure.errors.single().message shouldBe "Cannot decode 'not-an-int' as Int"
             failure.errors
@@ -112,7 +112,7 @@ private fun <Value : Any> verifyRoundTrip(
     format: StringFormat<Value>,
     value: Value
 ) {
-    format.decode(format.encode(value)) shouldBe DecodeResult.Success(value)
+    format.decode(format.encode(value)) shouldBe Outcome.Success(value)
 }
 
 private enum class Visibility {

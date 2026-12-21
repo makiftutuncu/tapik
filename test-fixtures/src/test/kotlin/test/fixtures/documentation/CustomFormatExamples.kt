@@ -1,8 +1,8 @@
 package dev.akif.tapik.test.fixtures.documentation
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 
 // tag::custom-byte-format[]
 internal data class TrackingCode(
@@ -17,9 +17,9 @@ internal val trackingCodeFormat: ByteArrayFormat<TrackingCode> =
                     Decoder { bytes ->
                         val value = bytes.decodeToString()
                         if (value.startsWith("trk-")) {
-                            DecodeResult.Success(TrackingCode(value))
+                            Outcome.Success(TrackingCode(value))
                         } else {
-                            DecodeResult.Failure(DecodeError("Tracking codes must start with 'trk-'"))
+                            Outcome.Failure(OutcomeError("Tracking codes must start with 'trk-'"))
                         }
                     },
                 encoder = Encoder { it.value.encodeToByteArray() }

@@ -30,11 +30,11 @@ class KotlinImportsSpec :
                     " * import fake.kdoc.Type",
                     " * gamma.kdoc.Book",
                     " */",
-                    "public fun load(value: java.time.Instant): dev.akif.tapik.valuetypes.DecodeResult.Success {",
+                    "public fun load(value: java.time.Instant): dev.akif.tapik.outcome.Outcome.Success {",
                     "    val quoted = \"delta.quoted.Book and import fake.quoted.Type\"",
                     "    val character = 'x'",
                     "    // import fake.line.Type",
-                    "    return dev.akif.tapik.valuetypes.DecodeResult.Success(value)",
+                    "    return dev.akif.tapik.outcome.Outcome.Success(value)",
                     "}"
                 ).joinToString("\n")
 
@@ -55,18 +55,18 @@ class KotlinImportsSpec :
                     "*/",
                     "package generated",
                     "",
-                    "import dev.akif.tapik.valuetypes.DecodeResult",
+                    "import dev.akif.tapik.outcome.Outcome",
                     "import java.time.Instant",
                     "",
                     "/**",
                     " * import fake.kdoc.Type",
                     " * gamma.kdoc.Book",
                     " */",
-                    "public fun load(value: Instant): DecodeResult.Success {",
+                    "public fun load(value: Instant): Outcome.Success {",
                     "    val quoted = \"delta.quoted.Book and import fake.quoted.Type\"",
                     "    val character = 'x'",
                     "    // import fake.line.Type",
-                    "    return DecodeResult.Success(value)",
+                    "    return Outcome.Success(value)",
                     "}"
                 ).joinToString("\n")
         }
@@ -110,10 +110,10 @@ class KotlinImportsSpec :
                         second: beta.model.Book,
                         bytes: kotlin.ByteArray,
                         local: generated.LocalType
-                    ): dev.akif.tapik.valuetypes.DecodeResult.Success {
+                    ): dev.akif.tapik.outcome.Outcome.Success {
                         val literal = "java.time.Instant"
                         // org.springframework.http.MediaType
-                        return dev.akif.tapik.valuetypes.DecodeResult.Success(first)
+                        return dev.akif.tapik.outcome.Outcome.Success(first)
                     }
                 }
                 """.trimIndent()
@@ -123,7 +123,7 @@ class KotlinImportsSpec :
                 package generated
 
                 import dev.akif.tapik.common.spring.toSpringMediaType
-                import dev.akif.tapik.valuetypes.DecodeResult
+                import dev.akif.tapik.outcome.Outcome
                 import java.time.Instant as Moment
                 import org.springframework.web.bind.annotation.RestController
 
@@ -136,10 +136,10 @@ class KotlinImportsSpec :
                         second: beta.model.Book,
                         bytes: ByteArray,
                         local: LocalType
-                    ): DecodeResult.Success {
+                    ): Outcome.Success {
                         val literal = "java.time.Instant"
                         // org.springframework.http.MediaType
-                        return DecodeResult.Success(first)
+                        return Outcome.Success(first)
                     }
                 }
                 """.trimIndent()

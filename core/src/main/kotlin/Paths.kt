@@ -1,7 +1,7 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.time.Duration
@@ -228,14 +228,14 @@ private val remainingPathFormat: StringFormat<List<String>> =
                         val segments = normalized.split('/')
                         when {
                             normalized.isEmpty() ->
-                                DecodeResult.Failure(
-                                    DecodeError("A remaining path must contain at least one segment")
+                                Outcome.Failure(
+                                    OutcomeError("A remaining path must contain at least one segment")
                                 )
                             segments.any(String::isEmpty) ->
-                                DecodeResult.Failure(
-                                    DecodeError("A remaining path must not contain empty segments")
+                                Outcome.Failure(
+                                    OutcomeError("A remaining path must not contain empty segments")
                                 )
-                            else -> DecodeResult.Success(segments)
+                            else -> Outcome.Success(segments)
                         }
                     },
                 encoder =

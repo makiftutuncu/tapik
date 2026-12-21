@@ -20,7 +20,7 @@
     <dependencies>
         <dependency>
             <groupId>dev.akif</groupId>
-            <artifactId>tapik-value-types-jvm</artifactId>
+            <artifactId>tapik-outcome-jvm</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

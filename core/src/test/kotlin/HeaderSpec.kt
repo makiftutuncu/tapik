@@ -1,6 +1,6 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -39,7 +39,7 @@ class HeaderSpec :
             val visibility: Header<HeaderVisibility, Required> =
                 header.enumValue<HeaderVisibility>("X-Visibility")
 
-            visibility.format.decode("PUBLIC") shouldBe DecodeResult.Success(HeaderVisibility.PUBLIC)
+            visibility.format.decode("PUBLIC") shouldBe Outcome.Success(HeaderVisibility.PUBLIC)
             visibility.presence shouldBe Required
         }
 

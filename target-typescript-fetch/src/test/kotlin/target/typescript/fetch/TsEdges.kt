@@ -1,7 +1,7 @@
 package dev.akif.tapik.target.typescript.fetch
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 
 /** Wire mode used by edge-case headers. */
 enum class EdgeMode { FAST, SLOW }
@@ -125,7 +125,7 @@ internal fun shape(schema: Schema): ByteArrayFormat<String> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                decoder = Decoder { value -> Outcome.Success(value.decodeToString()) },
                 encoder = Encoder(String::encodeToByteArray)
             ),
         schema = schema

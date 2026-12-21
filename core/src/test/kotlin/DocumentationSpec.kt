@@ -1,6 +1,6 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -116,7 +116,7 @@ private val documentedBody: Body<UUID> =
             Format(
                 codec =
                     Codec(
-                        decoder = Decoder { value -> DecodeResult.Success(UUID.fromString(value.decodeToString())) },
+                        decoder = Decoder { value -> Outcome.Success(UUID.fromString(value.decodeToString())) },
                         encoder = Encoder { value -> value.toString().encodeToByteArray() }
                     ),
                 schema = format.uuid.schema

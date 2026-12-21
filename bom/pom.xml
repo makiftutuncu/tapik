@@ -18,6 +18,16 @@
         <dependencies>
             <dependency>
                 <groupId>dev.akif</groupId>
+                <artifactId>tapik-outcome</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.akif</groupId>
+                <artifactId>tapik-outcome-jvm</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.akif</groupId>
                 <artifactId>tapik-value-types</artifactId>
                 <version>${project.version}</version>
             </dependency>
