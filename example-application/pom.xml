@@ -7,14 +7,14 @@
     <parent>
         <groupId>dev.akif</groupId>
         <artifactId>tapik-parent</artifactId>
-        <version>0.9.1-SNAPSHOT</version>
+        <version>0.9.1</version>
     </parent>
 
     <artifactId>tapik-example-application</artifactId>
     <name>tapik runnable library example</name>
 
     <properties>
-        <tapik.version>0.9.1-SNAPSHOT</tapik.version>
+        <tapik.version>0.9.1</tapik.version>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
