@@ -1,7 +1,7 @@
 package dev.akif.tapik.test.fixtures.library
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -37,7 +37,7 @@ class BooksSpec :
         test("use the transformed book identifier format") {
             val id = BookId("book-1")
 
-            bookIdFormat.decode("book-1") shouldBe DecodeResult.Success(id)
+            bookIdFormat.decode("book-1") shouldBe Outcome.Success(id)
             bookIdFormat.encode(id) shouldBe "book-1"
             bookIdFormat.schema.name shouldBe "BookId"
         }

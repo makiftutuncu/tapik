@@ -1,6 +1,6 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -33,7 +33,7 @@ class QueryParameterSpec :
             val visibility: QueryParameter<QueryVisibility, Required> =
                 query.enumValue<QueryVisibility>("visibility")
 
-            visibility.format.decode("PRIVATE") shouldBe DecodeResult.Success(QueryVisibility.PRIVATE)
+            visibility.format.decode("PRIVATE") shouldBe Outcome.Success(QueryVisibility.PRIVATE)
             visibility.presence shouldBe Required
         }
 
@@ -54,7 +54,7 @@ class QueryParameterSpec :
                 authors.optional(default = emptyList())
             val uri: Uri<Paths0, Queries1<RepeatedQueryParameter<UUID, Optional>>> = root + optionalAuthors
 
-            authors.format.decode(listOf(authorId.toString())) shouldBe DecodeResult.Success(listOf(authorId))
+            authors.format.decode(listOf(authorId.toString())) shouldBe Outcome.Success(listOf(authorId))
             authors.format.encode(listOf(authorId)) shouldBe listOf(authorId.toString())
             authors.format.schema shouldBe ArraySchema(items = format.uuid.schema)
             optionalAuthors.presence shouldBe Optional

@@ -7,8 +7,8 @@ import dev.akif.tapik.common.format.refined
 import dev.akif.tapik.format.gson.withTapikTypes
 import dev.akif.tapik.format.jackson.TapikValueTypeModule
 import dev.akif.tapik.format.kotlinx.ValueTypeSerializer
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import dev.akif.tapik.valuetypes.SmartConstructor
 import dev.akif.tapik.valuetypes.ValueType
 import io.kotest.core.spec.style.FunSpec
@@ -37,7 +37,7 @@ value class Isbn private constructor(
             if (raw.length == 13 && raw.all(Char::isDigit)) {
                 null
             } else {
-                DecodeError("Invalid ISBN '$raw': must contain exactly 13 digits")
+                OutcomeError("Invalid ISBN '$raw': must contain exactly 13 digits")
             }
         }
     )
@@ -53,7 +53,7 @@ value class PositiveInteger private constructor(
 ) : ValueType<Int, PositiveInteger> {
     companion object : SmartConstructor<Int, PositiveInteger>(
         constructor = ::PositiveInteger,
-        validation = { raw -> if (raw > 0) null else DecodeError("Expected a positive integer, got $raw") }
+        validation = { raw -> if (raw > 0) null else OutcomeError("Expected a positive integer, got $raw") }
     )
 }
 // end::refined-positive-integer[]
@@ -90,23 +90,23 @@ class RefinedValueTypeExamplesSpec :
     FunSpec({
         test("construct refined values through their smart constructors") {
             // tag::refined-construction[]
-            Isbn.of("9780134685991") // DecodeResult.Success(Isbn(get=9780134685991))
-            Isbn.of("42") // DecodeResult.Failure: Invalid ISBN '42': must contain exactly 13 digits
+            Isbn.of("9780134685991") // Outcome.Success(Isbn(get=9780134685991))
+            Isbn.of("42") // Outcome.Failure: Invalid ISBN '42': must contain exactly 13 digits
             Isbn.orNull("42") // null
             Isbn.orThrow("9780134685991") // Isbn(get=9780134685991), or throws RefinementException
             // end::refined-construction[]
 
-            Isbn.of("9780134685991") shouldBe DecodeResult.Success(Isbn.orThrow("9780134685991"))
+            Isbn.of("9780134685991") shouldBe Outcome.Success(Isbn.orThrow("9780134685991"))
             Isbn.of("42") shouldBe
-                DecodeResult.Failure(DecodeError("Invalid ISBN '42': must contain exactly 13 digits"))
+                Outcome.Failure(OutcomeError("Invalid ISBN '42': must contain exactly 13 digits"))
             Isbn.orNull("42") shouldBe null
         }
 
         test("use refined values in URI parameters") {
             isbnFormat.schema shouldBe ScalarSchema(SchemaType.STRING)
-            isbnFormat.decode("42").shouldBeInstanceOf<DecodeResult.Failure>()
-            pageFormat.decode("0").shouldBeInstanceOf<DecodeResult.Failure>()
-            pageFormat.decode("2") shouldBe DecodeResult.Success(PositiveInteger.orThrow(2))
+            isbnFormat.decode("42").shouldBeInstanceOf<Outcome.Failure>()
+            pageFormat.decode("0").shouldBeInstanceOf<Outcome.Failure>()
+            pageFormat.decode("2") shouldBe Outcome.Success(PositiveInteger.orThrow(2))
             EditionRoutes().endpoints.size shouldBe 1
         }
 
@@ -137,10 +137,10 @@ class RefinedValueTypeExamplesSpec :
                 jacksonJsonBody<Edition>(format = mapper).format,
                 gsonJsonBody<Edition>(format = gson).format
             ).forEach { format ->
-                format.decode(json.encodeToByteArray()) shouldBe DecodeResult.Success(edition)
+                format.decode(json.encodeToByteArray()) shouldBe Outcome.Success(edition)
                 format
                     .decode(invalid.encodeToByteArray())
-                    .shouldBeInstanceOf<DecodeResult.Failure>()
+                    .shouldBeInstanceOf<Outcome.Failure>()
                     .errors
                     .single()
                     .message shouldContain "Invalid ISBN '42'"

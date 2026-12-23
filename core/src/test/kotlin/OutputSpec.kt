@@ -1,6 +1,6 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -119,7 +119,7 @@ private fun outputBookFormat(): ByteArrayFormat<OutputBook> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { DecodeResult.Success(OutputBook(it.decodeToString())) },
+                decoder = Decoder { Outcome.Success(OutputBook(it.decodeToString())) },
                 encoder = Encoder { it.title.encodeToByteArray() }
             ),
         schema = ScalarSchema(SchemaType.STRING)

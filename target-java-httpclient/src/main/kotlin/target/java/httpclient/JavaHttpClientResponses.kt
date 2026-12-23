@@ -4,7 +4,7 @@ import dev.akif.tapik.ByteArrayFormat
 import dev.akif.tapik.MediaType
 import dev.akif.tapik.StringFormat
 import dev.akif.tapik.common.server.matchesRequestMediaType
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 
 /**
  * Validates response body framing and selects the compatible declared media type.
@@ -163,14 +163,14 @@ fun unexpectedStatus(
 ): Nothing = unexpected(response, endpointId, "Unexpected status ${response.status.code} for $endpointId")
 
 private fun <Value : Any> decoded(
-    result: DecodeResult<Value>,
+    result: Outcome<Value>,
     response: JavaHttpClientResponse,
     endpointId: String,
     location: String
 ): Value =
     when (result) {
-        is DecodeResult.Success -> result.value
-        is DecodeResult.Failure ->
+        is Outcome.Success -> result.value
+        is Outcome.Failure ->
             unexpected(
                 response,
                 endpointId,

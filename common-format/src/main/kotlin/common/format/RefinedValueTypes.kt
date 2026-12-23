@@ -4,7 +4,7 @@ import dev.akif.tapik.Codec
 import dev.akif.tapik.Decoder
 import dev.akif.tapik.Encoder
 import dev.akif.tapik.Format
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.valuetypes.RefinementException
 import dev.akif.tapik.valuetypes.SmartConstructor
 import dev.akif.tapik.valuetypes.ValueType
@@ -34,7 +34,7 @@ class RefinedValueType internal constructor(
      * @return the refined value, or the smart constructor's failure.
      */
     @Suppress("UNCHECKED_CAST")
-    fun decode(rawValue: Any): DecodeResult<Any> = (constructor as SmartConstructor<Any, *>).of(rawValue)
+    fun decode(rawValue: Any): Outcome<Any> = (constructor as SmartConstructor<Any, *>).of(rawValue)
 
     /**
      * Returns the raw value of [value].
@@ -53,8 +53,8 @@ class RefinedValueType internal constructor(
      */
     fun decodeOrThrow(rawValue: Any): Any =
         when (val result = decode(rawValue)) {
-            is DecodeResult.Success -> result.value
-            is DecodeResult.Failure -> throw RefinementException(result.errors)
+            is Outcome.Success -> result.value
+            is Outcome.Failure -> throw RefinementException(result.errors)
         }
 }
 
@@ -110,8 +110,8 @@ fun <Raw : Any, Self : ValueType<Raw, Self>, Representation : Any> Format<Raw, R
                 decoder =
                     Decoder { representation ->
                         when (val result = decode(representation)) {
-                            is DecodeResult.Success -> constructor.of(result.value)
-                            is DecodeResult.Failure -> result
+                            is Outcome.Success -> constructor.of(result.value)
+                            is Outcome.Failure -> result
                         }
                     },
                 encoder = Encoder { value -> encode(value.get) }

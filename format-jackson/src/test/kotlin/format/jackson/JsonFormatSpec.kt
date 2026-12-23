@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import dev.akif.tapik.*
 import dev.akif.tapik.common.format.SchemaDerivationException
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -21,8 +21,8 @@ class JsonFormatSpec :
             val format = jsonFormat<LibraryBook>()
             val book = libraryBook()
 
-            format.decode(format.encode(book)) shouldBe DecodeResult.Success(book)
-            format.decode("{".encodeToByteArray()).shouldBeInstanceOf<DecodeResult.Failure>()
+            format.decode(format.encode(book)) shouldBe Outcome.Success(book)
+            format.decode("{".encodeToByteArray()).shouldBeInstanceOf<Outcome.Failure>()
         }
 
         test("cache formats by ObjectMapper identity and Kotlin type") {
@@ -55,7 +55,7 @@ class JsonFormatSpec :
             val value = NamingBook("A Wizard of Earthsea")
 
             format.encode(value).decodeToString() shouldBe "{\"book_title\":\"A Wizard of Earthsea\"}"
-            format.decode(format.encode(value)) shouldBe DecodeResult.Success(value)
+            format.decode(format.encode(value)) shouldBe Outcome.Success(value)
             format.schema
                 .shouldBeInstanceOf<ObjectSchema>()
                 .properties.keys shouldBe setOf("book_title")

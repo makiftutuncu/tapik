@@ -2,8 +2,8 @@ package dev.akif.tapik.common.client
 
 import dev.akif.tapik.*
 import dev.akif.tapik.common.plugin.CompiledApiReader
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.test.fixtures.library.Books
-import dev.akif.tapik.valuetypes.DecodeResult
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
@@ -173,7 +173,7 @@ private val textFormat: ByteArrayFormat<String> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { value -> DecodeResult.Success(value.decodeToString()) },
+                decoder = Decoder { value -> Outcome.Success(value.decodeToString()) },
                 encoder = Encoder(String::encodeToByteArray)
             ),
         schema = ScalarSchema(SchemaType.STRING)

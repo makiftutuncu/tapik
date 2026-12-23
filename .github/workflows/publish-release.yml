@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       stage:
-        description: Publish both artifacts and the Gradle plugin
+        description: Publish the Multiplatform and Maven libraries and the Gradle plugin
         required: false
         type: string
         default: all
@@ -23,10 +23,11 @@ on:
         required: true
         type: string
       stage:
-        description: Publish Maven artifacts first, then the Gradle plugin after Central is available
+        description: Retry one stage in order, from Multiplatform to Maven to the Gradle plugin
         required: true
         type: choice
         options:
+          - multiplatform
           - maven-central
           - gradle-plugin
 
@@ -45,6 +46,7 @@ jobs:
       version: ${{ steps.candidate.outputs.version }}
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+      RELEASE_STAGE: ${{ inputs.stage }}
     steps:
       - name: Check out release candidate
         uses: actions/checkout@v6
@@ -76,14 +78,58 @@ jobs:
           version="${RELEASE_TAG#v}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-          if [[ "${{ inputs.stage }}" != "gradle-plugin" ]]; then
+          if [[ "$RELEASE_STAGE" == "all" || "$RELEASE_STAGE" == "multiplatform" ]]; then
+            node site/scripts/check-maven-central.mjs --assert-multiplatform-absent "$version"
+          fi
+          if [[ "$RELEASE_STAGE" == "all" || "$RELEASE_STAGE" == "maven-central" ]]; then
             node site/scripts/check-maven-central.mjs --assert-absent "$version"
           fi
           node site/scripts/check-maven-central.mjs --assert-gradle-plugin-absent "$version"
 
-  publish-maven-central:
-    if: inputs.stage != 'gradle-plugin'
+  publish-multiplatform:
+    if: inputs.stage == 'all' || inputs.stage == 'multiplatform'
     needs: validate
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      RELEASE_VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Verify the Multiplatform publications
+        run: |
+          ./plugin-gradle/gradlew --no-daemon -p core jvmTest jsNodeTest publishAllPublicationsToBuildRepository
+          node site/scripts/check-maven-central.mjs --verify-multiplatform-repository "$RELEASE_VERSION" core/build/repository
+
+      - name: Publish signed Multiplatform artifacts to Central
+        run: ./plugin-gradle/gradlew --no-daemon -p core -PcentralRelease publishAndReleaseToMavenCentral
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_CENTRAL_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_CENTRAL_SIGNING_PASSWORD }}
+
+  publish-maven-central:
+    if: >-
+      !cancelled() && needs.validate.result == 'success' &&
+      (inputs.stage == 'maven-central' ||
+      (inputs.stage == 'all' && needs.publish-multiplatform.result == 'success'))
+    needs: [validate, publish-multiplatform]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -121,6 +167,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6.4.1
         with:
           gradle-version: '9.9.4'
+
+      - name: Wait for Multiplatform artifacts to become available
+        run: node site/scripts/check-maven-central.mjs --wait-multiplatform "$RELEASE_VERSION"
 
       - name: Publish signed Maven artifacts to Central
         run: ./mvnw --batch-mode --no-transfer-progress -Prelease clean deploy
@@ -175,7 +224,9 @@ jobs:
           fi
 
       - name: Wait for Maven Central artifacts to become available
-        run: node site/scripts/check-maven-central.mjs --wait "${RELEASE_VERSION}"
+        run: |
+          node site/scripts/check-maven-central.mjs --wait-multiplatform "$RELEASE_VERSION"
+          node site/scripts/check-maven-central.mjs --wait "$RELEASE_VERSION"
 
       - name: Set up Java 25
         uses: actions/setup-java@v6

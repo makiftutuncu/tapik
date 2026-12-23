@@ -1,16 +1,6 @@
 package dev.akif.tapik
 
-import java.math.BigDecimal
-import java.math.BigInteger
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.OffsetDateTime
-import java.time.OffsetTime
-import java.time.Period
-import java.util.UUID
+import kotlin.jvm.JvmName
 
 /** A query definition with a unique [name] within its URI. */
 sealed interface Query {
@@ -62,28 +52,7 @@ data class QueryParameter<Value : Any, out P : Presence<Value>>(
         copy(documentation = documentation.copy(deprecated = deprecated))
 
     /** Built-in query-parameter factories backed by tapik's default formats. */
-    companion object :
-        NamedDefaults<
-            QueryParameter<Boolean, Required>,
-            QueryParameter<Byte, Required>,
-            QueryParameter<Short, Required>,
-            QueryParameter<Int, Required>,
-            QueryParameter<Long, Required>,
-            QueryParameter<Float, Required>,
-            QueryParameter<Double, Required>,
-            QueryParameter<BigInteger, Required>,
-            QueryParameter<BigDecimal, Required>,
-            QueryParameter<String, Required>,
-            QueryParameter<UUID, Required>,
-            QueryParameter<LocalDate, Required>,
-            QueryParameter<LocalTime, Required>,
-            QueryParameter<LocalDateTime, Required>,
-            QueryParameter<OffsetTime, Required>,
-            QueryParameter<OffsetDateTime, Required>,
-            QueryParameter<Instant, Required>,
-            QueryParameter<Duration, Required>,
-            QueryParameter<Period, Required>
-        > {
+    companion object : QueryParameterDefaults {
         /**
          * Builds a required scalar query parameter named [name] using [format].
          *
@@ -126,31 +95,7 @@ data class QueryParameter<Value : Any, out P : Presence<Value>>(
 
         override fun double(name: String): QueryParameter<Double, Required> = invoke(name, format.double)
 
-        override fun bigInteger(name: String): QueryParameter<BigInteger, Required> = invoke(name, format.bigInteger)
-
-        override fun bigDecimal(name: String): QueryParameter<BigDecimal, Required> = invoke(name, format.bigDecimal)
-
         override fun string(name: String): QueryParameter<String, Required> = invoke(name, format.string)
-
-        override fun uuid(name: String): QueryParameter<UUID, Required> = invoke(name, format.uuid)
-
-        override fun localDate(name: String): QueryParameter<LocalDate, Required> = invoke(name, format.localDate)
-
-        override fun localTime(name: String): QueryParameter<LocalTime, Required> = invoke(name, format.localTime)
-
-        override fun localDateTime(name: String): QueryParameter<LocalDateTime, Required> =
-            invoke(name, format.localDateTime)
-
-        override fun offsetTime(name: String): QueryParameter<OffsetTime, Required> = invoke(name, format.offsetTime)
-
-        override fun offsetDateTime(name: String): QueryParameter<OffsetDateTime, Required> =
-            invoke(name, format.offsetDateTime)
-
-        override fun instant(name: String): QueryParameter<Instant, Required> = invoke(name, format.instant)
-
-        override fun duration(name: String): QueryParameter<Duration, Required> = invoke(name, format.duration)
-
-        override fun period(name: String): QueryParameter<Period, Required> = invoke(name, format.period)
     }
 }
 

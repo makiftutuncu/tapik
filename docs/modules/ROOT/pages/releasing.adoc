@@ -73,8 +73,9 @@ inherits the release Maven version.
 
 It then runs these stages in order, without another manual dispatch:
 
-* Maven: rehearse the Maven and Gradle consumers, sign the artifacts, and publish them to Central.
-* Gradle: wait until every Maven artifact is visible, check that the plugin implementation and marker are unused, verify
+* Multiplatform: build, verify, sign, and publish core on macOS, including its JVM variant.
+* Maven: wait for the Multiplatform metadata and variants, then sign and publish the remaining reactor artifacts.
+* Gradle plugin: wait until the libraries are visible, check that the plugin implementation and marker are unused, verify
   an isolated consumer, and publish both to Maven Central. The workflow also generates release notes.
 
 The Maven Central secrets use the same names as the existing release workflow on `main`:
@@ -85,10 +86,9 @@ The Maven Central secrets use the same names as the existing release workflow on
 The Maven workflow uses a private, temporary GPG keyring and a generated Maven settings file. Keep these values in GitHub
 secrets; never add them to the repository.
 
-The stages are separate so a failed Gradle plugin publication can be retried without uploading an already published
-Maven version. If a stage fails, use the `Publish release artifacts` workflow's manual recovery option from `main` and
-select the stage to retry. If a Central run times out or fails after upload, inspect the deployment in Central before
-retrying. Published versions cannot be overwritten.
+If a stage fails, use the `Publish release artifacts` workflow's manual recovery option from `main`. Select the failed
+stage, then run each remaining stage in order. If a Central run times out or fails after upload, inspect the deployment
+in Central before retrying. Published versions cannot be overwritten.
 
 == Recovery and verification
 

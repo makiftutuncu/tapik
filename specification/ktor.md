@@ -101,7 +101,7 @@ Path variables, queries, and headers are decoded before the body. The body is re
 selects an alternative, so a request rejected with `400` or `415` is not buffered; an absent `Content-Type` on an
 endpoint accepting `noBody` checks for emptiness without buffering a nonempty body.
 
-A missing required value, a decoder's `DecodeResult.Failure`, or a fixed-header mismatch produces `400 Bad Request`.
+A missing required value, a decoder's `Outcome.Failure`, or a fixed-header mismatch produces `400 Bad Request`.
 An encoded body whose `Content-Type` is missing or matches no alternative produces `415 Unsupported Media Type`.
 Exceptions thrown directly by custom decoders propagate to Ktor unchanged.
 
@@ -252,7 +252,7 @@ accepts the response status is decoded. For that output the generated client:
 - returns the response variant, carrying the received `Status` for set, range, and custom matchers.
 
 A declared error status therefore produces an ordinary response variant. A status that no output accepts, or a response
-whose headers or body do not conform to the selected output, including a format's `DecodeResult.Failure`, throws
+whose headers or body do not conform to the selected output, including a format's `Outcome.Failure`, throws
 `UnexpectedResponseException`. The exception carries the endpoint ID and the complete received response, so callers can
 tell undeclared responses apart from declared errors. Exceptions thrown directly by custom decoders, and Ktor transport
 failures, propagate unchanged.

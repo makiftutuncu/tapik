@@ -1,7 +1,7 @@
 package dev.akif.tapik.target.openapi
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.serialization.json.jsonArray
@@ -16,7 +16,7 @@ class WireValuesSpec :
                         Codec(
                             decoder =
                                 Decoder { representation ->
-                                    DecodeResult.Success(WireAccess.entries.first { it.wireValue == representation })
+                                    Outcome.Success(WireAccess.entries.first { it.wireValue == representation })
                                 },
                             encoder = Encoder(WireAccess::wireValue)
                         ),

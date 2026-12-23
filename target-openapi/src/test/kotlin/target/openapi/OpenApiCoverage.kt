@@ -1,7 +1,7 @@
 package dev.akif.tapik.target.openapi
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import java.math.BigDecimal
 import java.math.BigInteger
 
@@ -117,7 +117,7 @@ private fun schemaBody(
     body(
         mediaType,
         Format(
-            Codec(Decoder { DecodeResult.Success(it.decodeToString()) }, Encoder(String::encodeToByteArray)),
+            Codec(Decoder { Outcome.Success(it.decodeToString()) }, Encoder(String::encodeToByteArray)),
             schema
         )
     )

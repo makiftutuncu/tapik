@@ -11,7 +11,7 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonWriter
 import dev.akif.tapik.*
 import dev.akif.tapik.common.format.SchemaDerivationException
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -39,7 +39,7 @@ class GsonFormatSpec :
 
             encoded shouldBe
                 """{"id":"s1","genre":"sci-fi","tags":["a","b"],"counts":{"dune":2},"books":[{"title":"Dune","pages":412}]}"""
-            format.decode(encoded.encodeToByteArray()) shouldBe DecodeResult.Success(shelf)
+            format.decode(encoded.encodeToByteArray()) shouldBe Outcome.Success(shelf)
         }
 
         test("derive schemas from Gson's effective field names, Kotlin nullability, and deprecation") {
@@ -97,7 +97,7 @@ class GsonFormatSpec :
                 )
             val format = jsonFormat<Node>()
             format.decode("""{"value":"a","children":[{"value":"b","children":[]}]}""".encodeToByteArray()) shouldBe
-                DecodeResult.Success(Node("a", listOf(Node("b", emptyList()))))
+                Outcome.Success(Node("a", listOf(Node("b", emptyList()))))
             format
                 .decode("""{"value":"a","children":[{"value":"b"}]}""".encodeToByteArray())
                 .failureMessage() shouldContain "$.children[0].children is required"
@@ -107,9 +107,9 @@ class GsonFormatSpec :
             jsonFormat<Shelf>()
                 .decode(
                     """{"id":"s","label":null,"genre":"FANTASY","tags":[],"counts":{},"books":[]}""".encodeToByteArray()
-                ).shouldBeInstanceOf<DecodeResult.Success<Shelf>>()
+                ).shouldBeInstanceOf<Outcome.Success<Shelf>>()
             jsonFormat<Defaults>().decode("""{"required":"r"}""".encodeToByteArray()) shouldBe
-                DecodeResult.Success(Defaults(required = "r", optional = null))
+                Outcome.Success(Defaults(required = "r", optional = null))
         }
 
         test("reject JSON that Gson would bind leniently or into nulls") {
@@ -182,7 +182,7 @@ class GsonFormatSpec :
                     Dated::class.qualifiedName
                 )
             format.decode("""{"on":"2026-12-18"}""".encodeToByteArray()) shouldBe
-                DecodeResult.Success(Dated(LocalDate.of(2026, 12, 18)))
+                Outcome.Success(Dated(LocalDate.of(2026, 12, 18)))
             format.decode("""{}""".encodeToByteArray()).failureMessage() shouldContain "$.on is required"
         }
 
@@ -196,9 +196,9 @@ class GsonFormatSpec :
 
             format.schema shouldBeSameInstanceAs schema
             format.decode("""{"on":"2026-12-18"}""".encodeToByteArray()) shouldBe
-                DecodeResult.Success(Dated(LocalDate.of(2026, 12, 18)))
+                Outcome.Success(Dated(LocalDate.of(2026, 12, 18)))
             format.decode("null".encodeToByteArray()).failureMessage() shouldContain "decoded null"
-            format.decode("{".encodeToByteArray()).shouldBeInstanceOf<DecodeResult.Failure>()
+            format.decode("{".encodeToByteArray()).shouldBeInstanceOf<Outcome.Failure>()
         }
 
         test("cache derived formats by Gson, registry, and type") {
@@ -222,7 +222,7 @@ class GsonFormatSpec :
 
             format.schema shouldBe ScalarSchema(SchemaType.STRING, name = ShelfId::class.qualifiedName)
             format.encode(ShelfId("s1")).decodeToString() shouldBe "\"s1\""
-            format.decode("\"s1\"".encodeToByteArray()) shouldBe DecodeResult.Success(ShelfId("s1"))
+            format.decode("\"s1\"".encodeToByteArray()) shouldBe Outcome.Success(ShelfId("s1"))
             format.decode("1".encodeToByteArray()).failureMessage() shouldContain "$ must be a string"
         }
 
@@ -234,8 +234,8 @@ class GsonFormatSpec :
         }
     })
 
-private fun DecodeResult<*>.failureMessage(): String =
-    (this as DecodeResult.Failure).errors.joinToString { error -> error.message }
+private fun Outcome<*>.failureMessage(): String =
+    (this as Outcome.Failure).errors.joinToString { error -> error.message }
 
 private val BOOK_SCHEMA: ObjectSchema =
     ObjectSchema(

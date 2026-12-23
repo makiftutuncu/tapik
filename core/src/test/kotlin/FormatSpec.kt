@@ -1,7 +1,7 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -12,7 +12,7 @@ class FormatSpec :
     FunSpec({
         test("retain structured decode failure details") {
             val cause = IllegalArgumentException("invalid value")
-            val error = DecodeError(message = "Cannot decode value", location = "book.id", cause = cause)
+            val error = OutcomeError(message = "Cannot decode value", location = "book.id", cause = cause)
 
             error.message shouldBe "Cannot decode value"
             error.location shouldBe "book.id"
@@ -20,13 +20,13 @@ class FormatSpec :
         }
 
         test("require at least one error in a decode failure") {
-            shouldThrow<IllegalArgumentException> { DecodeResult.Failure(emptyList()) }
+            shouldThrow<IllegalArgumentException> { Outcome.Failure(emptyList()) }
         }
 
         test("decode and encode through a format") {
             val format = identityStringFormat()
 
-            format.decode("book-1") shouldBe DecodeResult.Success("book-1")
+            format.decode("book-1") shouldBe Outcome.Success("book-1")
             format.encode("book-1") shouldBe "book-1"
         }
 
@@ -37,11 +37,11 @@ class FormatSpec :
                     encode = BookId::value
                 )
 
-            transformed.decode("book-1") shouldBe DecodeResult.Success(BookId("book-1"))
+            transformed.decode("book-1") shouldBe Outcome.Success(BookId("book-1"))
             transformed.encode(BookId("book-1")) shouldBe "book-1"
             transformed.schema shouldBe ScalarSchema(type = SchemaType.STRING)
 
-            val failure = transformed.decode("") as DecodeResult.Failure
+            val failure = transformed.decode("") as Outcome.Failure
             failure.errors
                 .single()
                 .cause
@@ -63,12 +63,12 @@ class FormatSpec :
         }
 
         test("preserve existing decode failures through transformations") {
-            val error = DecodeError("Original failure", location = "source")
+            val error = OutcomeError("Original failure", location = "source")
             val failing: Format<String, String> =
                 Format(
                     codec =
                         Codec(
-                            decoder = Decoder { DecodeResult.Failure(error) },
+                            decoder = Decoder { Outcome.Failure(error) },
                             encoder = Encoder<String, String> { it }
                         ),
                     schema = ScalarSchema(SchemaType.STRING)
@@ -76,7 +76,7 @@ class FormatSpec :
 
             val transformed = failing.transform(decode = ::BookId, encode = BookId::value)
 
-            transformed.decode("ignored") shouldBe DecodeResult.Failure(error)
+            transformed.decode("ignored") shouldBe Outcome.Failure(error)
         }
 
         test("assign a schema name immutably") {
@@ -90,22 +90,22 @@ class FormatSpec :
         test("lift a format to repeated values") {
             val repeated = format.int.repeated()
 
-            repeated.decode(listOf("1", "2", "3")) shouldBe DecodeResult.Success(listOf(1, 2, 3))
+            repeated.decode(listOf("1", "2", "3")) shouldBe Outcome.Success(listOf(1, 2, 3))
             repeated.encode(listOf(1, 2, 3)) shouldBe listOf("1", "2", "3")
             repeated.schema shouldBe ArraySchema(items = format.int.schema)
         }
 
         test("accumulate failures while decoding repeated values") {
-            val failure = format.int.repeated().decode(listOf("first", "2", "third")) as DecodeResult.Failure
+            val failure = format.int.repeated().decode(listOf("first", "2", "third")) as Outcome.Failure
 
-            failure.errors.map(DecodeError::message) shouldBe
+            failure.errors.map(OutcomeError::message) shouldBe
                 listOf("Cannot decode 'first' as Int", "Cannot decode 'third' as Int")
         }
     })
 
 private fun identityStringFormat(): Format<String, String> =
     Format(
-        codec = Codec(decoder = Decoder { DecodeResult.Success(it) }, encoder = Encoder { it }),
+        codec = Codec(decoder = Decoder { Outcome.Success(it) }, encoder = Encoder { it }),
         schema = ScalarSchema(SchemaType.STRING)
     )
 

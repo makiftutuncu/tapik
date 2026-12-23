@@ -1,7 +1,7 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -44,7 +44,7 @@ class PathVariableSpec :
         test("build enum path variables while retaining their value type") {
             val visibility: PathVariable<PathVisibility> = path.enumValue<PathVisibility>("visibility")
 
-            visibility.format.decode("PUBLIC") shouldBe DecodeResult.Success(PathVisibility.PUBLIC)
+            visibility.format.decode("PUBLIC") shouldBe Outcome.Success(PathVisibility.PUBLIC)
             visibility.format.schema shouldBe EnumSchema(listOf("PUBLIC", "PRIVATE"))
         }
 
@@ -98,11 +98,11 @@ class PathVariableSpec :
 
             archive.format.encode(listOf("covers", "2026", "report")) shouldBe "covers/2026/report"
             archive.format.decode("/covers/2026/report") shouldBe
-                DecodeResult.Success(listOf("covers", "2026", "report"))
+                Outcome.Success(listOf("covers", "2026", "report"))
             archive.format.decode("") shouldBe
-                DecodeResult.Failure(DecodeError("A remaining path must contain at least one segment"))
+                Outcome.Failure(OutcomeError("A remaining path must contain at least one segment"))
             archive.format.decode("/covers//report") shouldBe
-                DecodeResult.Failure(DecodeError("A remaining path must not contain empty segments"))
+                Outcome.Failure(OutcomeError("A remaining path must not contain empty segments"))
             shouldThrow<IllegalArgumentException> { archive.format.encode(emptyList()) }
             shouldThrow<IllegalArgumentException> { archive.format.encode(listOf("covers/archive")) }
         }

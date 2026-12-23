@@ -8,7 +8,7 @@ JDK. `tapik-target-java-httpclient` is an independently consumable artifact beca
 Spring or Ktor onto an application's classpath.
 
 The artifact contains both the generation target and the stable runtime support called by generated clients. It
-depends on `tapik-core`, on `tapik-common-client` for the client generation model, and on `tapik-common-server` for the
+depends on `tapik-core-jvm`, on `tapik-common-client` for the client generation model, and on `tapik-common-server` for the
 shared media-type compatibility rule. `tapik-common-plugin` is optional, as for the other targets. It has no other
 runtime dependency.
 
@@ -88,7 +88,7 @@ selected by the shared media-type compatibility rule, response headers are compa
 and custom matchers carry the received `Status`.
 
 A declared error status produces an ordinary response variant. A status that no output accepts, or a response whose
-headers or body do not conform to the selected output, including a format's `DecodeResult.Failure`, throws
+headers or body do not conform to the selected output, including a format's `Outcome.Failure`, throws
 `UnexpectedResponseException` from `tapik-target-java-httpclient`. The exception carries the endpoint ID and the complete
 received response. Exceptions thrown directly by custom decoders propagate unchanged.
 

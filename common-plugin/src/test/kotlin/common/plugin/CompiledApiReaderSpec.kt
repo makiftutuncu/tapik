@@ -1,7 +1,7 @@
 package dev.akif.tapik.common.plugin
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
@@ -16,7 +16,7 @@ private val itemsFormat: ByteArrayFormat<List<Item?>> =
     Format(
         codec =
             Codec(
-                decoder = Decoder { DecodeResult.Success(emptyList()) },
+                decoder = Decoder { Outcome.Success(emptyList()) },
                 encoder = Encoder { byteArrayOf() }
             ),
         schema = ArraySchema(NullableSchema(ObjectSchema(emptyMap(), name = "Item")))

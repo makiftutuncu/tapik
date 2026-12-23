@@ -46,7 +46,6 @@
 
     <modules>
         <module>bom</module>
-        <module>value-types</module>
         <module>core</module>
         <module>plugin-compiler</module>
         <module>common-plugin</module>
@@ -85,6 +84,7 @@
         <jackson.version>3.3.0</jackson.version>
         <ktor.version>3.6.2</ktor.version>
         <jakarta-servlet.version>6.1.0</jakarta-servlet.version>
+        <maven.antrun.version>3.2.0</maven.antrun.version>
         <maven.enforcer.version>3.6.2</maven.enforcer.version>
         <maven.exec.version>3.5.0</maven.exec.version>
         <maven.surefire.version>3.5.5</maven.surefire.version>
@@ -326,6 +326,9 @@
                                 <argument>com.pinterest.ktlint.Main</argument>
                                 <argument>--relative</argument>
                                 <argument>**/src/commonMain/kotlin/**/*.kt</argument>
+                                <argument>**/src/commonTest/kotlin/**/*.kt</argument>
+                                <argument>**/src/jvmMain/kotlin/**/*.kt</argument>
+                                <argument>**/src/nonJvmMain/kotlin/**/*.kt</argument>
                                 <argument>**/src/main/kotlin/**/*.kt</argument>
                                 <argument>**/src/main/kotlin/**/*.kts</argument>
                                 <argument>**/src/test/kotlin/**/*.kt</argument>
@@ -430,6 +433,7 @@
                             <waitUntil>published</waitUntil>
                             <skipPublishing>${central.skipPublishing}</skipPublishing>
                             <excludeArtifacts>
+                                <excludeArtifact>tapik-core-jvm</excludeArtifact>
                                 <excludeArtifact>tapik-test-fixtures</excludeArtifact>
                                 <excludeArtifact>tapik-example-contract</excludeArtifact>
                                 <excludeArtifact>tapik-example-application</excludeArtifact>

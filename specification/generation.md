@@ -99,7 +99,7 @@ name the endpoint and the server target's display name. Targets add their own ch
 cannot route, and their own names, such as framework mapping methods, on top of the model.
 
 `tapik-common-server` also provides request value decoding for generated adapters. It decodes raw strings, repeated
-strings, and body bytes through the endpoint's formats and reports a `DecodeResult.Failure` through a target-supplied
+strings, and body bytes through the endpoint's formats and reports a `Outcome.Failure` through a target-supplied
 failure function, so every server target uses the same decoding messages while raising its framework's error.
 Exceptions thrown directly by decoders propagate unchanged.
 

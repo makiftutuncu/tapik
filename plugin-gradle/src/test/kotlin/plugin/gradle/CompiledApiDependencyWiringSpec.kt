@@ -84,7 +84,7 @@ private fun compiledApiProject(): CompiledApiProject {
         }
 
         dependencies {
-            implementation 'dev.akif:tapik-core:$compiledFixtureVersion'
+            implementation 'dev.akif:tapik-core-jvm:$compiledFixtureVersion'
         }
         """.trimIndent()
     )

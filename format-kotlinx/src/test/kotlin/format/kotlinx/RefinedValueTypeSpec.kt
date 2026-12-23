@@ -2,8 +2,8 @@ package dev.akif.tapik.format.kotlinx
 
 import dev.akif.tapik.*
 import dev.akif.tapik.common.format.PositiveInteger
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import dev.akif.tapik.valuetypes.SmartConstructor
 import dev.akif.tapik.valuetypes.ValueType
 import io.kotest.core.spec.style.FunSpec
@@ -24,7 +24,7 @@ value class Isbn private constructor(
             if (raw.length == 13 && raw.all(Char::isDigit)) {
                 null
             } else {
-                DecodeError("Invalid Isbn value '$raw': must be 13 digits", location = "isbn")
+                OutcomeError("Invalid Isbn value '$raw': must be 13 digits", location = "isbn")
             }
         }
     )
@@ -68,9 +68,9 @@ class RefinedValueTypeSpec :
         test("decode refined values through their smart constructors") {
             val format = jsonFormat<RefinedBook>()
 
-            format.decode(format.encode(book)) shouldBe DecodeResult.Success(book)
+            format.decode(format.encode(book)) shouldBe Outcome.Success(book)
             jsonFormat<Isbn>().decode("\"$VALID_ISBN\"".encodeToByteArray()) shouldBe
-                DecodeResult.Success(Isbn.orThrow(VALID_ISBN))
+                Outcome.Success(Isbn.orThrow(VALID_ISBN))
         }
 
         test("fail decoding with the smart constructor's message at every position") {
@@ -89,12 +89,12 @@ class RefinedValueTypeSpec :
                 )
 
             invalid.forEach { (json, message) ->
-                val failure = format.decode(json.encodeToByteArray()).shouldBeInstanceOf<DecodeResult.Failure>()
+                val failure = format.decode(json.encodeToByteArray()).shouldBeInstanceOf<Outcome.Failure>()
                 failure.errors.single().message shouldContain message
             }
             jsonFormat<Isbn>()
                 .decode("\"5\"".encodeToByteArray())
-                .shouldBeInstanceOf<DecodeResult.Failure>()
+                .shouldBeInstanceOf<Outcome.Failure>()
                 .errors
                 .single()
                 .message shouldContain "must be 13 digits"
@@ -103,8 +103,8 @@ class RefinedValueTypeSpec :
         test("keep the smart constructor's error location") {
             jsonFormat<Isbn>()
                 .decode("\"5\"".encodeToByteArray())
-                .shouldBeInstanceOf<DecodeResult.Failure>()
-                .errors shouldBe listOf(DecodeError("Invalid Isbn value '5': must be 13 digits", location = "isbn"))
+                .shouldBeInstanceOf<Outcome.Failure>()
+                .errors shouldBe listOf(OutcomeError("Invalid Isbn value '5': must be 13 digits", location = "isbn"))
         }
 
         test("derive the raw schema for refined values") {

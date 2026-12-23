@@ -1,7 +1,7 @@
 package dev.akif.tapik
 
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 
 /**
  * A [codec] and [schema] describing a non-null Kotlin [Value] in serialized [Representation] form.
@@ -21,7 +21,7 @@ data class Format<Value : Any, Representation : Any>(
     companion object : FormatDefaults<String> by StringFormats
 
     /** Decodes [representation]; exceptions thrown by the decoder propagate to the caller. */
-    fun decode(representation: Representation): DecodeResult<Value> = codec.decode(representation)
+    fun decode(representation: Representation): Outcome<Value> = codec.decode(representation)
 
     /** Encodes [value]; exceptions thrown by the encoder propagate to the caller. */
     fun encode(value: Value): Representation = codec.encode(value)
@@ -47,19 +47,19 @@ data class Format<Value : Any, Representation : Any>(
                     decoder =
                         Decoder { representation ->
                             when (val result = this.decode(representation)) {
-                                is DecodeResult.Success ->
+                                is Outcome.Success ->
                                     try {
-                                        DecodeResult.Success(decode(result.value))
+                                        Outcome.Success(decode(result.value))
                                     } catch (cause: Exception) {
-                                        DecodeResult.Failure(
-                                            DecodeError(
+                                        Outcome.Failure(
+                                            OutcomeError(
                                                 message = cause.message ?: "Decoded value transformation failed",
                                                 cause = cause
                                             )
                                         )
                                     }
 
-                                is DecodeResult.Failure -> result
+                                is Outcome.Failure -> result
                             }
                         },
                     encoder = Encoder { value -> this.encode(encode(value)) }
@@ -88,8 +88,8 @@ data class Format<Value : Any, Representation : Any>(
                     decoder =
                         Decoder { representation ->
                             when (val result = this.decode(representation)) {
-                                is DecodeResult.Success -> DecodeResult.Success(decode(result.value))
-                                is DecodeResult.Failure -> result
+                                is Outcome.Success -> Outcome.Success(decode(result.value))
+                                is Outcome.Failure -> result
                             }
                         },
                     encoder = Encoder { value -> this.encode(encode(value)) }
@@ -134,19 +134,19 @@ fun <
                 decoder =
                     Decoder { representations ->
                         val values = mutableListOf<Value>()
-                        val errors = mutableListOf<DecodeError>()
+                        val errors = mutableListOf<OutcomeError>()
 
                         representations.forEach { representation ->
                             when (val result = decode(representation)) {
-                                is DecodeResult.Success -> values += result.value
-                                is DecodeResult.Failure -> errors += result.errors
+                                is Outcome.Success -> values += result.value
+                                is Outcome.Failure -> errors += result.errors
                             }
                         }
 
                         if (errors.isEmpty()) {
-                            DecodeResult.Success(values)
+                            Outcome.Success(values)
                         } else {
-                            DecodeResult.Failure(errors)
+                            Outcome.Failure(errors)
                         }
                     },
                 encoder = Encoder { values -> values.map(::encode) }

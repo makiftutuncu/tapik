@@ -10,7 +10,7 @@ import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import dev.akif.tapik.common.format.RefinedValueType
 import dev.akif.tapik.common.format.refinedValueTypeOf
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.valuetypes.ValueType
 import kotlin.reflect.jvm.javaType
 
@@ -61,5 +61,5 @@ internal class ValueTypeAdapter(
      *
      * @return the smart constructor's result.
      */
-    fun decode(element: JsonElement): DecodeResult<Any> = refined.decode(requireNotNull(raw.fromJsonTree(element)))
+    fun decode(element: JsonElement): Outcome<Any> = refined.decode(requireNotNull(raw.fromJsonTree(element)))
 }

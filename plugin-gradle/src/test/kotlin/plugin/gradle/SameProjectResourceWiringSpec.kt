@@ -83,7 +83,7 @@ private fun sameProjectFixture(): SameProjectFixture {
         }
 
         dependencies {
-            implementation 'dev.akif:tapik-core:$sameProjectVersion'
+            implementation 'dev.akif:tapik-core-jvm:$sameProjectVersion'
             tapikTarget project(':resource-target')
         }
 

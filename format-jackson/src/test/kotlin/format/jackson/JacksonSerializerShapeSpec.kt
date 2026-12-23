@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonValue
 import dev.akif.tapik.*
 import dev.akif.tapik.common.format.SchemaDerivationException
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -102,7 +102,7 @@ class JacksonSerializerShapeSpec :
 
             format.schema shouldBe schema
             mapper.readTree(format.encode(value)).isString shouldBe true
-            format.decode(format.encode(value)) shouldBe DecodeResult.Success(value)
+            format.decode(format.encode(value)) shouldBe Outcome.Success(value)
             jsonBody<WireId>(mapper, schema = schema).format.schema shouldBe schema
             jsonFormat<WireId>(mapper, typeOf<WireId>(), schema).schema shouldBe schema
             shouldThrow<SchemaDerivationException> { jsonFormat<WireId>(mapper) }

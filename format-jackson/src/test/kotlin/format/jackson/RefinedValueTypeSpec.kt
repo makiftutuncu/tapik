@@ -3,8 +3,8 @@ package dev.akif.tapik.format.jackson
 import dev.akif.tapik.*
 import dev.akif.tapik.common.format.PositiveInteger
 import dev.akif.tapik.common.format.SchemaDerivationException
-import dev.akif.tapik.valuetypes.DecodeError
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
+import dev.akif.tapik.outcome.OutcomeError
 import dev.akif.tapik.valuetypes.SmartConstructor
 import dev.akif.tapik.valuetypes.ValueType
 import io.kotest.assertions.throwables.shouldThrow
@@ -33,7 +33,11 @@ class Slug private constructor(
             if (raw.matches(Regex("[a-z0-9-]+"))) {
                 null
             } else {
-                DecodeError("Invalid Slug value '$raw': must be a lowercase slug", location = "slug", cause = SlugCause)
+                OutcomeError(
+                    "Invalid Slug value '$raw': must be a lowercase slug",
+                    location = "slug",
+                    cause = SlugCause
+                )
             }
         }
     )
@@ -77,9 +81,9 @@ class RefinedValueTypeSpec :
         }
 
         test("decode refined values through their smart constructors") {
-            jsonFormat<RefinedArticle>().decode(json.encodeToByteArray()) shouldBe DecodeResult.Success(article)
+            jsonFormat<RefinedArticle>().decode(json.encodeToByteArray()) shouldBe Outcome.Success(article)
             jsonFormat<PositiveInteger>().decode("3".encodeToByteArray()) shouldBe
-                DecodeResult.Success(PositiveInteger.orThrow(3))
+                Outcome.Success(PositiveInteger.orThrow(3))
         }
 
         test("fail decoding with the smart constructor's message at every position") {
@@ -97,14 +101,14 @@ class RefinedValueTypeSpec :
             invalid.forEach { (body, message) ->
                 format
                     .decode(body.encodeToByteArray())
-                    .shouldBeInstanceOf<DecodeResult.Failure>()
+                    .shouldBeInstanceOf<Outcome.Failure>()
                     .errors
                     .single()
                     .message shouldContain message
             }
             jsonFormat<PositiveInteger>()
                 .decode("0".encodeToByteArray())
-                .shouldBeInstanceOf<DecodeResult.Failure>()
+                .shouldBeInstanceOf<Outcome.Failure>()
                 .errors
                 .single()
                 .message shouldContain "must be greater than zero"
@@ -114,12 +118,12 @@ class RefinedValueTypeSpec :
             val error =
                 jsonFormat<RefinedArticle>()
                     .decode(json.replace("\"refined-types\"", "\"Refined\"").encodeToByteArray())
-                    .shouldBeInstanceOf<DecodeResult.Failure>()
+                    .shouldBeInstanceOf<Outcome.Failure>()
                     .errors
                     .single()
 
             error shouldBe
-                DecodeError(
+                OutcomeError(
                     message = "Invalid Slug value 'Refined': must be a lowercase slug",
                     location = "slug",
                     cause = SlugCause
@@ -161,7 +165,7 @@ class RefinedValueTypeSpec :
             val mapper = jsonMapper { addModules(kotlinModule(), TapikValueTypeModule) }
             val format = jsonFormat<RefinedArticle>(mapper)
 
-            format.decode(json.encodeToByteArray()) shouldBe DecodeResult.Success(article)
+            format.decode(json.encodeToByteArray()) shouldBe Outcome.Success(article)
             format.encode(article).decodeToString() shouldBe json
         }
 

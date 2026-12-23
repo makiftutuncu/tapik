@@ -7,10 +7,16 @@ fits. Every format integration encodes it exactly as its raw value, and document
 schema. Decoding always validates through the type's smart constructor, so an invalid value is a decoding failure, not
 a domain object in an invalid state.
 
-The building blocks live in `dev.akif:tapik-value-types`. Add it to the `commonMain` dependencies of a Kotlin Multiplatform
-project. The supported targets are JVM and Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64.
-The `dev.akif:tapik-value-types-jvm` artifact targets Java 25. It is also included by `tapik-core`
-and the format integrations. Android builds use a dexer that supports Java 25 class files.
+Add `dev.akif:tapik-core` to the `commonMain` dependencies of a Kotlin Multiplatform project. Core supports JVM and
+Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64. Maven JVM projects use `dev.akif:tapik-core-jvm`.
+That variant targets Java 25 and the JVM format integrations depend on it. Android builds use a dexer that supports
+Java 25 class files.
+
+Core exposes `ValueType` and `SmartConstructor` in `dev.akif.tapik.valuetypes`, and `Outcome` and `OutcomeError`
+in `dev.akif.tapik.outcome`.
+When updating from 0.9.1, use the matching core artifact in place of `tapik-value-types-jvm`. Replace
+`DecodeResult` and `DecodeError` with `Outcome` and `OutcomeError`. The `Success` and `Failure` cases keep the same
+structure.
 
 == Define a refined type
 
@@ -24,7 +30,7 @@ include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-type]
 * `ValueType` exposes the raw value as `get`. `Self` is the refined type itself, which keeps the smart constructor's
   results precisely typed.
 * `SmartConstructor` takes the constructor and a `validation` function. That function returns `null` for a valid raw
-  value, or the `DecodeError` describing why it is invalid. The refined type decides the error's message, and it can
+  value, or the `OutcomeError` describing why it is invalid. The refined type decides the error's message, and it can
   set a `location` and a `cause`. tapik passes that error through to the caller unchanged.
 * The constructor is `private`, so `Isbn.of`, `Isbn.orNull`, and `Isbn.orThrow` are the only ways to create an `Isbn`
   and no code can skip validation. Declare every constructor of a refined type private: format integrations reject a
@@ -40,7 +46,7 @@ Construct values through the companion:
 include::example$dsl/RefinedValueTypeExamples.kt[tag=refined-construction]
 ----
 
-`of` returns a `DecodeResult`, the same structured result tapik uses for decoding. `orNull` and `orThrow` suit code
+`of` returns a `Outcome`, the same structured result tapik uses for decoding. `orNull` and `orThrow` suit code
 that has already decided how to handle invalid input. `orThrow` throws `RefinementException`, an
 `IllegalArgumentException` whose `errors` hold the validation errors.
 

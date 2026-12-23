@@ -127,7 +127,7 @@ internal class MultiTargetCompilerFixture private constructor(
 
                     sourceSets {
                         commonMain.dependencies {
-                            implementation("dev.akif:tapik-core:$tapikVersion")
+                            implementation("dev.akif:tapik-core-jvm:$tapikVersion")
                         }
                     }
                 }

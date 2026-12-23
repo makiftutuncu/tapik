@@ -2,7 +2,7 @@ package dev.akif.tapik.common.format
 
 import dev.akif.tapik.ByteArrayFormat
 import dev.akif.tapik.Schema
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -23,11 +23,11 @@ fun <Value : Any> FunSpec.includeByteArrayFormatConformance(case: ByteArrayForma
         val format = case.format()
 
         format.encode(case.value).decodeToString() shouldBe case.encoded
-        format.decode(case.encoded.encodeToByteArray()) shouldBe DecodeResult.Success(case.value)
+        format.decode(case.encoded.encodeToByteArray()) shouldBe Outcome.Success(case.value)
     }
 
     test("${case.name} reports malformed representations") {
-        case.format().decode(case.malformed).shouldBeInstanceOf<DecodeResult.Failure>()
+        case.format().decode(case.malformed).shouldBeInstanceOf<Outcome.Failure>()
     }
 
     test("${case.name} derives its schema") {

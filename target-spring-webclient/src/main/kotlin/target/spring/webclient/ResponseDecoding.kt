@@ -2,7 +2,7 @@ package dev.akif.tapik.target.spring.webclient
 
 import dev.akif.tapik.ByteArrayFormat
 import dev.akif.tapik.StringFormat
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 
 /**
  * Decodes response [bytes] with [format].
@@ -37,12 +37,12 @@ fun <Value : Any> decodeResponseHeader(
 ): Value = decodeResponse(format.decode(value), endpointId, "header")
 
 private fun <Value : Any> decodeResponse(
-    result: DecodeResult<Value>,
+    result: Outcome<Value>,
     endpointId: String,
     location: String
 ): Value =
     when (result) {
-        is DecodeResult.Success -> result.value
-        is DecodeResult.Failure ->
+        is Outcome.Success -> result.value
+        is Outcome.Failure ->
             error("Cannot decode response $location for $endpointId: " + result.errors.joinToString { it.message })
     }

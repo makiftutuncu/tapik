@@ -1,7 +1,7 @@
 package dev.akif.tapik.format.kotlinx
 
 import dev.akif.tapik.*
-import dev.akif.tapik.valuetypes.DecodeResult
+import dev.akif.tapik.outcome.Outcome
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -15,8 +15,8 @@ class JsonFormatSpec :
             val format = jsonFormat<LibraryBook>()
             val book = libraryBook()
 
-            format.decode(format.encode(book)) shouldBe DecodeResult.Success(book)
-            format.decode("{".encodeToByteArray()).shouldBeInstanceOf<DecodeResult.Failure>()
+            format.decode(format.encode(book)) shouldBe Outcome.Success(book)
+            format.decode("{".encodeToByteArray()).shouldBeInstanceOf<Outcome.Failure>()
         }
 
         test("cache formats by Json and serializer identity") {
