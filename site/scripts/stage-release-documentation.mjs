@@ -2,6 +2,8 @@ import { cp, readFile, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { assertCoreJsLockVersion } from '../../scripts/set-version.mjs'
+
 const stableReleaseTag = /^v\d+\.\d+\.\d+$/
 
 export async function validateReleaseVersion(repository, releaseTag) {
@@ -26,6 +28,7 @@ export async function validateReleaseVersion(repository, releaseTag) {
     throw new Error(`docs/antora.yml declares ${documentationVersion}, but the release tag is ${releaseTag}.`)
   }
   await mavenReleaseArtifacts(repository, mavenVersion)
+  await assertCoreJsLockVersion(repository, mavenVersion)
   return releaseTag
 }
 

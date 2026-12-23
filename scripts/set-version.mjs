@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const versionPattern = /^\d+\.\d+\.\d+(?:-SNAPSHOT)?$/
+const coreJsLockPath = 'core/kotlin-js-store/package-lock.json'
 
 export async function readProjectVersion(repository) {
   const pom = await readFile(path.join(repository, 'pom.xml'), 'utf8')
@@ -26,10 +27,13 @@ export async function setProjectVersion(repository, requestedVersion) {
   if (!versionPattern.test(currentVersion)) {
     throw new Error(`The current tapik version '${currentVersion}' is not a stable or SNAPSHOT version.`)
   }
-  if (requestedVersion === currentVersion) return { currentVersion, requestedVersion, changed: false }
+  const changedFiles = []
+  if (await updateCoreJsLockVersion(repository, requestedVersion)) changedFiles.push(coreJsLockPath)
+  if (requestedVersion === currentVersion) {
+    return { currentVersion, requestedVersion, changed: changedFiles.length > 0, changedFiles }
+  }
 
   const pomPaths = await findPomFiles(repository)
-  const changedFiles = []
   const updatedPomPaths = []
   for (const relativePath of pomPaths) {
     const filePath = path.join(repository, relativePath)
@@ -75,6 +79,37 @@ export async function setProjectVersion(repository, requestedVersion) {
   await assertGradlePropertiesSynchronized(repository, gradlePropertiesPaths, requestedVersion)
   await assertAntoraSynchronized(repository, antoraDescriptors, requestedVersion)
   return { currentVersion, requestedVersion, changed: true, changedFiles }
+}
+
+async function readCoreJsLock(repository) {
+  const lockPath = path.join(repository, coreJsLockPath)
+  const text = await readFile(lockPath, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (text === undefined) return null
+
+  const lock = JSON.parse(text)
+  const root = lock.packages?.['']
+  if (!Array.isArray(root?.workspaces)) throw new Error(`${coreJsLockPath} does not declare its workspaces.`)
+  const localPackages = [lock, root, ...root.workspaces.map(workspace => lock.packages[workspace])]
+  if (localPackages.some(entry => typeof entry?.version !== 'string')) {
+    throw new Error(`${coreJsLockPath} is missing a project or workspace version.`)
+  }
+  return { lockPath, lock, localPackages }
+}
+
+async function updateCoreJsLockVersion(repository, version) {
+  const parsed = await readCoreJsLock(repository)
+  if (parsed === null || parsed.localPackages.every(entry => entry.version === version)) return false
+  for (const entry of parsed.localPackages) entry.version = version
+  await writeFile(parsed.lockPath, JSON.stringify(parsed.lock, null, 2) + '\n')
+  return true
+}
+
+export async function assertCoreJsLockVersion(repository, version) {
+  const parsed = await readCoreJsLock(repository)
+  const stale = parsed?.localPackages.find(entry => entry.version !== version)
+  if (stale) throw new Error(`${coreJsLockPath} declares version '${stale.version}', expected '${version}'.`)
 }
 
 function updatePomVersions(source, currentVersion, requestedVersion) {
@@ -188,11 +223,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === scriptPath) {
       console.log(nextSnapshotVersion(version))
     } else if (operation) {
       const result = await setProjectVersion(repository, operation)
-      console.log(
-        result.changed
-          ? `Updated tapik from ${result.currentVersion} to ${result.requestedVersion} in ${result.changedFiles.length} files.`
-          : `tapik is already at ${result.currentVersion}.`
-      )
+      if (!result.changed) console.log(`tapik is already at ${result.currentVersion}.`)
+      else if (result.currentVersion === result.requestedVersion) {
+        console.log(`Synchronized the core npm lockfile with tapik ${result.currentVersion}.`)
+      } else {
+        console.log(`Updated tapik from ${result.currentVersion} to ${result.requestedVersion} in ${result.changedFiles.length} files.`)
+      }
     } else {
       throw new Error('Usage: node scripts/set-version.mjs VERSION | --next-snapshot RELEASE_VERSION')
     }
