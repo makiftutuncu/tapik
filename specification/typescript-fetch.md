@@ -7,7 +7,7 @@ It generates TypeScript sources that use the standard `fetch` API, so a frontend
 package. `tapik-target-typescript-fetch` is an independently consumable artifact because it is the only target whose
 output is not Kotlin and whose generated code must not depend on any JVM runtime.
 
-The artifact contains only the generation target. It depends on `tapik-core` and on `tapik-common-client` for the client
+The artifact contains only the generation target. It depends on `tapik-core-jvm` and on `tapik-common-client` for the client
 generation model, so request field names match the parameter names of every Kotlin client target. Generated TypeScript
 carries its own small runtime instead of importing an npm package, so no package has to be published or installed.
 

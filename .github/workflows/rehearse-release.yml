@@ -24,9 +24,9 @@ jobs:
           node-version: 24
       - name: Package the Multiplatform publications
         run: |
-          ./plugin-gradle/gradlew --no-daemon -p value-types publishAllPublicationsToBuildRepository
+          ./plugin-gradle/gradlew --no-daemon -p core jvmTest jsNodeTest publishAllPublicationsToBuildRepository
           version="$(node --input-type=module -e 'import { readProjectVersion } from "./scripts/set-version.mjs"; console.log(await readProjectVersion("."))')"
-          node site/scripts/check-maven-central.mjs --verify-multiplatform-repository "$version" value-types/build/repository
+          node site/scripts/check-maven-central.mjs --verify-multiplatform-repository "$version" core/build/repository
 
   rehearse:
     runs-on: ubuntu-latest

@@ -62,7 +62,8 @@ order, so clients, servers, and documentation can use the same endpoints.
 | Jackson 3            | `dev.akif:tapik-format-jackson`                                          |
 | Gson                 | `dev.akif:tapik-format-gson`                                             |
 
-Every API module needs `dev.akif:tapik-core`. Import `dev.akif:tapik-bom` to keep all tapik artifacts on one version.
+Use `dev.akif:tapik-core` from Kotlin Multiplatform and `dev.akif:tapik-core-jvm` from Maven JVM projects.
+Import `dev.akif:tapik-bom` to keep all tapik artifacts on one version.
 The [artifacts reference](https://tapik.akif.dev/docs/reference/artifacts.html) explains where each one belongs.
 
 ## Requirements
@@ -87,11 +88,11 @@ The standalone Gradle plugin has its own verification command:
 ./scripts/verify-gradle.sh
 ```
 
-Build the outcome and value type publications into `value-types/build/repository` for local consumption.
+Build the core publications into `core/build/repository` for local consumption.
 Use macOS to build all supported variants:
 
 ```shell
-./plugin-gradle/gradlew -p value-types publishAllPublicationsToBuildRepository
+./plugin-gradle/gradlew -p core jvmTest jsNodeTest publishAllPublicationsToBuildRepository
 ```
 
 The repository contains the [behavioral specifications](specification/README.md),

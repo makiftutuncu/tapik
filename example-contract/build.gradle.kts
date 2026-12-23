@@ -14,7 +14,7 @@ val tapikVersion = providers.gradleProperty("tapikVersion").get()
 
 dependencies {
     implementation(platform("dev.akif:tapik-bom:$tapikVersion"))
-    implementation("dev.akif:tapik-core")
+    implementation("dev.akif:tapik-core-jvm")
     implementation("dev.akif:tapik-format-jackson")
 }
 // end::api-dependencies[]

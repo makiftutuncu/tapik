@@ -2,7 +2,7 @@
 :description: Choose tapik artifacts for API definitions, build plugins, and generated application code.
 :page-aliases: reference/artifacts-and-bom.adoc, reference/dependencies.adoc
 
-Most projects use `tapik-core`, a format integration when their API uses one, and a build plugin. Applications that use
+Most projects use a core artifact, a format integration when their API uses one, and a build plugin. Applications that use
 generated Spring code also add the matching Spring target runtime. The build plugin supplies the target for generation;
 the application dependency supplies the runtime classes referenced by generated code.
 
@@ -13,12 +13,12 @@ the application dependency supplies the runtime classes referenced by generated 
 |Artifact |Use it for |Add it to
 
 |`dev.akif:tapik-core`
-|The API DSL, endpoint values, formats, and schemas.
-|The module that declares or consumes tapik APIs.
+|The shared API DSL, formats, schemas, outcomes, and smart constructors.
+|A Kotlin Multiplatform module's `commonMain` dependencies. Gradle also resolves the JVM variant for JVM consumers.
 
-|`dev.akif:tapik-value-types`
-|Refined value types, smart constructors, and decoding results.
-|A Kotlin Multiplatform module's `commonMain` dependencies.
+|`dev.akif:tapik-core-jvm`
+|Core's JVM implementation, including Java scalar defaults.
+|Maven JVM modules that declare or consume tapik APIs.
 
 |`dev.akif:tapik-format-kotlinx`
 |Kotlin serialization JSON formats and schema derivation.

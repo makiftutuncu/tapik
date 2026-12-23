@@ -14,7 +14,7 @@ class ReleaseRehearsalSpec :
             val cache = Files.createTempDirectory("tapik-cache-test-")
             val repository = Files.createTempDirectory("tapik-repository-test-")
             listOf(
-                "dev/akif/tapik-core/1.2.3/core.jar",
+                "dev/akif/tapik-core-jvm/1.2.3/core.jar",
                 "org/example/library/1/library.jar",
                 "org/example/library/1/library.pom"
             ).forEach { name ->
@@ -39,7 +39,10 @@ class ReleaseRehearsalSpec :
                 """.trimIndent()
             )
             Files.createDirectories(root.resolve("core"))
-            Files.writeString(root.resolve("core/pom.xml"), "<project><artifactId>tapik-core</artifactId></project>")
+            Files.writeString(
+                root.resolve("core/pom.xml"),
+                "<project><artifactId>tapik-core-jvm</artifactId></project>"
+            )
 
             shouldThrow<IllegalStateException> {
                 stageReleaseArtifacts(root, Files.createTempDirectory("tapik-stage-test-"))

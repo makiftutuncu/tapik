@@ -62,15 +62,15 @@ class PartlyGuarded private constructor(
 
 class RefinedValueTypesSpec :
     FunSpec({
-        test("ships portable outcomes independently of the value-type factories") {
-            val valueTypes = listOf(ValueType::class, SmartConstructor::class, RefinementException::class)
-            val outcomes = listOf(Outcome::class, OutcomeError::class)
-
-            valueTypes.map { it.java.packageName }.distinct() shouldBe listOf("dev.akif.tapik.valuetypes")
-            outcomes.map { it.java.packageName }.distinct() shouldBe listOf("dev.akif.tapik.outcome")
-            val valueTypeSource = valueTypes.map { it.java.protectionDomain.codeSource.location }.distinct().single()
-            val outcomeSource = outcomes.map { it.java.protectionDomain.codeSource.location }.distinct().single()
-            (valueTypeSource != outcomeSource) shouldBe true
+        test("ships portable outcomes and value types in core") {
+            val coreLocation = Format::class.java.protectionDomain.codeSource.location
+            listOf(
+                ValueType::class,
+                SmartConstructor::class,
+                RefinementException::class,
+                Outcome::class,
+                OutcomeError::class
+            ).forEach { type -> type.java.protectionDomain.codeSource.location shouldBe coreLocation }
         }
 
         context("SmartConstructor") {

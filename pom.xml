@@ -46,8 +46,6 @@
 
     <modules>
         <module>bom</module>
-        <module>outcome</module>
-        <module>value-types</module>
         <module>core</module>
         <module>plugin-compiler</module>
         <module>common-plugin</module>
@@ -327,6 +325,9 @@
                                 <argument>com.pinterest.ktlint.Main</argument>
                                 <argument>--relative</argument>
                                 <argument>**/src/commonMain/kotlin/**/*.kt</argument>
+                                <argument>**/src/commonTest/kotlin/**/*.kt</argument>
+                                <argument>**/src/jvmMain/kotlin/**/*.kt</argument>
+                                <argument>**/src/nonJvmMain/kotlin/**/*.kt</argument>
                                 <argument>**/src/main/kotlin/**/*.kt</argument>
                                 <argument>**/src/main/kotlin/**/*.kts</argument>
                                 <argument>**/src/test/kotlin/**/*.kt</argument>
@@ -431,8 +432,7 @@
                             <waitUntil>published</waitUntil>
                             <skipPublishing>${central.skipPublishing}</skipPublishing>
                             <excludeArtifacts>
-                                <excludeArtifact>tapik-outcome-jvm</excludeArtifact>
-                                <excludeArtifact>tapik-value-types-jvm</excludeArtifact>
+                                <excludeArtifact>tapik-core-jvm</excludeArtifact>
                                 <excludeArtifact>tapik-test-fixtures</excludeArtifact>
                                 <excludeArtifact>tapik-example-contract</excludeArtifact>
                                 <excludeArtifact>tapik-example-application</excludeArtifact>

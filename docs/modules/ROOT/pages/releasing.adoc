@@ -73,7 +73,7 @@ inherits the release Maven version.
 
 It then runs these stages in order, without another manual dispatch:
 
-* Multiplatform: build, verify, sign, and publish both libraries on macOS, including their JVM variants.
+* Multiplatform: build, verify, sign, and publish core on macOS, including its JVM variant.
 * Maven: wait for the Multiplatform metadata and variants, then sign and publish the remaining reactor artifacts.
 * Gradle plugin: wait until the libraries are visible, check that the plugin implementation and marker are unused, verify
   an isolated consumer, and publish both to Maven Central. The workflow also generates release notes.

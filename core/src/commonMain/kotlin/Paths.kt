@@ -2,17 +2,8 @@ package dev.akif.tapik
 
 import dev.akif.tapik.outcome.Outcome
 import dev.akif.tapik.outcome.OutcomeError
-import java.math.BigDecimal
-import java.math.BigInteger
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.OffsetDateTime
-import java.time.OffsetTime
-import java.time.Period
-import java.util.UUID
+import kotlin.jvm.JvmInline
+import kotlin.jvm.JvmName
 
 /** A segment in a [Uri] path. */
 sealed interface PathSegment {
@@ -79,28 +70,7 @@ data class PathVariable<Value : Any>(
         copy(documentation = documentation.copy(deprecated = deprecated))
 
     /** Built-in path-variable factories backed by tapik's default formats. */
-    companion object :
-        NamedDefaults<
-            PathVariable<Boolean>,
-            PathVariable<Byte>,
-            PathVariable<Short>,
-            PathVariable<Int>,
-            PathVariable<Long>,
-            PathVariable<Float>,
-            PathVariable<Double>,
-            PathVariable<BigInteger>,
-            PathVariable<BigDecimal>,
-            PathVariable<String>,
-            PathVariable<UUID>,
-            PathVariable<LocalDate>,
-            PathVariable<LocalTime>,
-            PathVariable<LocalDateTime>,
-            PathVariable<OffsetTime>,
-            PathVariable<OffsetDateTime>,
-            PathVariable<Instant>,
-            PathVariable<Duration>,
-            PathVariable<Period>
-        > {
+    companion object : PathVariableDefaults {
         /**
          * Builds a required path variable named [name] using [format].
          *
@@ -142,29 +112,7 @@ data class PathVariable<Value : Any>(
 
         override fun double(name: String): PathVariable<Double> = invoke(name, format.double)
 
-        override fun bigInteger(name: String): PathVariable<BigInteger> = invoke(name, format.bigInteger)
-
-        override fun bigDecimal(name: String): PathVariable<BigDecimal> = invoke(name, format.bigDecimal)
-
         override fun string(name: String): PathVariable<String> = invoke(name, format.string)
-
-        override fun uuid(name: String): PathVariable<UUID> = invoke(name, format.uuid)
-
-        override fun localDate(name: String): PathVariable<LocalDate> = invoke(name, format.localDate)
-
-        override fun localTime(name: String): PathVariable<LocalTime> = invoke(name, format.localTime)
-
-        override fun localDateTime(name: String): PathVariable<LocalDateTime> = invoke(name, format.localDateTime)
-
-        override fun offsetTime(name: String): PathVariable<OffsetTime> = invoke(name, format.offsetTime)
-
-        override fun offsetDateTime(name: String): PathVariable<OffsetDateTime> = invoke(name, format.offsetDateTime)
-
-        override fun instant(name: String): PathVariable<Instant> = invoke(name, format.instant)
-
-        override fun duration(name: String): PathVariable<Duration> = invoke(name, format.duration)
-
-        override fun period(name: String): PathVariable<Period> = invoke(name, format.period)
 
         /**
          * Builds a required wildcard capturing one or more final path segments.

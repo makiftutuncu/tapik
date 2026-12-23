@@ -5,10 +5,9 @@ import { fileURLToPath } from 'node:url'
 import { mavenReleaseArtifacts } from './stage-release-documentation.mjs'
 
 const versionPattern = /^\d+\.\d+\.\d+$/
-const multiplatformRoots = ['tapik-outcome', 'tapik-value-types']
-const multiplatformArtifacts = multiplatformRoots.flatMap(root =>
-  ['', '-jvm', '-js', '-iosarm64', '-iossimulatorarm64', '-macosarm64'].map(suffix => root + suffix)
-)
+const multiplatformRoot = 'tapik-core'
+const multiplatformArtifacts = ['', '-jvm', '-js', '-iosarm64', '-iossimulatorarm64', '-macosarm64']
+  .map(suffix => multiplatformRoot + suffix)
 const multiplatformMetadata = multiplatformArtifacts.flatMap(artifact =>
   ['.pom', '.module'].map(extension => ({ artifact, extension }))
 )
@@ -97,7 +96,7 @@ async function waitForArtifacts(version, check, options) {
 export async function verifyMultiplatformRepository(repository, version) {
   await Promise.all(multiplatformArtifacts.map(async artifact => {
     const directory = path.join(repository, 'dev', 'akif', artifact, version)
-    const binary = multiplatformRoots.includes(artifact) || artifact.endsWith('-jvm') ? '.jar' : '.klib'
+    const binary = artifact === multiplatformRoot || artifact.endsWith('-jvm') ? '.jar' : '.klib'
     const fileVersion = await repositoryFileVersion(directory, version)
     const basename = path.join(directory, `${artifact}-${fileVersion}`)
     await Promise.all(['.pom', '.module', binary, '-sources.jar', '-javadoc.jar'].map(extension => access(basename + extension)))

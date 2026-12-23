@@ -25,7 +25,7 @@
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
-            <artifactId>tapik-core</artifactId>
+            <artifactId>tapik-core-jvm</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>

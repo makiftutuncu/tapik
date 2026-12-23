@@ -98,7 +98,7 @@ internal class GradleApiFixture private constructor(
                 }
 
                 dependencies {
-                    implementation("dev.akif:tapik-core:$tapikVersion")
+                    implementation("dev.akif:tapik-core-jvm:$tapikVersion")
                 }
 
                 kotlin {

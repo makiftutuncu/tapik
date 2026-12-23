@@ -189,7 +189,10 @@ The cached string defaults live on `Format.Companion`; `format` is an ergonomic 
 `StringFormats` implements it for `String`. Defaults are named after their Kotlin types: `boolean`, `byte`,
 `short`, `int`, `long`, `float`, `double`, `bigInteger`, `bigDecimal`, `string`, `uuid`, `localDate`, `localTime`,
 `localDateTime`, `offsetTime`, `offsetDateTime`, `instant`, `duration`, and `period`. Their scalar schemas use a
-standard format hint where one exists. A failed parse produces a structured decode failure and retains the
+standard format hint where one exists. The first release of the multiplatform core makes `Boolean`, `Byte`, `Short`,
+`Int`, `Long`, `Float`, `Double`, `String`, and enum defaults available from common Kotlin. The JVM variant also
+keeps the existing Java number, UUID, and time defaults on formats, paths, queries, and headers.
+A failed parse produces a structured decode failure and retains the
 parsing exception as its cause.
 
 Enum defaults use exact Kotlin constant names on the wire:
@@ -404,12 +407,11 @@ Decoding still parses strict JSON and rejects a decoded `null` root value.
 
 ### Refined value types
 
-The independently consumable `tapik-outcome` Kotlin Multiplatform module defines `Outcome<T>` and `OutcomeError`
-in `dev.akif.tapik.outcome`. Domain validation and format decoders use the same result and error types. The module
-depends only on the Kotlin standard library. The JVM API core and the common value types depend on it.
+Core defines `Outcome<T>` and `OutcomeError` in `dev.akif.tapik.outcome`. Domain validation and format decoders
+use the same result and error types. The shared core depends only on the Kotlin standard library.
 
 A refined value type is a Kotlin type that wraps exactly one raw value and only admits raw values satisfying a
-predicate. `dev.akif:tapik-value-types` provides the building blocks, and the format integrations use them through
+predicate. `dev.akif:tapik-core` provides the building blocks, and the format integrations use them through
 `dev.akif:tapik-common-format`.
 tapik ships no concrete refined types; users define them for their own domains:
 
@@ -428,11 +430,10 @@ value class PositiveInteger private constructor(override val get: Int) : ValueTy
   valid raw value or the `OutcomeError` describing why it is invalid. The refined type owns that error entirely: its
   message, location, and cause. `of` returns a `Outcome<Self>` carrying that error unchanged, `orNull` returns a
   nullable value, and `orThrow` throws `RefinementException`, an `IllegalArgumentException` carrying the errors.
-- The `tapik-value-types` Kotlin Multiplatform artifact provides `ValueType`, `SmartConstructor`, and
-  `RefinementException` in `dev.akif.tapik.valuetypes`. It exposes `tapik-outcome` as a dependency and can be used from
-  `commonMain` on JVM-compatible targets, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64 without a
-  dependency on HTTP or reflection. The JVM artifacts use tapik's Java 25 target. The format integrations
-  use the same declarations through `tapik-value-types-jvm`.
+- The `tapik-core` Kotlin Multiplatform artifact provides `ValueType`, `SmartConstructor`, and
+  `RefinementException` in `dev.akif.tapik.valuetypes`. The value types work from `commonMain` on JVM-compatible
+  targets, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64. The format integrations use the same
+  declarations through `tapik-core-jvm`, which targets Java 25.
 - A refined type may be a value class or an ordinary class. Its raw type is read from its `ValueType` supertype and must
   be a concrete type. Its smart constructor is its companion object.
 - Every constructor of a refined type is private, so the smart constructor's `of`, `orNull`, and `orThrow` are the only

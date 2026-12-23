@@ -1,5 +1,7 @@
 package dev.akif.tapik
 
+import kotlin.jvm.JvmName
+
 /** A typed endpoint output alternative. */
 sealed interface OutputAlternative
 

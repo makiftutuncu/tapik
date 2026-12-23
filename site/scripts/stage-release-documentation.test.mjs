@@ -38,7 +38,7 @@ test('checks every reactor module version and returns only published artifacts',
     await writeFile(
       path.join(repository, 'core', 'pom.xml'),
       '<project><parent><artifactId>tapik-parent</artifactId><version>0.6.0</version></parent>' +
-        '<artifactId>tapik-core</artifactId></project>'
+        '<artifactId>tapik-core-jvm</artifactId></project>'
     )
     await writeFile(
       path.join(repository, 'example-contract', 'pom.xml'),
@@ -46,13 +46,13 @@ test('checks every reactor module version and returns only published artifacts',
         '<artifactId>tapik-example-contract</artifactId><properties><maven.deploy.skip>true</maven.deploy.skip></properties></project>'
     )
 
-    assert.deepEqual(await mavenReleaseArtifacts(repository, '0.6.0'), ['tapik-parent', 'tapik-core'])
+    assert.deepEqual(await mavenReleaseArtifacts(repository, '0.6.0'), ['tapik-parent', 'tapik-core-jvm'])
     assert.equal(await validateReleaseVersion(repository, 'v0.6.0'), 'v0.6.0')
 
     await writeFile(
       path.join(repository, 'core', 'pom.xml'),
       '<project><parent><artifactId>tapik-parent</artifactId><version>0.5.0</version></parent>' +
-        '<artifactId>tapik-core</artifactId></project>'
+        '<artifactId>tapik-core-jvm</artifactId></project>'
     )
     await assert.rejects(validateReleaseVersion(repository, 'v0.6.0'), /inherits tapik-parent 0.5.0/)
   } finally {

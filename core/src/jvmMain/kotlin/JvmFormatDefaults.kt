@@ -17,27 +17,27 @@ import java.util.UUID
  *
  * @param Representation serialized representation type.
  */
-interface FormatDefaults<Representation : Any> {
+actual interface FormatDefaults<Representation : Any> {
     /** The standard [Boolean] format. */
-    val boolean: Format<Boolean, Representation>
+    actual val boolean: Format<Boolean, Representation>
 
     /** The standard [Byte] format. */
-    val byte: Format<Byte, Representation>
+    actual val byte: Format<Byte, Representation>
 
     /** The standard [Short] format. */
-    val short: Format<Short, Representation>
+    actual val short: Format<Short, Representation>
 
     /** The standard [Int] format. */
-    val int: Format<Int, Representation>
+    actual val int: Format<Int, Representation>
 
     /** The standard [Long] format. */
-    val long: Format<Long, Representation>
+    actual val long: Format<Long, Representation>
 
     /** The standard [Float] format. */
-    val float: Format<Float, Representation>
+    actual val float: Format<Float, Representation>
 
     /** The standard [Double] format. */
-    val double: Format<Double, Representation>
+    actual val double: Format<Double, Representation>
 
     /** The standard [BigInteger] format. */
     val bigInteger: Format<BigInteger, Representation>
@@ -46,7 +46,7 @@ interface FormatDefaults<Representation : Any> {
     val bigDecimal: Format<BigDecimal, Representation>
 
     /** The identity [String] format. */
-    val string: Format<String, Representation>
+    actual val string: Format<String, Representation>
 
     /** The standard [UUID] format. */
     val uuid: Format<UUID, Representation>
@@ -76,31 +76,38 @@ interface FormatDefaults<Representation : Any> {
     val period: Format<Period, Representation>
 }
 
-/**
- * Builds a format for enum [Value] using exact constant names as wire values.
- *
- * Decoding is case-sensitive. Unknown names become structured failures identifying every accepted constant. The
- * schema contains the same constants in declaration order.
- */
-inline fun <reified Value : Enum<Value>> FormatDefaults<String>.enumValue(): StringFormat<Value> =
-    enumFormat(string, enumValues<Value>())
+/** Adds the standard Java number, UUID, and time formats to [StringFormats]. */
+actual interface PlatformStringFormats : FormatDefaults<String> {
+    override val bigInteger: StringFormat<BigInteger>
+        get() = JvmStringFormats.bigInteger
 
-@PublishedApi
-internal fun <Value : Enum<Value>> enumFormat(
-    strings: StringFormat<String>,
-    values: Array<Value>
-): StringFormat<Value> {
-    val names = values.map(Enum<Value>::name)
-    val valuesByName = values.associateBy(Enum<Value>::name)
-    val transformed =
-        strings.transform(
-            decode = { name ->
-                valuesByName[name]
-                    ?: throw IllegalArgumentException(
-                        "Unknown enum value '$name'; expected one of $names"
-                    )
-            },
-            encode = Enum<Value>::name
-        )
-    return transformed.copy(schema = EnumSchema(names))
+    override val bigDecimal: StringFormat<BigDecimal>
+        get() = JvmStringFormats.bigDecimal
+
+    override val uuid: StringFormat<UUID>
+        get() = JvmStringFormats.uuid
+
+    override val localDate: StringFormat<LocalDate>
+        get() = JvmStringFormats.localDate
+
+    override val localTime: StringFormat<LocalTime>
+        get() = JvmStringFormats.localTime
+
+    override val localDateTime: StringFormat<LocalDateTime>
+        get() = JvmStringFormats.localDateTime
+
+    override val offsetTime: StringFormat<OffsetTime>
+        get() = JvmStringFormats.offsetTime
+
+    override val offsetDateTime: StringFormat<OffsetDateTime>
+        get() = JvmStringFormats.offsetDateTime
+
+    override val instant: StringFormat<Instant>
+        get() = JvmStringFormats.instant
+
+    override val duration: StringFormat<Duration>
+        get() = JvmStringFormats.duration
+
+    override val period: StringFormat<Period>
+        get() = JvmStringFormats.period
 }

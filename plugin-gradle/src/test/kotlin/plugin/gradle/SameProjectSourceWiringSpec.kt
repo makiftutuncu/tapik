@@ -339,7 +339,7 @@ private class SameProjectSourceFixture(
             }
 
             dependencies {
-                implementation 'dev.akif:tapik-core:$sameProjectSourceVersion'
+                implementation 'dev.akif:tapik-core-jvm:$sameProjectSourceVersion'
                 implementation 'dev.akif:tapik-target-spring-restclient:$sameProjectSourceVersion'
                 implementation 'dev.akif:tapik-target-spring-webmvc:$sameProjectSourceVersion'
                 ${if (compileOnlyModelVersion != null) "compileOnly project(':tapik-compile-only-model')" else ""}

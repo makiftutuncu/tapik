@@ -172,7 +172,7 @@ private class CompilerRegistryCacheFixture private constructor(
                 }
 
                 dependencies {
-                    implementation("dev.akif:tapik-core:$version")
+                    implementation("dev.akif:tapik-core-jvm:$version")
                 }
 
                 kotlin { jvmToolchain(25) }

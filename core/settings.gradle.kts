@@ -15,6 +15,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "tapik-value-types"
-include("tapik-outcome")
-project(":tapik-outcome").projectDir = file("../outcome")
+rootProject.name = "tapik-core"

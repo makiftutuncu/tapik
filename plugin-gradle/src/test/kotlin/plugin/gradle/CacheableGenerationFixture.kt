@@ -158,7 +158,7 @@ internal class CacheableGenerationFixture private constructor(
             dependencies {
                 tapikApiDependency files('inputs/api.jar')
                 tapikApiDependency files('inputs/runtime.jar')
-                tapikApiDependency 'dev.akif:tapik-core:$cacheFixtureVersion'
+                tapikApiDependency 'dev.akif:tapik-core-jvm:$cacheFixtureVersion'
                 tapikApiDependency 'dev.akif:tapik-format-jackson:$cacheFixtureVersion'
                 tapikTarget files('inputs/target.jar')
                 tapikTarget files('${targetDescriptor.groovyPath()}', '${targetClasses.groovyPath()}')

@@ -1,16 +1,6 @@
 package dev.akif.tapik
 
-import java.math.BigDecimal
-import java.math.BigInteger
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.OffsetDateTime
-import java.time.OffsetTime
-import java.time.Period
-import java.util.UUID
+import kotlin.jvm.JvmName
 
 /**
  * A typed HTTP header definition.
@@ -57,28 +47,7 @@ data class Header<Value : Any, out P : Presence<Value>>(
         copy(documentation = documentation.copy(deprecated = deprecated))
 
     /** Built-in header factories backed by tapik's default formats. */
-    companion object :
-        NamedDefaults<
-            Header<Boolean, Required>,
-            Header<Byte, Required>,
-            Header<Short, Required>,
-            Header<Int, Required>,
-            Header<Long, Required>,
-            Header<Float, Required>,
-            Header<Double, Required>,
-            Header<BigInteger, Required>,
-            Header<BigDecimal, Required>,
-            Header<String, Required>,
-            Header<UUID, Required>,
-            Header<LocalDate, Required>,
-            Header<LocalTime, Required>,
-            Header<LocalDateTime, Required>,
-            Header<OffsetTime, Required>,
-            Header<OffsetDateTime, Required>,
-            Header<Instant, Required>,
-            Header<Duration, Required>,
-            Header<Period, Required>
-        > {
+    companion object : HeaderDefaults {
         /**
          * Builds a required header named [name] using [format].
          *
@@ -231,30 +200,7 @@ data class Header<Value : Any, out P : Presence<Value>>(
 
         override fun double(name: String): Header<Double, Required> = invoke(name, format.double)
 
-        override fun bigInteger(name: String): Header<BigInteger, Required> = invoke(name, format.bigInteger)
-
-        override fun bigDecimal(name: String): Header<BigDecimal, Required> = invoke(name, format.bigDecimal)
-
         override fun string(name: String): Header<String, Required> = invoke(name, format.string)
-
-        override fun uuid(name: String): Header<UUID, Required> = invoke(name, format.uuid)
-
-        override fun localDate(name: String): Header<LocalDate, Required> = invoke(name, format.localDate)
-
-        override fun localTime(name: String): Header<LocalTime, Required> = invoke(name, format.localTime)
-
-        override fun localDateTime(name: String): Header<LocalDateTime, Required> = invoke(name, format.localDateTime)
-
-        override fun offsetTime(name: String): Header<OffsetTime, Required> = invoke(name, format.offsetTime)
-
-        override fun offsetDateTime(name: String): Header<OffsetDateTime, Required> =
-            invoke(name, format.offsetDateTime)
-
-        override fun instant(name: String): Header<Instant, Required> = invoke(name, format.instant)
-
-        override fun duration(name: String): Header<Duration, Required> = invoke(name, format.duration)
-
-        override fun period(name: String): Header<Period, Required> = invoke(name, format.period)
     }
 }
 

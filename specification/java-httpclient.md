@@ -8,7 +8,7 @@ JDK. `tapik-target-java-httpclient` is an independently consumable artifact beca
 Spring or Ktor onto an application's classpath.
 
 The artifact contains both the generation target and the stable runtime support called by generated clients. It
-depends on `tapik-core`, on `tapik-common-client` for the client generation model, and on `tapik-common-server` for the
+depends on `tapik-core-jvm`, on `tapik-common-client` for the client generation model, and on `tapik-common-server` for the
 shared media-type compatibility rule. `tapik-common-plugin` is optional, as for the other targets. It has no other
 runtime dependency.
 

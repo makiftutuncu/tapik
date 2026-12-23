@@ -25,27 +25,36 @@ interface NamedDefaults<
     out InstantDefault,
     out DurationDefault,
     out PeriodDefault
+> : NamedScalarDefaults<
+    BooleanDefault,
+    ByteDefault,
+    ShortDefault,
+    IntDefault,
+    LongDefault,
+    FloatDefault,
+    DoubleDefault,
+    StringDefault
 > {
     /** Builds the named [BooleanDefault]. */
-    fun boolean(name: String): BooleanDefault
+    override fun boolean(name: String): BooleanDefault
 
     /** Builds the named [ByteDefault]. */
-    fun byte(name: String): ByteDefault
+    override fun byte(name: String): ByteDefault
 
     /** Builds the named [ShortDefault]. */
-    fun short(name: String): ShortDefault
+    override fun short(name: String): ShortDefault
 
     /** Builds the named [IntDefault]. */
-    fun int(name: String): IntDefault
+    override fun int(name: String): IntDefault
 
     /** Builds the named [LongDefault]. */
-    fun long(name: String): LongDefault
+    override fun long(name: String): LongDefault
 
     /** Builds the named [FloatDefault]. */
-    fun float(name: String): FloatDefault
+    override fun float(name: String): FloatDefault
 
     /** Builds the named [DoubleDefault]. */
-    fun double(name: String): DoubleDefault
+    override fun double(name: String): DoubleDefault
 
     /** Builds the named [BigIntegerDefault]. */
     fun bigInteger(name: String): BigIntegerDefault
@@ -54,7 +63,7 @@ interface NamedDefaults<
     fun bigDecimal(name: String): BigDecimalDefault
 
     /** Builds the named [StringDefault]. */
-    fun string(name: String): StringDefault
+    override fun string(name: String): StringDefault
 
     /** Builds the named [UuidDefault]. */
     fun uuid(name: String): UuidDefault

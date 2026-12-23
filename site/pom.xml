@@ -35,7 +35,7 @@
     <dependencies>
         <dependency>
             <groupId>dev.akif</groupId>
-            <artifactId>tapik-core</artifactId>
+            <artifactId>tapik-core-jvm</artifactId>
         </dependency>
         <dependency>
             <groupId>dev.akif</groupId>
@@ -194,9 +194,8 @@
                         <include>${project.basedir}/Module.md</include>
                     </includes>
                     <sourceDirectories>
-                        <dir>${project.basedir}/../outcome/src/commonMain/kotlin</dir>
-                        <dir>${project.basedir}/../value-types/src/commonMain/kotlin</dir>
-                        <dir>${project.basedir}/../core/src/main/kotlin</dir>
+                        <dir>${project.basedir}/../core/src/commonMain/kotlin</dir>
+                        <dir>${project.basedir}/../core/src/jvmMain/kotlin</dir>
                         <dir>${project.basedir}/../common-format/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-plugin/src/main/kotlin</dir>
                         <dir>${project.basedir}/../common-server/src/main/kotlin</dir>

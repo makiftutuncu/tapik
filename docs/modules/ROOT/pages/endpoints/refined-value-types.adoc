@@ -7,16 +7,16 @@ fits. Every format integration encodes it exactly as its raw value, and document
 schema. Decoding always validates through the type's smart constructor, so an invalid value is a decoding failure, not
 a domain object in an invalid state.
 
-The building blocks live in `dev.akif:tapik-value-types`. Add it to the `commonMain` dependencies of a Kotlin Multiplatform
-project. The supported targets are JVM and Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64.
-The `dev.akif:tapik-value-types-jvm` artifact targets Java 25. The format integrations include it.
-Android builds use a dexer that supports Java 25 class files.
+Add `dev.akif:tapik-core` to the `commonMain` dependencies of a Kotlin Multiplatform project. Core supports JVM and
+Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64. Maven JVM projects use `dev.akif:tapik-core-jvm`.
+That variant targets Java 25 and the JVM format integrations depend on it. Android builds use a dexer that supports
+Java 25 class files.
 
-`Outcome` and `OutcomeError` are available separately from `dev.akif:tapik-outcome` in the
-`dev.akif.tapik.outcome` package. Use this dependency in `commonMain` when you only need shared success and failure
-types. The JVM core and the value type module already include it.
-When updating from 0.9.1, replace `DecodeResult` and `DecodeError` imports and references with `Outcome` and
-`OutcomeError`. The `Success` and `Failure` cases keep the same structure.
+Core exposes `ValueType` and `SmartConstructor` in `dev.akif.tapik.valuetypes`, and `Outcome` and `OutcomeError`
+in `dev.akif.tapik.outcome`.
+When updating from 0.9.1, use the matching core artifact in place of `tapik-value-types-jvm`. Replace
+`DecodeResult` and `DecodeError` with `Outcome` and `OutcomeError`. The `Success` and `Failure` cases keep the same
+structure.
 
 == Define a refined type
 
