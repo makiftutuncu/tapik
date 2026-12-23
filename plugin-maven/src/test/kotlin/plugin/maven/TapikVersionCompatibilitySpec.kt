@@ -16,11 +16,11 @@ class TapikVersionCompatibilitySpec :
         test("reject project tapik versions different from the Maven plugin") {
             val error =
                 shouldThrow<IllegalArgumentException> {
-                    TapikVersionCompatibility.requireCompatible(tapikVersion, setOf("0.5.0", tapikVersion))
+                    TapikVersionCompatibility.requireCompatible("0.10.0", setOf("0.5.0", "0.10.0"))
                 }
 
-            error.message shouldContain "Maven plugin uses $tapikVersion"
-            error.message shouldContain "project dependencies use 0.5.0, $tapikVersion"
+            error.message shouldContain "Maven plugin uses 0.10.0"
+            error.message shouldContain "project dependencies use 0.10.0, 0.5.0"
             error.message shouldContain "Align all dev.akif:tapik-* dependencies"
         }
     })
