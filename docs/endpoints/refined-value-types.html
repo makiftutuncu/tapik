@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.9.1">
+<div class="nav-container" data-component="docs" data-version="v0.10.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -257,14 +257,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.9.1</span>
+    <span class="version">v0.10.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="../index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="../index.html">v0.9.1</a>
+          <a href="../index.html">v0.10.0</a>
+        </li>
+        <li class="version">
+          <a href="../v0.9.1/index.html">v0.9.1</a>
         </li>
         <li class="version">
           <a href="../v0.9.0/index.html">v0.9.0</a>
@@ -332,9 +335,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.9.1</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.10.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="refined-value-types.html">v0.9.1</a>
+    <a class="version is-current" href="refined-value-types.html">v0.10.0</a>
+    <a class="version" href="../v0.9.1/endpoints/refined-value-types.html">v0.9.1</a>
     <a class="version" href="../v0.9.0/endpoints/refined-value-types.html">v0.9.0</a>
     <a class="version is-missing" href="../v0.8.0/index.html">v0.8.0</a>
     <a class="version is-missing" href="../v0.7.0/index.html">v0.7.0</a>
@@ -353,7 +357,7 @@
     <a class="version is-missing" href="../v0.2.1/index.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.9.1/docs/modules/ROOT/pages/endpoints/refined-value-types.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.10.0/docs/modules/ROOT/pages/endpoints/refined-value-types.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -371,10 +375,17 @@ schema. Decoding always validates through the type&#8217;s smart constructor, so
 a domain object in an invalid state.</p>
 </div>
 <div class="paragraph">
-<p>The building blocks live in <code>dev.akif:tapik-value-types</code>. Add it to the <code>commonMain</code> dependencies of a Kotlin Multiplatform
-project. The supported targets are JVM and Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64.
-The <code>dev.akif:tapik-value-types-jvm</code> artifact targets Java 25. It is also included by <code>tapik-core</code>
-and the format integrations. Android builds use a dexer that supports Java 25 class files.</p>
+<p>Add <code>dev.akif:tapik-core</code> to the <code>commonMain</code> dependencies of a Kotlin Multiplatform project. Core supports JVM and
+Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64. Maven JVM projects use <code>dev.akif:tapik-core-jvm</code>.
+That variant targets Java 25 and the JVM format integrations depend on it. Android builds use a dexer that supports
+Java 25 class files.</p>
+</div>
+<div class="paragraph">
+<p>Core exposes <code>ValueType</code> and <code>SmartConstructor</code> in <code>dev.akif.tapik.valuetypes</code>, and <code>Outcome</code> and <code>OutcomeError</code>
+in <code>dev.akif.tapik.outcome</code>.
+When updating from 0.9.1, use the matching core artifact in place of <code>tapik-value-types-jvm</code>. Replace
+<code>DecodeResult</code> and <code>DecodeError</code> with <code>Outcome</code> and <code>OutcomeError</code>. The <code>Success</code> and <code>Failure</code> cases keep the same
+structure.</p>
 </div>
 </div>
 </div>
@@ -398,7 +409,7 @@ value class Isbn private constructor(
             if (raw.length == 13 &amp;&amp; raw.all(Char::isDigit)) {
                 null
             } else {
-                DecodeError("Invalid ISBN '$raw': must contain exactly 13 digits")
+                OutcomeError("Invalid ISBN '$raw': must contain exactly 13 digits")
             }
         }
     )
@@ -413,7 +424,7 @@ results precisely typed.</p>
 </li>
 <li>
 <p><code>SmartConstructor</code> takes the constructor and a <code>validation</code> function. That function returns <code>null</code> for a valid raw
-value, or the <code>DecodeError</code> describing why it is invalid. The refined type decides the error&#8217;s message, and it can
+value, or the <code>OutcomeError</code> describing why it is invalid. The refined type decides the error&#8217;s message, and it can
 set a <code>location</code> and a <code>cause</code>. tapik passes that error through to the caller unchanged.</p>
 </li>
 <li>
@@ -435,14 +446,14 @@ refined type with a public, internal, or protected constructor when the format i
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">            Isbn.of("9780134685991") // DecodeResult.Success(Isbn(get=9780134685991))
-            Isbn.of("42") // DecodeResult.Failure: Invalid ISBN '42': must contain exactly 13 digits
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">            Isbn.of("9780134685991") // Outcome.Success(Isbn(get=9780134685991))
+            Isbn.of("42") // Outcome.Failure: Invalid ISBN '42': must contain exactly 13 digits
             Isbn.orNull("42") // null
             Isbn.orThrow("9780134685991") // Isbn(get=9780134685991), or throws RefinementException</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p><code>of</code> returns a <code>DecodeResult</code>, the same structured result tapik uses for decoding. <code>orNull</code> and <code>orThrow</code> suit code
+<p><code>of</code> returns a <code>Outcome</code>, the same structured result tapik uses for decoding. <code>orNull</code> and <code>orThrow</code> suit code
 that has already decided how to handle invalid input. <code>orThrow</code> throws <code>RefinementException</code>, an
 <code>IllegalArgumentException</code> whose <code>errors</code> hold the validation errors.</p>
 </div>
@@ -462,7 +473,7 @@ value class PositiveInteger private constructor(
 ) : ValueType&lt;Int, PositiveInteger&gt; {
     companion object : SmartConstructor&lt;Int, PositiveInteger&gt;(
         constructor = ::PositiveInteger,
-        validation = { raw -&gt; if (raw &gt; 0) null else DecodeError("Expected a positive integer, got $raw") }
+        validation = { raw -&gt; if (raw &gt; 0) null else OutcomeError("Expected a positive integer, got $raw") }
     )
 }</code></pre>
 </div>

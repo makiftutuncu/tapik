@@ -59,7 +59,7 @@
   </nav>
 </header>
 <div class="body">
-<div class="nav-container" data-component="docs" data-version="v0.9.1">
+<div class="nav-container" data-component="docs" data-version="v0.10.0">
   <aside class="nav">
     <div class="panels">
 <div class="nav-panel-menu is-active" data-panel="menu">
@@ -257,14 +257,17 @@
 <div class="nav-panel-explore" data-panel="explore">
   <div class="context">
     <span class="title">tapik</span>
-    <span class="version">v0.9.1</span>
+    <span class="version">v0.10.0</span>
   </div>
   <ul class="components">
     <li class="component is-current">
       <div class="title"><a href="index.html">tapik</a></div>
       <ul class="versions">
         <li class="version is-current is-latest">
-          <a href="index.html">v0.9.1</a>
+          <a href="index.html">v0.10.0</a>
+        </li>
+        <li class="version">
+          <a href="v0.9.1/index.html">v0.9.1</a>
         </li>
         <li class="version">
           <a href="v0.9.0/index.html">v0.9.0</a>
@@ -332,9 +335,10 @@
   </ul>
 </nav>
 <div class="page-versions">
-  <button class="version-menu-toggle" title="Show other versions of page">v0.9.1</button>
+  <button class="version-menu-toggle" title="Show other versions of page">v0.10.0</button>
   <div class="version-menu">
-    <a class="version is-current" href="development.html">v0.9.1</a>
+    <a class="version is-current" href="development.html">v0.10.0</a>
+    <a class="version" href="v0.9.1/development.html">v0.9.1</a>
     <a class="version" href="v0.9.0/development.html">v0.9.0</a>
     <a class="version" href="v0.8.0/development.html">v0.8.0</a>
     <a class="version" href="v0.7.0/development.html">v0.7.0</a>
@@ -353,7 +357,7 @@
     <a class="version" href="v0.2.1/development.html">v0.2.1</a>
   </div>
 </div>
-<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.9.1/docs/modules/ROOT/pages/development.adoc">Edit this Page</a></div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.10.0/docs/modules/ROOT/pages/development.adoc">Edit this Page</a></div>
 </div>
   <div class="content">
 <aside class="toc sidebar" data-title="Contents" data-levels="2">
@@ -385,7 +389,7 @@ explicit repository, never implicitly from <code>mavenLocal()</code>. After stag
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">./plugin-gradle/gradlew -p plugin-gradle check \
   -PtapikRepository=/absolute/path/to/staged-repository \
-  -PtapikVersion=0.9.1</code></pre>
+  -PtapikVersion=0.10.0</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -494,12 +498,12 @@ tag history.</p>
 </div>
 <div class="paragraph">
 <p>The release tag, root Maven version, and <code>docs/antora.yml</code> version must identify the same release. For example, tag
-<code>v0.9.1</code> requires Maven version <code>0.9.1</code> and Antora version <code>v0.9.1</code>. The workflow rejects
+<code>v0.10.0</code> requires Maven version <code>0.10.0</code> and Antora version <code>v0.10.0</code>. The workflow rejects
 a mismatch before building or publishing the site.</p>
 </div>
 <div class="paragraph">
 <p>The release build publishes the current guide and unified API reference at <code>/docs/</code> and <code>/docs/api/</code>. It also writes
-the same release to <code>/docs/v0.9.1/</code> and <code>/docs/v0.9.1/api/</code>, using the actual release version, so
+the same release to <code>/docs/v0.10.0/</code> and <code>/docs/v0.10.0/api/</code>, using the actual release version, so
 those explicit URLs remain available after a later release replaces the latest paths. Previously published versioned API references are
 preserved during deployment.</p>
 </div>
@@ -509,7 +513,7 @@ from a release checkout with:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">TAPIK_RELEASE_TAG=v0.9.1 npm run docs:build</code></pre>
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">TAPIK_RELEASE_TAG=v0.10.0 npm run docs:build</code></pre>
 </div>
 </div>
 <div class="paragraph">

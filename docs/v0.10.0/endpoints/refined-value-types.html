@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Refined value types :: tapik</title>
+    <link rel="canonical" href="https://tapik.akif.dev/docs/v0.10.0/endpoints/refined-value-types.html">
+    <meta name="description" content="Define validated domain types that every tapik format encodes and documents as their raw values.">
+    <meta name="generator" content="Antora 3.2.3">
+<script>
+  (() => {
+    try {
+      const saved = localStorage.getItem('tapik-theme')
+      const theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      document.documentElement.dataset.theme = theme
+    } catch {
+      document.documentElement.dataset.theme = 'light'
+    }
+  })()
+</script>
+<link rel="stylesheet" href="../../../_/css/site.css">
+<link rel="stylesheet" href="../../../_/css/search.css">
+<link rel="stylesheet" href="../../../_/css/custom.css">
+  </head>
+  <body class="article">
+<header class="header">
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="navbar-brand">
+      <a class="navbar-item tapik-wordmark" href="../../../">tapik</a>
+      <button class="theme-toggle theme-toggle-mobile" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+      </button>
+      <button class="navbar-burger" aria-controls="topbar-nav" aria-expanded="false" aria-label="Toggle main menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <div id="topbar-nav" class="navbar-menu">
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs" aria-label="Search the documentation">
+        </div>
+      </div>
+      <div class="navbar-end">
+        <a class="navbar-item" href="../index.html">Documentation</a>
+        <a class="navbar-item" href="../api/index.html">API reference</a>
+        <a class="navbar-item" href="https://github.com/makiftutuncu/tapik" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div class="navbar-item theme-toggle-wrap">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+            <span class="theme-toggle-icon" data-theme-toggle-icon aria-hidden="true">☾</span>
+            <span data-theme-toggle-label>Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="docs" data-version="v0.10.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">tapik</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Home</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Start here</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../getting-started.html">Quickstart</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../choose-a-goal.html">Choose a goal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../runnable-example.html">Runnable example</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../compatibility.html">Versioning and compatibility</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../migration.html">Migrate to 0.6</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Understand tapik</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../concepts/type-safety.html">Type safety</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Define endpoints</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="index.html">Endpoint DSL</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="apis-and-endpoints.html">APIs and endpoints</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="uris.html">URIs and parameters</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="requests.html">Request inputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="responses.html">Response outputs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="formats-and-schemas.html">Formats and schemas</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="formats/kotlin-serialization.html">Kotlin serialization</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="formats/jackson.html">Jackson</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="formats/gson.html">Gson</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="refined-value-types.html">Refined value types</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="documentation-and-composition.html">Documentation and composition</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate documentation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../documentation/openapi.html">OpenAPI</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generate clients</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-restclient.html">Spring RestClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/spring-webclient.html">Spring WebClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/ktor.html">Ktor</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/java-httpclient.html">Java HttpClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../clients/typescript-fetch.html">TypeScript fetch</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Implement servers</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/index.html">Overview</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webmvc.html">Spring WebMVC</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/spring-webflux.html">Spring WebFlux</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../servers/ktor.html">Ktor</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Generation</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/index.html">Generation model</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../generation/custom-targets.html">Create a generation target</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Reference</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/compiler-registry.html">Compiler registry</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/artifacts.html">Artifacts and BOM</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/maven.html">Maven reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/gradle.html">Gradle reference</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/generation-options.html">Targets and generated output</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../reference/troubleshooting.html">Troubleshooting</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Contribute</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development.html">Development guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../releasing.html">Release procedure</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../api/index.html">Kotlin API reference</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">tapik</span>
+    <span class="version">v0.10.0</span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">tapik</a></div>
+      <ul class="versions">
+        <li class="version is-current is-latest">
+          <a href="../index.html">v0.10.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.9.1/index.html">v0.9.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.9.0/index.html">v0.9.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.8.0/index.html">v0.8.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.7.0/index.html">v0.7.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.6.1/index.html">v0.6.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.6.0/index.html">v0.6.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.5.0/index.html">v0.5.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.1/index.html">v0.4.1</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.4.0/index.html">v0.4.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.3.0/index.html">v0.3.0</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.7/index.html">v0.2.7</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.6/index.html">v0.2.6</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.5/index.html">v0.2.5</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.4/index.html">v0.2.4</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.3/index.html">v0.2.3</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.2/index.html">v0.2.2</a>
+        </li>
+        <li class="version">
+          <a href="../../v0.2.1/index.html">v0.2.1</a>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">tapik</a></li>
+    <li>Define endpoints</li>
+    <li><a href="refined-value-types.html">Refined value types</a></li>
+  </ul>
+</nav>
+<div class="page-versions">
+  <button class="version-menu-toggle" title="Show other versions of page">v0.10.0</button>
+  <div class="version-menu">
+    <a class="version is-current" href="refined-value-types.html">v0.10.0</a>
+    <a class="version" href="../../v0.9.1/endpoints/refined-value-types.html">v0.9.1</a>
+    <a class="version" href="../../v0.9.0/endpoints/refined-value-types.html">v0.9.0</a>
+    <a class="version is-missing" href="../../v0.8.0/index.html">v0.8.0</a>
+    <a class="version is-missing" href="../../v0.7.0/index.html">v0.7.0</a>
+    <a class="version is-missing" href="../../v0.6.1/index.html">v0.6.1</a>
+    <a class="version is-missing" href="../../v0.6.0/index.html">v0.6.0</a>
+    <a class="version is-missing" href="../../v0.5.0/index.html">v0.5.0</a>
+    <a class="version is-missing" href="../../v0.4.1/index.html">v0.4.1</a>
+    <a class="version is-missing" href="../../v0.4.0/index.html">v0.4.0</a>
+    <a class="version is-missing" href="../../v0.3.0/index.html">v0.3.0</a>
+    <a class="version is-missing" href="../../v0.2.7/index.html">v0.2.7</a>
+    <a class="version is-missing" href="../../v0.2.6/index.html">v0.2.6</a>
+    <a class="version is-missing" href="../../v0.2.5/index.html">v0.2.5</a>
+    <a class="version is-missing" href="../../v0.2.4/index.html">v0.2.4</a>
+    <a class="version is-missing" href="../../v0.2.3/index.html">v0.2.3</a>
+    <a class="version is-missing" href="../../v0.2.2/index.html">v0.2.2</a>
+    <a class="version is-missing" href="../../v0.2.1/index.html">v0.2.1</a>
+  </div>
+</div>
+<div class="edit-this-page"><a href="https://github.com/makiftutuncu/tapik/edit/v0.10.0/docs/modules/ROOT/pages/endpoints/refined-value-types.adoc">Edit this Page</a></div>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Refined value types</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>A refined value type wraps a raw value, such as a <code>String</code> or an <code>Int</code>, and only admits values that satisfy a rule: an
+ISBN with 13 digits, or a page number greater than zero. tapik lets you use one in an endpoint wherever its raw type
+fits. Every format integration encodes it exactly as its raw value, and documents it with exactly the raw type&#8217;s
+schema. Decoding always validates through the type&#8217;s smart constructor, so an invalid value is a decoding failure, not
+a domain object in an invalid state.</p>
+</div>
+<div class="paragraph">
+<p>Add <code>dev.akif:tapik-core</code> to the <code>commonMain</code> dependencies of a Kotlin Multiplatform project. Core supports JVM and
+Android, JavaScript, iOS ARM64 devices and simulators, and macOS ARM64. Maven JVM projects use <code>dev.akif:tapik-core-jvm</code>.
+That variant targets Java 25 and the JVM format integrations depend on it. Android builds use a dexer that supports
+Java 25 class files.</p>
+</div>
+<div class="paragraph">
+<p>Core exposes <code>ValueType</code> and <code>SmartConstructor</code> in <code>dev.akif.tapik.valuetypes</code>, and <code>Outcome</code> and <code>OutcomeError</code>
+in <code>dev.akif.tapik.outcome</code>.
+When updating from 0.9.1, use the matching core artifact in place of <code>tapik-value-types-jvm</code>. Replace
+<code>DecodeResult</code> and <code>DecodeError</code> with <code>Outcome</code> and <code>OutcomeError</code>. The <code>Success</code> and <code>Failure</code> cases keep the same
+structure.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_define_a_refined_type"><a class="anchor" href="#_define_a_refined_type"></a>Define a refined type</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A refined type implements <code>ValueType&lt;Raw, Self&gt;</code> and has a <code>SmartConstructor&lt;Raw, Self&gt;</code> companion object:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">/** A 13-digit ISBN. */
+@Serializable(with = IsbnSerializer::class)
+@JvmInline
+value class Isbn private constructor(
+    override val get: String
+) : ValueType&lt;String, Isbn&gt; {
+    companion object : SmartConstructor&lt;String, Isbn&gt;(
+        constructor = ::Isbn,
+        validation = { raw -&gt;
+            if (raw.length == 13 &amp;&amp; raw.all(Char::isDigit)) {
+                null
+            } else {
+                OutcomeError("Invalid ISBN '$raw': must contain exactly 13 digits")
+            }
+        }
+    )
+}</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>ValueType</code> exposes the raw value as <code>get</code>. <code>Self</code> is the refined type itself, which keeps the smart constructor&#8217;s
+results precisely typed.</p>
+</li>
+<li>
+<p><code>SmartConstructor</code> takes the constructor and a <code>validation</code> function. That function returns <code>null</code> for a valid raw
+value, or the <code>OutcomeError</code> describing why it is invalid. The refined type decides the error&#8217;s message, and it can
+set a <code>location</code> and a <code>cause</code>. tapik passes that error through to the caller unchanged.</p>
+</li>
+<li>
+<p>The constructor is <code>private</code>, so <code>Isbn.of</code>, <code>Isbn.orNull</code>, and <code>Isbn.orThrow</code> are the only ways to create an <code>Isbn</code>
+and no code can skip validation. Declare every constructor of a refined type private: format integrations reject a
+refined type with a public, internal, or protected constructor when the format is created.</p>
+</li>
+<li>
+<p>A refined type can be a value class, as here, which avoids an allocation at inlined positions, or an ordinary class.</p>
+</li>
+<li>
+<p>The <code>@Serializable(with = &#8230;&#8203;)</code> annotation is only needed for Kotlin serialization; see
+<a href="#kotlin-serialization">below</a>. Jackson and Gson ignore it.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Construct values through the companion:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">            Isbn.of("9780134685991") // Outcome.Success(Isbn(get=9780134685991))
+            Isbn.of("42") // Outcome.Failure: Invalid ISBN '42': must contain exactly 13 digits
+            Isbn.orNull("42") // null
+            Isbn.orThrow("9780134685991") // Isbn(get=9780134685991), or throws RefinementException</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>of</code> returns a <code>Outcome</code>, the same structured result tapik uses for decoding. <code>orNull</code> and <code>orThrow</code> suit code
+that has already decided how to handle invalid input. <code>orThrow</code> throws <code>RefinementException</code>, an
+<code>IllegalArgumentException</code> whose <code>errors</code> hold the validation errors.</p>
+</div>
+<div class="paragraph">
+<p><code>ValueType</code> and <code>SmartConstructor</code> use no reflection or other JVM-only API, so refined types can live in Kotlin
+Multiplatform code shared with non-JVM targets.</p>
+</div>
+<div class="paragraph">
+<p>tapik does not ship concrete refined types; define the ones your domain needs. The examples below also use this one:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">/** An [Int] greater than zero. */
+@JvmInline
+value class PositiveInteger private constructor(
+    override val get: Int
+) : ValueType&lt;Int, PositiveInteger&gt; {
+    companion object : SmartConstructor&lt;Int, PositiveInteger&gt;(
+        constructor = ::PositiveInteger,
+        validation = { raw -&gt; if (raw &gt; 0) null else OutcomeError("Expected a positive integer, got $raw") }
+    )
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_use_refined_types_in_uris_and_headers"><a class="anchor" href="#_use_refined_types_in_uris_and_headers"></a>Use refined types in URIs and headers</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>refined</code> turns any format for the raw type into a format for the refined type with the same representation and schema.
+Use it with the built-in string formats for path variables, query parameters, and headers:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">private val isbnFormat: StringFormat&lt;Isbn&gt; = format.string.refined(Isbn)
+private val pageFormat: StringFormat&lt;PositiveInteger&gt; = format.int.refined(PositiveInteger)
+
+class EditionRoutes : Api() {
+    val get by
+        get(
+            root / "editions" / path("isbn", isbnFormat) +
+                query("page", pageFormat).optional(default = PositiveInteger.orThrow(1))
+        )
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A request with <code>/editions/42</code> is rejected with <code>Invalid ISBN '42': must contain exactly 13 digits</code>. The endpoint
+type still carries <code>Isbn</code> and <code>PositiveInteger</code>, so handlers and clients receive validated values.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_use_refined_types_in_bodies"><a class="anchor" href="#_use_refined_types_in_bodies"></a>Use refined types in bodies</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Refined types work in body models at every position, including root values, object properties, nullable values,
+collection elements, and map values:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">@Serializable
+internal data class Edition(
+    val isbn: Isbn,
+    val previous: Isbn?,
+    val translations: List&lt;Isbn&gt;
+)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With each integration&#8217;s default JSON instance, no further setup is needed:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">            val kotlinxBody = kotlinxJsonBody&lt;Edition&gt;()
+            val jacksonBody = jacksonJsonBody&lt;Edition&gt;()
+            val gsonBody = gsonJsonBody&lt;Edition&gt;()</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>All three encode <code>Edition</code> with plain JSON strings for <code>isbn</code> and each element of <code>translations</code>. They derive a schema
+whose <code>isbn</code> property is a plain <code>string</code>, and reject <code>"translations":["42"]</code> with the smart constructor&#8217;s message.</p>
+</div>
+<div class="sect2">
+<h3 id="kotlin-serialization"><a class="anchor" href="#kotlin-serialization"></a>Kotlin serialization</h3>
+<div class="paragraph">
+<p>Kotlin serialization needs a serializer for every type in a <code>@Serializable</code> model, chosen at compile time. Give each
+refined type a serializer object extending <code>ValueTypeSerializer</code>, built from the raw type&#8217;s serializer and the smart
+constructor:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">/** Serializes [Isbn] as its raw string and deserializes it through [Isbn.Companion]. */
+object IsbnSerializer : ValueTypeSerializer&lt;String, Isbn&gt;(String.serializer(), Isbn)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Attach it to the refined type with <code>@Serializable(with = IsbnSerializer::class)</code>, as in the definition above. You can
+also attach it to a single property, which is how you use a refined type you do not own.</p>
+</div>
+<div class="paragraph">
+<p>The serial name, which <code>KotlinxSchemaRegistry</code> matches registrations by, defaults to the refined type&#8217;s qualified name.
+That default is derived with JVM reflection. Code that must stay platform independent passes it explicitly instead, as
+in <code>ValueTypeSerializer("com.example.Isbn", String.serializer(), Isbn)</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_jackson_and_gson"><a class="anchor" href="#_jackson_and_gson"></a>Jackson and Gson</h3>
+<div class="paragraph">
+<p>Jackson and Gson discover refined types themselves. tapik&#8217;s default <code>ObjectMapper</code> registers <code>TapikValueTypeModule</code>,
+and its default <code>Gson</code> registers <code>ValueTypeAdapterFactory</code> through <code>withTapikTypes()</code>. A mapper or <code>Gson</code> that
+you supply must register them too:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">            val mapper = jsonMapper { addModules(kotlinModule(), TapikValueTypeModule) }
+            val gson =
+                GsonBuilder()
+                    .setFieldNamingPolicy(FieldNamingPolicy.IDENTITY)
+                    .withTapikTypes()
+                    .create()</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Register <code>TapikValueTypeModule</code> after the Jackson Kotlin module, because Jackson gives precedence to modules registered
+later. Without the module or factory, deriving a schema that contains a refined type fails with a
+<code>SchemaDerivationException</code> that says what to register.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_schemas"><a class="anchor" href="#_schemas"></a>Schemas</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A refined type is transparent in schemas: its schema is exactly its raw type&#8217;s schema, without a name, so OpenAPI
+describes an <code>Isbn</code> property as <code>type: string</code>. The refinement rule exists only in Kotlin, so it does not appear in
+generated documentation or clients. A TypeScript client sends and receives plain strings, and the server validates them.</p>
+</div>
+<div class="paragraph">
+<p>To publish more detail, such as a <code>format</code> or a name, register a schema for the refined type in the integration&#8217;s
+schema registry. A registration takes precedence over transparent derivation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-kotlin hljs" data-lang="kotlin">KotlinxSchemaRegistry.Default.withSchema&lt;Isbn&gt;(ScalarSchema(SchemaType.STRING, format = "isbn"))</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_limitations"><a class="anchor" href="#_limitations"></a>Limitations</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>A refined type&#8217;s raw type must be concrete and non-null; <code>ValueType&lt;T, &#8230;&#8203;&gt;</code> with a type parameter is unsupported.</p>
+</li>
+<li>
+<p>A refined type must have a <code>SmartConstructor</code> companion object and only private constructors. Format integrations
+reject one without them. A <code>data class</code> would also expose <code>copy</code>, so prefer a value class or an ordinary class.</p>
+</li>
+<li>
+<p>Jackson and Gson do not support refined types as map keys.</p>
+</li>
+<li>
+<p>Gson writes and reads value-class fields that the JVM inlines without consulting any adapter. A derived Gson format
+still refines them, because it runs the smart constructor while it validates the decoded JSON. A Gson format with an
+explicit root schema skips that validation, so its inlined refined value-class fields are not refined. Use an
+ordinary class for the refined type, or let tapik derive the schema.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>tapik · Type-safe APIs in Kotlin · <a href="https://github.com/makiftutuncu/tapik">MIT licensed</a></p>
+</footer>
+<script>window.uiRootPath = '../../../_'</script>
+<script src="../../../_/js/site.js"></script>
+<script src="../../../_/js/vendor/highlight.js"></script>
+<script>if (window.hljs) window.hljs.highlightAll()</script>
+<script src="../../../_/js/theme.js"></script>
+<script src="../../../_/js/tabs-keyboard.js"></script>
+<script>
+  ;(function () {
+    // The vendored tabs script throws, leaving every panel hidden, when Web Storage is denied. Only ask it to
+    // remember the chosen build tool when storage works; tabs still synchronize within the page either way.
+    var script = document.createElement('script')
+    script.src = '../../../_/js/vendor/tabs.js'
+    script.async = false
+    try {
+      var probe = 'tapik-tabs-probe'
+      window.localStorage.setItem(probe, probe)
+      window.localStorage.removeItem(probe)
+      script.dataset.syncStorageKey = 'tapik-tabs'
+      script.dataset.syncStorageScope = 'local'
+    } catch (_) {}
+    document.currentScript.parentNode.insertBefore(script, document.currentScript.nextSibling)
+  })()
+</script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script id="search-ui-script" data-site-root-path="../../.." data-snippet-length="120" src="../../../_/js/search-ui.js"></script>
+<script src="../../../search-index.js"></script>
+  </body>
+</html>
