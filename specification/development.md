@@ -84,6 +84,9 @@ modules use that coordinate. The Gradle build owns all Central publications for 
 The core root and every variant must be visible on Central before Maven publication. Release rehearsal checks the
 packages and metadata without credentials.
 
+Version preparation synchronizes the core npm lockfile's project and workspace versions with the Maven version.
+The release candidate check rejects a stale lockfile before publishing. The lockfile keeps its dependency versions.
+
 Modules whose folder begins with `test-` or `example-` remain installable for reactor and local integration builds, but
 release packaging does not attach publication artifacts to them and Central deployment excludes them. The parent POM
 remains publishable because published module POMs inherit their shared project metadata and build coordinates from it.
