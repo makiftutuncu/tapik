@@ -84,6 +84,7 @@
         <jackson.version>3.3.0</jackson.version>
         <ktor.version>3.6.2</ktor.version>
         <jakarta-servlet.version>6.1.0</jakarta-servlet.version>
+        <maven.antrun.version>3.2.0</maven.antrun.version>
         <maven.enforcer.version>3.6.2</maven.enforcer.version>
         <maven.exec.version>3.5.0</maven.exec.version>
         <maven.surefire.version>3.5.5</maven.surefire.version>

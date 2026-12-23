@@ -15,7 +15,7 @@ val tapikVersion = requireNotNull(
 
 group = "dev.akif"
 version = tapikVersion
-description = "Type-safe HTTP contracts for Kotlin Multiplatform"
+description = "tapik for Kotlin Multiplatform"
 
 repositories {
     mavenCentral()
